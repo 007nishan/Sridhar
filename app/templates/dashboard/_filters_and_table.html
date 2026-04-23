@@ -1,0 +1,321 @@
+{# Shared filter bar + data table macro — included by manager.html and auditor.html #}
+{% set show_auditor_filter = show_auditor_filter if show_auditor_filter is defined else false %}
+
+{# ── FILTER BAR ── #}
+<form method="get" id="filter-form">
+  {# preserve auditor param for manager view if passed via URL not filter #}
+  <div class="filter-bar" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+
+    {% if show_auditor_filter %}
+    <div class="fg">
+      <label>Auditor</label>
+      <select class="f-sel" name="f_auditor" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All Auditors</option>
+        {% for a in opts.auditors %}
+        <option value="{{ a }}" {% if args.get('f_auditor','') == a %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="fg">
+      <label>Period</label>
+      <select class="f-sel" name="f_period" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All time</option>
+        <option value="7d"       {% if args.get('f_period')=='7d' %}selected{% endif %}>Last 7 days</option>
+        <option value="30d"      {% if args.get('f_period')=='30d' %}selected{% endif %}>Last 30 days</option>
+        <option value="thisweek" {% if args.get('f_period')=='thisweek' %}selected{% endif %}>This week</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>From</label>
+      <input class="f-sel" type="date" name="f_from" value="{{ args.get('f_from','') }}" style="cursor:text">
+    </div>
+
+    <div class="fg">
+      <label>To</label>
+      <input class="f-sel" type="date" name="f_to" value="{{ args.get('f_to','') }}" style="cursor:text">
+    </div>
+
+    <div class="fg">
+      <label>Judgement</label>
+      <select class="f-sel" name="f_judgement" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="AUDITOR_INCORRECT" {% if args.get('f_judgement')=='AUDITOR_INCORRECT' %}selected{% endif %}>Auditor Incorrect</option>
+        <option value="BOTH_INCORRECT"    {% if args.get('f_judgement')=='BOTH_INCORRECT' %}selected{% endif %}>Both Incorrect</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>QC2 Reason</label>
+      <select class="f-sel" name="f_reason" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for r in opts.reasons %}
+        <option value="{{ r }}" {% if args.get('f_reason','') == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Sub Reason</label>
+      <select class="f-sel" name="f_sub_reason" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for r in opts.sub_reasons %}
+        <option value="{{ r }}" {% if args.get('f_sub_reason','') == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Resolution</label>
+      <select class="f-sel" name="f_resolution" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for r in opts.resolutions %}
+        <option value="{{ r }}" {% if args.get('f_resolution','') == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>ACL</label>
+      <select class="f-sel" name="f_acl" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for a in opts.acls %}
+        <option value="{{ a }}" {% if args.get('f_acl','') == a %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Action Status</label>
+      <select class="f-sel" name="f_action_status" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="appealed" {% if args.get('f_action_status','') == 'appealed' %}selected{% endif %}>Appealed</option>
+        <option value="unappealed" {% if args.get('f_action_status','') == 'unappealed' %}selected{% endif %}>Not Appealed</option>
+        <option value="incorrect" {% if args.get('f_action_status','') == 'incorrect' %}selected{% endif %}>Incorrect (Pending)</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Appeal</label>
+      <select class="f-sel" name="f_appeal" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="yes" {% if args.get('f_appeal','') == 'yes' %}selected{% endif %}>Yes</option>
+        <option value="no" {% if args.get('f_appeal','') == 'no' %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Re-Appeal</label>
+      <select class="f-sel" name="f_reappeal" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="yes" {% if args.get('f_reappeal','') == 'yes' %}selected{% endif %}>Yes</option>
+        <option value="no" {% if args.get('f_reappeal','') == 'no' %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Criticality</label>
+      <select class="f-sel" name="f_criticality" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for v in opts.criticalities %}
+        <option value="{{ v }}" {% if args.get('f_criticality','') == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Week</label>
+      <select class="f-sel" name="f_week" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for v in opts.weeks %}
+        <option value="{{ v }}" {% if args.get('f_week','') == v %}selected{% endif %}>Week {{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex:1"></div>
+
+    <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);padding:6px 10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);white-space:nowrap;align-self:flex-end">
+      Rows: <span style="color:var(--accent);font-weight:600">{{ cases|length }}</span>
+    </div>
+
+    <button type="button" onclick="resetFilters()" class="btn btn-ghost" style="align-self:flex-end;padding:6px 12px;font-size:11px">↺ Reset</button>
+
+    <a href="{{ url_for('dashboard.export_csv') }}?{{ request.query_string.decode() }}" class="btn btn-primary" style="align-self:flex-end;padding:6px 12px;font-size:11px">⬇ CSV</a>
+
+    <button type="submit" class="btn btn-primary" style="align-self:flex-end;padding:6px 12px;font-size:11px">Apply</button>
+  </div>
+</form>
+
+{# ── DATA TABLE ── #}
+<div class="table-card" style="margin-bottom:18px">
+  <div class="table-toolbar">
+    <input type="text" id="tbl-search" placeholder="Search table…" class="table-search" oninput="filterTable(this.value)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="table-meta" id="tbl-meta"></span>
+      <select id="page-size" class="page-sel" onchange="changePageSize(this.value)">
+        <option value="25">25 / page</option>
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table id="data-table">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)">Audit Date <span class="sa">↕</span></th>
+          {% if show_auditor_filter %}<th onclick="sortTable(1)">Auditor <span class="sa">↕</span></th>{% endif %}
+          <th onclick="sortTable(2)">Manager <span class="sa">↕</span></th>
+          <th onclick="sortTable(3)">ACL <span class="sa">↕</span></th>
+          <th onclick="sortTable(4)">Address ID <span class="sa">↕</span></th>
+          <th onclick="sortTable(5)">Tracking ID <span class="sa">↕</span></th>
+          <th onclick="sortTable(6)">Judgement <span class="sa">↕</span></th>
+          <th onclick="sortTable(7)">Resolution <span class="sa">↕</span></th>
+          <th onclick="sortTable(8)">QC2 Reason <span class="sa">↕</span></th>
+          <th onclick="sortTable(9)">Sub Reason <span class="sa">↕</span></th>
+          <th onclick="sortTable(10)">Appeal <span class="sa">↕</span></th>
+          <th onclick="sortTable(11)">Re-Appeal <span class="sa">↕</span></th>
+          <th onclick="sortTable(12)">Criticality <span class="sa">↕</span></th>
+          <th onclick="sortTable(13)">Week <span class="sa">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body">
+        {% for c in cases %}
+        <tr onclick="openModal({{ loop.index0 }})" style="cursor:pointer">
+          <td class="mono">{{ c.audit_date or '—' }}</td>
+          {% if show_auditor_filter %}<td class="mono">{{ c.auditor_login }}</td>{% endif %}
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.manager or '' }}">{{ (c.manager or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.ops_acl or '' }}">{{ (c.ops_acl or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
+          <td class="mono">{{ c.address_id or '—' }}</td>
+          <td class="mono">{{ c.tracking_id or '—' }}</td>
+          <td>
+            {% if c.qc2_judgement == 'AUDITOR_INCORRECT' %}
+            <span class="badge inc">AUDITOR_INC</span>
+            {% elif c.qc2_judgement == 'BOTH_INCORRECT' %}
+            <span class="badge both">BOTH_INC</span>
+            {% else %}
+            <span class="badge">{{ c.qc2_judgement or '—' }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.auditresolution %}
+            <span class="badge {% if c.auditresolution == 'FIXED' %}fixed{% elif c.auditresolution == 'NGFR' %}ngfr{% else %}nei{% endif %}">{{ c.auditresolution }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_reason or '' }}">{{ c.qc2_reason or '—' }}</td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_sub_reason or '' }}">{{ c.qc2_sub_reason or '—' }}</td>
+          <td>
+            {% if c.auditor_appeal_judgement == 'yes' %}
+            <span class="badge yes">YES</span>
+            {% else %}
+            <span class="badge no">NO</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.auditor_reappeal_judgement == 'yes' %}
+            <span class="badge yes">YES</span>
+            {% else %}
+            <span class="badge no">NO</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.criticality %}
+            <span class="badge {% if 'critical' in (c.criticality or '')|lower and 'non' not in (c.criticality or '')|lower %}inc{% else %}no{% endif %}">{{ c.criticality }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="mono">{{ c.week or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pag" id="pag-bar">
+    <span class="pag-info" id="pag-info"></span>
+    <div class="pag-btns" id="pag-btns"></div>
+  </div>
+</div>
+
+<script>
+// ── Pagination + search + sort ──────────────────────────────────────────────
+let allRows = [], filtered = [], currentPage = 1, pageSize = 25, sortCol = -1, sortAsc = true;
+
+function init() {
+  allRows = Array.from(document.querySelectorAll('#tbl-body tr'));
+  filtered = [...allRows];
+  render();
+}
+
+function filterTable(q) {
+  q = q.toLowerCase();
+  filtered = allRows.filter(r => r.textContent.toLowerCase().includes(q));
+  currentPage = 1;
+  render();
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = true; }
+  document.querySelectorAll('thead th').forEach((th, i) => {
+    th.classList.toggle('sorted', i === col);
+    const sa = th.querySelector('.sa');
+    if (sa) sa.textContent = i === col ? (sortAsc ? '↑' : '↓') : '↕';
+  });
+  filtered.sort((a, b) => {
+    const av = a.cells[col]?.textContent.trim() || '';
+    const bv = b.cells[col]?.textContent.trim() || '';
+    return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  currentPage = 1;
+  render();
+}
+
+function changePageSize(v) { pageSize = parseInt(v); currentPage = 1; render(); }
+
+function render() {
+  const tbody = document.getElementById('tbl-body');
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > pages) currentPage = pages;
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+
+  // Show/hide rows
+  allRows.forEach(r => r.style.display = 'none');
+  filtered.slice(start, end).forEach(r => r.style.display = '');
+
+  document.getElementById('pag-info').textContent =
+    `Page ${currentPage} of ${pages} · ${start + 1}–${end} of ${total} rows`;
+  document.getElementById('tbl-meta').textContent = `${total} rows`;
+
+  // Pagination buttons
+  const btns = document.getElementById('pag-btns');
+  btns.innerHTML = '';
+  const addBtn = (label, page, active, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'pb' + (active ? ' act' : '');
+    b.textContent = label;
+    b.disabled = disabled;
+    b.onclick = () => { currentPage = page; render(); };
+    btns.appendChild(b);
+  };
+  addBtn('«', 1, false, currentPage === 1);
+  addBtn('‹', currentPage - 1, false, currentPage === 1);
+  const range = 2;
+  for (let p = Math.max(1, currentPage - range); p <= Math.min(pages, currentPage + range); p++) {
+    addBtn(p, p, p === currentPage, false);
+  }
+  addBtn('›', currentPage + 1, false, currentPage === pages);
+  addBtn('»', pages, false, currentPage === pages);
+}
+
+function resetFilters() {
+  window.location.href = window.location.pathname;
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>

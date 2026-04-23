@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% block title %}Manager Dashboard — RDR{% endblock %}
+{% block content %}
+<div id="dash-tabs">
+  <div class="dash-tab active" onclick="switchTab('main',this)" id="tab-main">📊 Dashboard</div>
+  <div class="dash-tab" onclick="switchTab('manager',this)" id="tab-mgr">👔 Manager View</div>
+</div>
+
+<!-- ── MAIN TAB ── -->
+<div class="dash-panel active" id="dp-main">
+<div class="content">
+
+  <div class="sec-banner manager">
+    📊 <strong>{{ role|upper }} VIEW</strong> — Full team visibility · {{ stats.leaderboard|length }} auditors
+    {% if active_upload %} · <strong>{{ active_upload.filename }}</strong> ({{ active_upload.date_range or '—' }}){% endif %}
+  </div>
+
+  {% include 'dashboard/_filters_and_table.html' %}
+
+  {% if not active_upload %}
+  <div class="no-data">
+    <h3>No data uploaded yet</h3>
+    <p>Upload an Excel dump to populate the dashboard.</p>
+    <a href="{{ url_for('upload.index') }}" class="btn btn-primary">⬆ Upload Data</a>
+  </div>
+  {% elif stats.total == 0 %}
+  <div class="no-data">
+    <h3>No revert cases match current filters</h3>
+    <p>Try resetting the filters.</p>
+  </div>
+  {% else %}
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts</div><div class="kpi-val">{{ stats.total }}</div><div class="kpi-sub">{{ stats.total }} cases</div></div>
+    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
+    <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
+    <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ stats.appeals }}</div><div class="kpi-sub">{{ stats.appeal_pct }}% rate</div></div>
+    <div class="kpi-card orange"><div class="kpi-lbl">Re-Appeals</div><div class="kpi-val">{{ stats.reappeals }}</div><div class="kpi-sub">{{ stats.reapp_pct }}% of appeals</div></div>
+    <div class="kpi-card purple"><div class="kpi-lbl">Geofence Issues</div><div class="kpi-val">{{ stats.geofence }}</div><div class="kpi-sub">{{ stats.geo_pct }}%</div></div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="chart-row">
+    <div class="chart-card" style="grid-column:span 2"><div class="ch-head">📈 Daily Revert Trend</div><div class="ch-body tall"><canvas id="ch-trend"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">⚖ Judgement</div><div class="ch-body"><canvas id="ch-jdg"></canvas></div></div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="chart-row2">
+    <div class="chart-card"><div class="ch-head">📋 QC2 Reasons</div><div class="ch-body tall"><canvas id="ch-reason"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">📣 Appeal Outcomes</div><div class="ch-body tall"><canvas id="ch-appeal"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">🏆 Top Auditors</div><div class="ch-body tall"><canvas id="ch-top"></canvas></div></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="lb-wrap" id="lb-section">
+    <div class="lb-hdr">
+      <span class="lb-hdr-title">👥 Team Leaderboard</span>
+      <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono)">{{ stats.leaderboard|length }} auditors · click row to filter</span>
+    </div>
+    <div class="lb-row hdr"><div>#</div><div>Auditor</div><div>Reverts</div><div>Appeals</div><div>Re-Apps</div><div>Rate</div><div>ACL</div></div>
+    {% for row in stats.leaderboard %}
+    <div class="lb-row" onclick="filterToAuditor('{{ row.name }}')">
+      <div class="lb-rank">{{ loop.index }}</div>
+      <div class="lb-name">{{ row.name }}</div>
+      <div class="bar-cell">
+        <div class="bar-bg"><div class="bar-fill" style="width:{{ (row.reverts / stats.total * 100)|round(0) if stats.total else 0 }}%"></div></div>
+        <span class="lb-n">{{ row.reverts }}</span>
+      </div>
+      <div class="lb-n">{{ row.appeals }}</div>
+      <div class="lb-n">{{ row.reappeals }}</div>
+      <div>
+        {% if row.rate > 40 %}<span class="pill high">{{ row.rate }}%</span>
+        {% elif row.rate > 20 %}<span class="pill med">{{ row.rate }}%</span>
+        {% else %}<span class="pill low">{{ row.rate }}%</span>{% endif %}
+      </div>
+      <div style="font-size:9px;color:var(--text-muted)">{{ row.acl }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% endif %}
+</div>
+</div>
+
+<!-- ── MANAGER VIEW TAB ── -->
+<div class="dash-panel" id="dp-manager">
+<div class="content">
+  <div class="sec-banner manager">📊 Manager View — Grouped by manager/ACL. Click a card to drill in.</div>
+
+  {% if stats.mgr_summary %}
+  <div class="mgr-grid" id="mgr-cards">
+    {% for m in stats.mgr_summary %}
+    <div class="mgr-card" onclick="openMgrDrill('{{ m.full_name }}', this)">
+      <div class="mgr-card-name">{{ m.name }}</div>
+      <div class="mgr-card-stats">
+        <div class="mgr-stat">Reverts: <span>{{ m.reverts }}</span></div>
+        <div class="mgr-stat">Aud. Inc: <span>{{ m.ai }}</span></div>
+        <div class="mgr-stat">Appeals: <span>{{ m.appeals }}</span></div>
+        <div class="mgr-stat">Auditors: <span>{{ m.auditors }}</span></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div id="mgr-detail" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:var(--text)" id="mgr-detail-title"></div>
+      <button class="btn btn-ghost" onclick="closeMgrDetail()" style="font-size:11px">✕ Close</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="chart-card"><div class="ch-head">Revert Reasons</div><div class="ch-body"><canvas id="mgr-ch-reason"></canvas></div></div>
+      <div class="chart-card"><div class="ch-head">Appeal Outcomes</div><div class="ch-body"><canvas id="mgr-ch-appeals"></canvas></div></div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+      <div class="mgr-lb-row hdr"><div>#</div><div>Auditor</div><div>Reverts</div><div>Appeals</div><div>Re-Apps</div><div>Rate</div></div>
+      <div id="mgr-lb-body"></div>
+    </div>
+  </div>
+  {% else %}
+  <div class="no-data"><h3>No data available</h3><p>Upload data first.</p></div>
+  {% endif %}
+</div>
+</div>
+
+<!-- ── CASE DETAIL MODAL ── -->
+<div id="modal-bg" onclick="if(event.target===this)closeModal()" style="position:fixed;inset:0;z-index:400;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:860px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1">
+      <div style="font-size:13px;font-weight:700" id="modal-title">Case Details</div>
+      <button onclick="closeModal()" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕ Close</button>
+    </div>
+    <div style="padding:20px" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const GC='rgba(200,218,236,.7)',TICK={color:'#8ba8c4',font:{family:'JetBrains Mono',size:9}};
+const COLS=['#1e6fce','#dc2626','#16a34a','#d97706','#7c3aed','#ea580c','#0891b2','#be185d'];
+let mgrCharts={};
+
+function mkC(id,type,data,opts){
+  if(mgrCharts[id])mgrCharts[id].destroy();
+  const ctx=document.getElementById(id);if(!ctx)return;
+  mgrCharts[id]=new Chart(ctx,{type,data,options:{responsive:true,maintainAspectRatio:false,...opts}});
+}
+
+// Tab switching
+function switchTab(tab, el){
+  document.querySelectorAll('.dash-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('dp-'+tab).classList.add('active');
+}
+
+// Main charts
+const dateLabels = {{ stats.date_labels | tojson }};
+const dateData   = {{ stats.date_data | tojson }};
+const reasonLabels = {{ stats.reason_labels | tojson }};
+const reasonData   = {{ stats.reason_data | tojson }};
+const resolLabels  = {{ stats.resol_labels | tojson }};
+const resolData    = {{ stats.resol_data | tojson }};
+const topAudLabels = {{ stats.top_aud_labels | tojson }};
+const topAudData   = {{ stats.top_aud_data | tojson }};
+const ai = {{ stats.auditor_incorrect }};
+const bi = {{ stats.both_incorrect }};
+const ap = {{ stats.appeals }};
+const re = {{ stats.reappeals }};
+const total = {{ stats.total }};
+
+mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateData,borderColor:'#1e6fce',backgroundColor:'rgba(30,111,206,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1e6fce',pointBorderColor:'#fff',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{color:GC},ticks:TICK}}});
+mkC('ch-jdg','doughnut',{labels:['Aud. Incorrect','Both Incorrect'],datasets:[{data:[ai,bi],backgroundColor:['#dc2626','#d97706'],borderColor:['rgba(220,38,38,.2)','rgba(217,119,6,.2)'],borderWidth:2}]},{cutout:'62%',plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
+mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed','Re-Appealed'],datasets:[{data:[ap,total-ap,re],backgroundColor:['#16a34a','#8ba8c4','#ea580c'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
+mkC('ch-top','bar',{labels:topAudLabels,datasets:[{data:topAudData,backgroundColor:'rgba(124,58,237,.55)',borderColor:'#7c3aed',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
+
+// Leaderboard click → filter
+function filterToAuditor(aud){
+  const url=new URL(window.location.href);
+  url.searchParams.set('f_auditor',aud);
+  window.location.href=url.toString();
+}
+
+// Manager drill-down
+function openMgrDrill(mgrFull, cardEl){
+  document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
+  cardEl.classList.add('active');
+  fetch(`/api/mgr-drill?mgr=${encodeURIComponent(mgrFull)}`)
+    .then(r=>r.json())
+    .then(d=>{
+      document.getElementById('mgr-detail').style.display='block';
+      document.getElementById('mgr-detail-title').textContent=
+        `${mgrFull.replace('RDR_GEOSPATIAL_','')} — ${d.total} reverts across ${d.auditor_count} auditors`;
+
+      if(mgrCharts['mgr-ch-reason'])mgrCharts['mgr-ch-reason'].destroy();
+      if(mgrCharts['mgr-ch-appeals'])mgrCharts['mgr-ch-appeals'].destroy();
+
+      mgrCharts['mgr-ch-reason']=new Chart(document.getElementById('mgr-ch-reason'),{type:'bar',data:{labels:d.reason_labels,datasets:[{data:d.reason_data,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}}});
+      mgrCharts['mgr-ch-appeals']=new Chart(document.getElementById('mgr-ch-appeals'),{type:'bar',data:{labels:['Appealed','Not Appealed','Re-Appealed'],datasets:[{data:d.appeal_data,backgroundColor:['#16a34a','#8ba8c4','#ea580c'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}}});
+
+      const lb=document.getElementById('mgr-lb-body');
+      lb.innerHTML=d.leaderboard.map((r,i)=>{
+        const pc=r.rate>=40?'high':r.rate>=20?'med':'low';
+        return `<div class="mgr-lb-row">
+          <div style="font-family:var(--mono);color:var(--text-muted);font-size:10px">${i+1}</div>
+          <div style="font-family:var(--mono);font-weight:600;font-size:11px">${r.name}</div>
+          <div style="font-family:var(--mono);font-size:11px">${r.reverts}</div>
+          <div style="font-family:var(--mono);font-size:11px">${r.appeals}</div>
+          <div style="font-family:var(--mono);font-size:11px">${r.reappeals}</div>
+          <div><span class="pill ${pc}">${r.rate}%</span></div>
+        </div>`;
+      }).join('');
+      document.getElementById('mgr-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+}
+function closeMgrDetail(){
+  document.getElementById('mgr-detail').style.display='none';
+  document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
+}
+
+// Case detail modal
+const CASE_DATA = {{ cases_json | tojson }};
+function openModal(idx){
+  const row=CASE_DATA[idx];
+  const secs=[
+    {t:'🔑 Identification',f:['auditor_login','ops_acl','address_id','tracking_id','audit_date','manager']},
+    {t:'📍 Auditor Coords',f:['auditor_dp_lat','auditor_dp_long','auditor_re_lat','auditor_re_long','auditresolution']},
+    {t:'⚖ QC2 Assessment',f:['qc2_judgement','qc2_reason','qc2_sub_reason','qc2_remarks','qc2_map_source','qc2_pod']},
+    {t:'📐 QC2 Coords',f:['qc2_dp_lat','qc2_dp_long','qc2_re_lat','qc2_re_long']},
+    {t:'📣 Appeals',f:['auditor_appeal_judgement','qc2_appeal_judgement','auditor_reappeal_judgement','auditor_reappeal_final_judgement','auditor_reappeal_call_remarks']},
+    {t:'🗺 Geofence',f:['aud_current_geofence','aud_updated_geofence','geofence_reduction_25m','geofence_creation_25m','suggestedgeocodepredp','suggestedgeocodepre','dhdecoded']}
+  ];
+  document.getElementById('modal-title').textContent=`Case · ${row.tracking_id||row.address_id||'—'} · ${row.auditor_login||'—'}`;
+  document.getElementById('modal-body').innerHTML=secs.map(s=>`
+    <div style="margin-bottom:20px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--border)">${s.t}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        ${s.f.map(f=>`<div><label style="font-size:9px;color:var(--text-muted);font-weight:600;display:block;margin-bottom:3px">${f.replace(/_/g,' ')}</label><span style="font-size:11px;font-family:var(--mono);color:var(--text);word-break:break-all">${row[f]||'—'}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('modal-bg').style.display='flex';
+}
+function closeModal(){document.getElementById('modal-bg').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+{% endblock %}

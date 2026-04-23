@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — RDR Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--bg:#f0f4f8;--surface:#fff;--border:#d8e2ec;--border2:#c5d3e0;--accent:#1e6fce;--accent-bg:#eff6ff;--purple:#7c3aed;--green:#16a34a;--green-bg:#f0fdf4;--red:#dc2626;--red-bg:#fef2f2;--amber:#d97706;--amber-bg:#fffbeb;--text:#0f2744;--text-med:#2d4a6e;--text-muted:#5a7898;--shadow-lg:0 16px 48px rgba(15,39,68,.14);--font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;--r:12px;--rs:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px 50px;width:460px;text-align:center;box-shadow:var(--shadow-lg);position:relative;z-index:1}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,var(--accent),var(--purple))}
+.logo-chip{display:inline-flex;align-items:center;gap:7px;background:var(--accent-bg);border:1px solid rgba(30,111,206,.2);border-radius:7px;padding:5px 12px;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--text)}
+.sub{font-size:12px;color:var(--text-muted);margin-bottom:28px;line-height:1.6}
+.field-label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;text-align:left}
+.field-wrap{position:relative;margin-bottom:14px}
+.field-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:11px 13px;color:var(--text);font-family:var(--mono);font-size:14px;outline:none;transition:.2s}
+.field-input:focus{border-color:var(--accent);background:#fff}
+.field-select{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);padding:11px 13px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:.2s;appearance:none;cursor:pointer}
+.field-select:focus{border-color:var(--accent)}
+/* Autocomplete dropdown */
+#suggestions{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--accent);border-top:none;border-radius:0 0 var(--rs) var(--rs);max-height:200px;overflow-y:auto;z-index:100;display:none}
+.sug-item{padding:9px 13px;font-family:var(--mono);font-size:12px;color:var(--text);cursor:pointer;text-align:left;transition:.1s}
+.sug-item:hover,.sug-item.active{background:var(--accent-bg);color:var(--accent)}
+.btn-primary{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:.18s;margin-top:4px}
+.btn-primary:hover{background:#1658b0;transform:translateY(-1px)}
+.divider{display:flex;align-items:center;gap:12px;color:#8ba8c4;font-size:11px;margin:16px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-slack{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#4A154B;color:#fff;border:none;border-radius:var(--rs);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:.18s}
+.btn-slack:hover{background:#3a1039}
+.flash{border-radius:var(--rs);padding:10px 14px;font-size:12px;font-weight:500;margin-bottom:14px;text-align:left}
+.flash.error{background:var(--red-bg);border:1px solid rgba(220,38,38,.2);color:var(--red)}
+.flash.success{background:var(--green-bg);border:1px solid rgba(22,163,74,.2);color:var(--green)}
+.hint{font-size:11px;color:var(--text-muted);margin-top:14px;line-height:1.6}
+.hint strong{color:var(--text-med)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo-chip">🪨 RDR</div>
+  <h2>Sign In</h2>
+  <p class="sub">Enter your Amazon login alias to access your revert metrics.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  <form method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
+    <div style="text-align:left;margin-bottom:14px">
+      <label class="field-label">Your Login ID (alias)</label>
+      <div class="field-wrap">
+        <input class="field-input" type="text" name="alias" id="alias-input"
+               placeholder="e.g. budumus, viveuku…"
+               value="{{ prefill_alias or '' }}"
+               autocomplete="off" spellcheck="false" autofocus>
+        <div id="suggestions"></div>
+      </div>
+    </div>
+
+    {% if show_email %}
+    <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:var(--rs);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--amber);text-align:left">
+      ⚠️ <strong>Alias not found in current data.</strong> Verify your identity with your Amazon email to request access.
+    </div>
+    <div style="text-align:left;margin-bottom:14px">
+      <label class="field-label">Amazon Email (for verification)</label>
+      <input class="field-input" type="email" name="email"
+             placeholder="{{ prefill_alias or 'alias' }}@amazon.com"
+             autocomplete="off">
+      <div style="font-size:10px;color:var(--text-muted);margin-top:5px">Must be in format: <strong>{{ prefill_alias or 'youralias' }}@amazon.com</strong></div>
+    </div>
+    {% endif %}
+
+    {% if not show_email %}
+    <div style="text-align:left;margin-bottom:18px">
+      <label class="field-label">Role</label>
+      <select class="field-select" name="role">
+        <option value="auditor">Auditor — my data only</option>
+        <option value="manager">Manager — full team view</option>
+      </select>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn-primary">
+      {% if show_email %}Verify & Request Access →{% else %}Access Dashboard →{% endif %}
+    </button>
+  </form>
+
+  {% if slack_configured %}
+  <div class="divider">or</div>
+  <a href="{{ url_for('auth.slack_login') }}" class="btn-slack">
+    <svg width="16" height="16" viewBox="0 0 54 54" fill="none"><path d="M19.712.133a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386h5.376V5.52A5.381 5.381 0 0 0 19.712.133m0 14.365H5.376A5.381 5.381 0 0 0 0 19.884a5.381 5.381 0 0 0 5.376 5.387h14.336a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386" fill="#36C5F0"/><path d="M53.76 19.884a5.381 5.381 0 0 0-5.376-5.386 5.381 5.381 0 0 0-5.376 5.386v5.387h5.376a5.381 5.381 0 0 0 5.376-5.387m-14.336 0V5.52A5.381 5.381 0 0 0 34.048.133a5.381 5.381 0 0 0-5.376 5.387v14.364a5.381 5.381 0 0 0 5.376 5.387 5.381 5.381 0 0 0 5.376-5.387" fill="#2EB67D"/><path d="M34.048 54a5.381 5.381 0 0 0 5.376-5.387 5.381 5.381 0 0 0-5.376-5.386h-5.376v5.386A5.381 5.381 0 0 0 34.048 54m0-14.365h14.336a5.381 5.381 0 0 0 5.376-5.386 5.381 5.381 0 0 0-5.376-5.387H34.048a5.381 5.381 0 0 0-5.376 5.387 5.381 5.381 0 0 0 5.376 5.386" fill="#ECB22E"/><path d="M0 34.249a5.381 5.381 0 0 0 5.376 5.386 5.381 5.381 0 0 0 5.376-5.386v-5.387H5.376A5.381 5.381 0 0 0 0 34.249m14.336 0v14.364A5.381 5.381 0 0 0 19.712 54a5.381 5.381 0 0 0 5.376-5.387V34.249a5.381 5.381 0 0 0-5.376-5.387 5.381 5.381 0 0 0-5.376 5.387" fill="#E01E5A"/></svg>
+    Sign in with Slack
+  </a>
+  {% endif %}
+
+  <p class="hint">
+    Auditors: enter your Amazon alias — you'll see only your own cases.<br>
+    Managers: select Manager role — requires prior approval.
+  </p>
+</div>
+
+<script>
+const input = document.getElementById('alias-input');
+const box   = document.getElementById('suggestions');
+let allAliases = [], activeIdx = -1;
+
+// Fetch known aliases for autocomplete
+fetch('/auth/api/aliases')
+  .then(r => r.json())
+  .then(data => { allAliases = data; })
+  .catch(() => {});
+
+input.addEventListener('input', () => {
+  const q = input.value.trim().toLowerCase();
+  if (!q || q.length < 2) { box.style.display = 'none'; return; }
+  const matches = allAliases.filter(a => a.startsWith(q)).slice(0, 10);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.innerHTML = matches.map((m, i) =>
+    `<div class="sug-item" data-val="${m}" onclick="pick('${m}')">${m}</div>`
+  ).join('');
+  box.style.display = 'block';
+  activeIdx = -1;
+});
+
+input.addEventListener('keydown', e => {
+  const items = box.querySelectorAll('.sug-item');
+  if (e.key === 'ArrowDown') {
+    activeIdx = Math.min(activeIdx + 1, items.length - 1);
+    items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+    e.preventDefault();
+  } else if (e.key === 'ArrowUp') {
+    activeIdx = Math.max(activeIdx - 1, -1);
+    items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+    e.preventDefault();
+  } else if (e.key === 'Enter' && activeIdx >= 0) {
+    pick(items[activeIdx].dataset.val);
+    e.preventDefault();
+  } else if (e.key === 'Escape') {
+    box.style.display = 'none';
+  }
+});
+
+function pick(val) {
+  input.value = val;
+  box.style.display = 'none';
+  activeIdx = -1;
+}
+
+document.addEventListener('click', e => {
+  if (!input.contains(e.target) && !box.contains(e.target))
+    box.style.display = 'none';
+});
+</script>
+</body>
+</html>

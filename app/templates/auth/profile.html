@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — RDR{% endblock %}
+{% block content %}
+<div class="content" style="max-width:900px;margin:0 auto">
+
+  <!-- Profile header -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:20px">
+    <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;font-family:var(--mono);flex-shrink:0">
+      {{ (user.display_name or user.username)[0].upper() }}
+    </div>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:800;color:var(--text)">{{ user.display_name or user.username }}</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-top:2px">{{ user.username }}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="role-tag {{ user.role }}">{{ user.role.upper() }}</span>
+        {% if user.slack_user_id %}
+        <span style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">✓ SLACK LINKED</span>
+        {% else %}
+        <span style="background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">SLACK NOT LINKED</span>
+        {% endif %}
+        <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono);padding:2px 0">Member since {{ user.created_at | to_ist }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost" style="font-size:12px">← Dashboard</a>
+  </div>
+
+  <!-- History summary -->
+  <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">
+    📊 Historical Performance — {{ history|length }} upload{{ 's' if history|length != 1 else '' }}
+  </div>
+
+  {% if not history %}
+  <div class="no-data">
+    <h3>No data found</h3>
+    <p>No revert cases found for <strong>{{ user.username }}</strong> in any upload yet.</p>
+  </div>
+  {% else %}
+
+  <!-- Summary KPIs across all uploads -->
+  {% set total_all = history | sum(attribute='total') %}
+  {% set ai_all    = history | sum(attribute='ai') %}
+  {% set ap_all    = history | sum(attribute='appeals') %}
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:20px">
+    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts (all time)</div><div class="kpi-val">{{ total_all }}</div><div class="kpi-sub">across {{ history|length }} uploads</div></div>
+    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ ai_all }}</div><div class="kpi-sub">{{ (ai_all / total_all * 100)|round(1) if total_all else 0 }}% overall</div></div>
+    <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ ap_all }}</div><div class="kpi-sub">{{ (ap_all / total_all * 100)|round(1) if total_all else 0 }}% rate</div></div>
+    <div class="kpi-card purple"><div class="kpi-lbl">Uploads with data</div><div class="kpi-val">{{ history|length }}</div><div class="kpi-sub">files</div></div>
+  </div>
+
+  <!-- Per-upload history table -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)">
+    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">Upload History</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead>
+        <tr style="background:var(--surface3)">
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">File</th>
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Uploaded</th>
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Date Range</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">My Cases</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Aud. Inc</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Both Inc</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Appeals</th>
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Top Reason</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">AI%</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.filename }}</td>
+          <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.uploaded_at | to_ist }}</td>
+          <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.date_range or '—' }}</td>
+          <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--accent)">{{ h.total }}</td>
+          <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--red)">{{ h.ai }}</td>
+          <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--amber)">{{ h.bi }}</td>
+          <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--green)">{{ h.appeals }}</td>
+          <td style="padding:10px 14px;font-size:11px;color:var(--text-med);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ h.top_reason }}">{{ h.top_reason }}</td>
+          <td style="padding:10px 14px;text-align:center">
+            {% if h.ai_pct > 40 %}
+            <span class="pill high">{{ h.ai_pct }}%</span>
+            {% elif h.ai_pct > 20 %}
+            <span class="pill med">{{ h.ai_pct }}%</span>
+            {% else %}
+            <span class="pill low">{{ h.ai_pct }}%</span>
+            {% endif %}
+          </td>
+          <td style="padding:10px 14px;text-align:center">
+            {% if h.upload.is_active %}
+            <span style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">● ACTIVE</span>
+            {% else %}
+            <span style="background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">archived</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

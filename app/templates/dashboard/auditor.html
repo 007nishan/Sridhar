@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — RDR{% endblock %}
+{% block content %}
+<div class="content">
+
+  <div class="sec-banner auditor">
+    🔒 <strong>Row-Level Security active.</strong> Showing only your cases — login: <strong>{{ current_user.username }}</strong>
+    {% if active_upload %} · <strong>{{ active_upload.filename }}</strong> ({{ active_upload.date_range or '—' }}){% endif %}
+  </div>
+
+  {% set show_auditor_filter = false %}
+  {% include 'dashboard/_filters_and_table.html' %}
+
+  {% if not active_upload %}
+  <div class="no-data">
+    <h3>No data available yet</h3>
+    <p>Your manager hasn't uploaded a data dump yet. Check back later.</p>
+  </div>
+  {% elif stats.total == 0 %}
+  <div class="no-data">
+    <h3>No revert cases found for you</h3>
+    <p>No AUDITOR_INCORRECT or BOTH_INCORRECT cases found for <strong>{{ current_user.username }}</strong>.</p>
+    <p style="margin-top:8px;font-size:11px;color:var(--text-dim)">If you believe this is wrong, check with your manager that your login alias matches the Excel data.</p>
+  </div>
+  {% else %}
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue"><div class="kpi-lbl">Pre-Appeal Quality</div><div class="kpi-val">{{ stats.pre_appeal_quality }}%</div><div class="kpi-sub">initial quality</div></div>
+    <div class="kpi-card green"><div class="kpi-lbl">Post-Appeal Quality</div><div class="kpi-val">{{ stats.post_appeal_quality }}%</div><div class="kpi-sub">final quality</div></div>
+    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
+    <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
+    <div class="kpi-card orange"><div class="kpi-lbl">Re-Appeals</div><div class="kpi-val">{{ stats.reappeals }}</div><div class="kpi-sub">{{ stats.reapp_pct }}% of appeals</div></div>
+    <div class="kpi-card purple"><div class="kpi-lbl">Geofence Issues</div><div class="kpi-val">{{ stats.geofence }}</div><div class="kpi-sub">{{ stats.geo_pct }}%</div></div>
+  </div>
+
+  <!-- Revert Breakdown Table -->
+  <div class="lb-wrap" style="margin-bottom: 18px;">
+    <div class="lb-hdr" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 18px;">
+      <div class="lb-hdr-title">Total Revert Breakdown</div>
+      <div style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); font-weight: 500;">
+        (Total Reverts/Errors = Appealed Count + Did Not Appeal Count + Incorrect Count)
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); padding: 12px 18px; text-align: center; border-bottom: 1px solid var(--border); background: var(--surface3);">
+      <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Reverts/Errors</div>
+      <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Appealed Count</div>
+      <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Did Not Appeal Count</div>
+      <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Incorrect (Action Pending)</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); padding: 16px 18px; text-align: center; align-items: center;">
+      <div style="font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--red);">{{ stats.total_errors }}</div>
+      <div style="font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--text);">{{ stats.appealed_count }}</div>
+      <div style="font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--text);">{{ stats.did_not_appeal_count }}</div>
+      <div style="font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--text);">{{ stats.unactioned_incorrect_count }}</div>
+    </div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="chart-row">
+    <div class="chart-card" style="grid-column:span 2"><div class="ch-head">📈 My Revert Trend</div><div class="ch-body tall"><canvas id="ch-trend"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">⚖ Judgement Split</div><div class="ch-body"><canvas id="ch-jdg"></canvas></div></div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="chart-row2">
+    <div class="chart-card"><div class="ch-head">📋 QC2 Reasons</div><div class="ch-body tall"><canvas id="ch-reason"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">📣 Appeal Outcomes</div><div class="ch-body tall"><canvas id="ch-appeal"></canvas></div></div>
+    <div class="chart-card"><div class="ch-head">🔧 Resolution Types</div><div class="ch-body tall"><canvas id="ch-res"></canvas></div></div>
+  </div>
+
+  {% endif %}
+</div>
+
+<!-- ── CASE DETAIL MODAL ── -->
+<div id="modal-bg" onclick="if(event.target===this)closeModal()" style="position:fixed;inset:0;z-index:400;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:860px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1">
+      <div style="font-size:13px;font-weight:700" id="modal-title">Case Details</div>
+      <button onclick="closeModal()" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕ Close</button>
+    </div>
+    <div style="padding:20px" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const GC='rgba(200,218,236,.7)',TICK={color:'#8ba8c4',font:{family:'JetBrains Mono',size:9}};
+const COLS=['#1e6fce','#dc2626','#16a34a','#d97706','#7c3aed','#ea580c','#0891b2','#be185d'];
+let charts={};
+function mkC(id,type,data,opts){
+  if(charts[id])charts[id].destroy();
+  const ctx=document.getElementById(id);if(!ctx)return;
+  charts[id]=new Chart(ctx,{type,data,options:{responsive:true,maintainAspectRatio:false,...opts}});
+}
+
+const dateLabels = {{ stats.date_labels | tojson }};
+const dateData   = {{ stats.date_data | tojson }};
+const reasonLabels = {{ stats.reason_labels | tojson }};
+const reasonData   = {{ stats.reason_data | tojson }};
+const resolLabels  = {{ stats.resol_labels | tojson }};
+const resolData    = {{ stats.resol_data | tojson }};
+const ai = {{ stats.auditor_incorrect }};
+const bi = {{ stats.both_incorrect }};
+const ap = {{ stats.appeals }};
+const re = {{ stats.reappeals }};
+const total = {{ stats.total }};
+
+mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateData,borderColor:'#1e6fce',backgroundColor:'rgba(30,111,206,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1e6fce',pointBorderColor:'#fff',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{color:GC},ticks:TICK}}});
+mkC('ch-jdg','doughnut',{labels:['Aud. Incorrect','Both Incorrect'],datasets:[{data:[ai,bi],backgroundColor:['#dc2626','#d97706'],borderColor:['rgba(220,38,38,.2)','rgba(217,119,6,.2)'],borderWidth:2}]},{cutout:'62%',plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
+mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed','Re-Appealed'],datasets:[{data:[ap,total-ap,re],backgroundColor:['#16a34a','#8ba8c4','#ea580c'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
+mkC('ch-res','pie',{labels:resolLabels,datasets:[{data:resolData,backgroundColor:COLS,borderColor:'rgba(255,255,255,.6)',borderWidth:2}]},{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
+
+// Case detail modal
+const CASE_DATA = {{ cases_json | tojson }};
+function openModal(idx){
+  const row=CASE_DATA[idx];
+  const secs=[
+    {t:'🔑 Identification',f:['auditor_login','ops_acl','address_id','tracking_id','audit_date','manager']},
+    {t:'📍 Auditor Coords',f:['auditor_dp_lat','auditor_dp_long','auditor_re_lat','auditor_re_long','auditresolution']},
+    {t:'⚖ QC2 Assessment',f:['qc2_judgement','qc2_reason','qc2_sub_reason','qc2_remarks','qc2_map_source','qc2_pod']},
+    {t:'📐 QC2 Coords',f:['qc2_dp_lat','qc2_dp_long','qc2_re_lat','qc2_re_long']},
+    {t:'📣 Appeals',f:['auditor_appeal_judgement','qc2_appeal_judgement','auditor_reappeal_judgement','auditor_reappeal_final_judgement','auditor_reappeal_call_remarks']},
+    {t:'🗺 Geofence',f:['aud_current_geofence','aud_updated_geofence','geofence_reduction_25m','geofence_creation_25m','suggestedgeocodepredp','suggestedgeocodepre','dhdecoded']}
+  ];
+  document.getElementById('modal-title').textContent=`Case · ${row.tracking_id||row.address_id||'—'} · ${row.auditor_login||'—'}`;
+  document.getElementById('modal-body').innerHTML=secs.map(s=>`
+    <div style="margin-bottom:20px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--border)">${s.t}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        ${s.f.map(f=>`<div><label style="font-size:9px;color:var(--text-muted);font-weight:600;display:block;margin-bottom:3px">${f.replace(/_/g,' ')}</label><span style="font-size:11px;font-family:var(--mono);color:var(--text);word-break:break-all">${row[f]||'—'}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('modal-bg').style.display='flex';
+}
+function closeModal(){document.getElementById('modal-bg').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+{% endblock %}

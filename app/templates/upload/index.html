@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Upload Data — RDR{% endblock %}
+{% block content %}
+<div class="content">
+  <div style="max-width:700px;margin:0 auto">
+
+    <div style="margin-bottom:20px">
+      <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px">Upload Excel Dump</div>
+      <div style="font-size:12px;color:var(--text-muted)">Upload the RDR revert judgement Excel file. Only AUDITOR_INCORRECT and BOTH_INCORRECT rows are imported. Previous data is replaced.</div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:var(--shadow-lg);position:relative;margin-bottom:20px">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+
+      <form method="post" enctype="multipart/form-data">
+        <div style="border:2px dashed var(--border2);border-radius:var(--r);padding:32px 24px;text-align:center;margin-bottom:16px;background:var(--surface2);cursor:pointer" onclick="document.getElementById('file-input').click()" id="drop-zone">
+          <div style="width:44px;height:44px;border-radius:10px;background:var(--accent-bg);border:1px solid rgba(30,111,206,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e6fce" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Drop Excel file here or click to browse</div>
+          <div style="font-size:11px;color:var(--text-muted)">.xlsx or .xls · Table Data sheet · auditor_login + qc2_judgement columns required</div>
+          <div id="file-name" style="margin-top:10px;font-size:11px;font-family:var(--mono);color:var(--accent);display:none"></div>
+        </div>
+        <input type="file" id="file-input" name="file" accept=".xlsx,.xls" style="display:none" onchange="showName(this)">
+
+        <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--amber);margin-bottom:14px">
+          ⚠️ Uploading will <strong>replace</strong> the current active dataset. Previous data is kept in history but deactivated.
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;font-weight:800">
+          ⬆ Upload & Activate
+        </button>
+      </form>
+    </div>
+
+    {% if uploads %}
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)">
+      <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">Recent Uploads</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead>
+          <tr style="background:var(--surface3)">
+            <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">File</th>
+            <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Uploaded</th>
+            <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Rows</th>
+            <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Auditors</th>
+            <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in uploads %}
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ u.filename }}</td>
+            <td style="padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ u.uploaded_at | to_ist }}</td>
+            <td style="padding:9px 14px;font-family:var(--mono);color:var(--text-med)">{{ u.row_count }}</td>
+            <td style="padding:9px 14px;font-family:var(--mono);color:var(--text-med)">{{ u.auditor_count }}</td>
+            <td style="padding:9px 14px">
+              {% if u.is_active %}
+              <span style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">● ACTIVE</span>
+              {% else %}
+              <span style="background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">archived</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+<script>
+function showName(input){
+  const fn=document.getElementById('file-name');
+  if(input.files.length){fn.textContent='📎 '+input.files[0].name;fn.style.display='block';}
+}
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='var(--accent)';dz.style.background='var(--accent-bg)'});
+dz.addEventListener('dragleave',()=>{dz.style.borderColor='';dz.style.background=''});
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.style.borderColor='';dz.style.background='';
+  const fi=document.getElementById('file-input');
+  fi.files=e.dataTransfer.files;showName(fi);
+});
+</script>
+{% endblock %}

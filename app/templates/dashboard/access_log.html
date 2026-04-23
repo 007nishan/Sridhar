@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Access Log — RDR{% endblock %}
+{% block content %}
+<div class="content">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div>
+      <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px">🛡 Access Log</div>
+      <div style="font-size:12px;color:var(--text-muted)">Login attempts, security events, exports. Last 200 entries.</div>
+    </div>
+    {% if current_user.role == 'admin' %}
+    <button onclick="clearLog()" style="background:transparent;border:1px solid rgba(220,38,38,.3);border-radius:6px;padding:6px 14px;color:var(--red);font-size:11px;cursor:pointer;font-family:var(--font);font-weight:600">🗑 Clear Log</button>
+    {% endif %}
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)">
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead>
+        <tr style="background:var(--surface3)">
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Time</th>
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Event</th>
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Login</th>
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Role</th>
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Detail</th>
+          <th style="padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ log.timestamp | to_ist }}</td>
+          <td style="padding:9px 14px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text)">{{ log.event }}</td>
+          <td style="padding:9px 14px;font-family:var(--mono);font-size:11px;color:var(--text-med)">{{ log.login or '—' }}</td>
+          <td style="padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ log.role or '—' }}</td>
+          <td style="padding:9px 14px;font-size:11px;color:var(--text-muted);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ log.detail or '' }}">{{ log.detail or '—' }}</td>
+          <td style="padding:9px 14px">
+            {% if log.status == 'ok' %}
+            <span style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">ok</span>
+            {% elif log.status == 'blocked' %}
+            <span style="background:var(--red-bg);color:var(--red);border:1px solid rgba(220,38,38,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">blocked</span>
+            {% elif log.status == 'warn' %}
+            <span style="background:var(--amber-bg);color:var(--amber);border:1px solid rgba(217,119,6,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">warn</span>
+            {% else %}
+            <span style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700">{{ log.status or 'info' }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="padding:40px;text-align:center;color:var(--text-muted)">No events logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function clearLog(){
+  if(!confirm('Clear all access log entries?')) return;
+  fetch('/admin/access-log/clear',{method:'POST'}).then(()=>location.reload());
+}
+</script>
+{% endblock %}

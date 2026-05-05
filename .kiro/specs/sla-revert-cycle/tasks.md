@@ -2,250 +2,188 @@
 
 ## Overview
 
-This implementation adds a 24-hour SLA tracking system to the RDR Dashboard. Each revert case gets an auditor SLA deadline (upload time + 24h). When an auditor submits an appeal, a manager SLA deadline is set (action time + 24h). The feature includes live countdown timers in the UI, inline action modals, API routes for state transitions, and three APScheduler background jobs that send Slack DM reminders at 6h and 3h thresholds plus a 6-hourly manager digest.
+This implementation adds a 48-hour shared SLA tracking system to the RDR Dashboard. Each unique revert case (identified by AID + AuditDate + AuditorLogin) gets a single 48-hour SLA window from upload time, shared by both the auditor and manager. The system tracks a two-phase lifecycle (Phase 1: Appeal, Phase 2: Re-Appeal), sends Slack notifications hierarchically, and maintains full audit history.
 
-## Tasks
+**Current Status: Largely implemented. Remaining work is fixes, polish, and pending items below.**
 
-- [x] 1. Create Alembic migration for SLA fields
-  - Create migration file `migrations/versions/003_sla_revert_cycle_fields.py`
-  - Add all 16 SLA fields to `revert_case` table using `batch_alter_table` (SQLite requirement)
-  - Include SQL UPDATE to back-fill `sla_deadline` and `sla_status` for existing rows
-  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+---
 
-- [ ]* 1.1 Write property test for SLA deadline calculation
-  - **Property 1: SLA deadline is always upload time + 24 hours**
-  - **Validates: Requirements 1.2, 1.4**
+## Completed Tasks
 
-- [x] 2. Update RevertCase model with SLA fields
-  - Add 16 new columns to `app/models.py` RevertCase class
-  - Add default values for `sla_status='pending'` and boolean notification flags
-  - _Requirements: 1.1, 1.5, 1.6, 1.7, 1.8_
+- [x] 1. Alembic migrations 003–007 applied
+  - 003: SLA fields on RevertCase (sla_deadline, sla_status, auditor/manager action fields, notification flags)
+  - 004: Separate remark fields per cycle stage + cycle_stage column
+  - 005: User org fields (job_level, org_manager, job_title, location)
+  - 006: 48h SLA + manager_rejection_remarks field
+  - 007: CaseLifecycle table, CaseVersionHistory table, upload_type on Upload
 
-- [ ]* 2.1 Write property tests for enum constraints
-  - **Property 2: Enum constraints on sla_status**
-  - **Property 3: Enum constraints on manager_sla_status, auditor_action_type, manager_action_type**
-  - **Validates: Requirements 1.5, 1.6, 1.7, 1.8**
+- [x] 2. RevertCase model updated with all SLA fields
+  - sla_deadline, sla_status, auditor_action_at/type, auditor_submitted_remarks
+  - auditor_appeal_submitted_remarks, auditor_reappeal_submitted_remarks
+  - manager_sla_deadline, manager_sla_status, manager_action_at/type
+  - manager_appeal_review_remarks, manager_reappeal_review_remarks
+  - manager_review_remarks, manager_rejection_remarks
+  - cycle_stage, auditor/manager 6h/3h notified flags, manager_digest_notified_at
 
-- [x] 3. Set SLA deadline at insert time in upload.py
-  - Modify `_stream_parse_and_insert` to compute `sla_deadline = upload.uploaded_at + timedelta(hours=24)` for each RevertCase
-  - Set `sla_status='pending'` on every new row
-  - _Requirements: 1.2, 1.4_
+- [x] 3. CaseLifecycle model implemented
+  - One row per unique case (address_id + audit_date + auditor_login)
+  - Tracks current_phase (phase1/phase2), final_judgement, is_closed
+  - Phase 1 fields: upload_id, sla_deadline, auditor/manager action + remarks
+  - Phase 2 fields: upload_id, sla_deadline, auditor/manager action + remarks
+  - Links to current RevertCase row via revert_case_id
 
-- [x] 4. Create SLA Blueprint with action routes
-  - [x] 4.1 Create `app/blueprints/sla.py` with Flask Blueprint
-    - Implement `POST /sla/action/<int:case_id>` for auditor actions
-    - Implement `POST /sla/manager-action/<int:case_id>` for manager actions
-    - Add role-based access control decorators
-    - Add row-level security check for auditor route
-    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
+- [x] 4. CaseVersionHistory model implemented
+  - Snapshot of changed fields on every RevertCase update
+  - Fields: revert_case_id, upload_id, changed_by, changed_at, changed_fields (JSON), change_type
 
-  - [x] 4.2 Implement auditor action state transitions
-    - Handle `action=no_action`: set `sla_status='no_action'`, `auditor_action_at`, `auditor_action_type`
-    - Handle `action=appeal`: set 6 fields including `manager_sla_deadline` and `manager_sla_status='pending'`
-    - Handle `action=reappeal`: set 6 fields including `manager_sla_deadline` and `manager_sla_status='pending'`
-    - Add idempotency guard: reject if `sla_status != 'pending'`
-    - _Requirements: 3.5, 3.10, 3.11, 3.13_
+- [x] 5. SLA Blueprint (app/blueprints/sla.py)
+  - POST /sla/action/<case_id>: auditor actions (no_action, appeal, reappeal)
+  - POST /sla/manager-action/<case_id>: manager actions (approve, approve_edit, reject)
+  - Phase-aware validation: phase1 blocks reappeal, phase2 blocks appeal
+  - Updates CaseLifecycle on every action
+  - Final judgement values: Not Appealed, Appeal SLA Breached, Appeal Rejected, Appeal Approved, Appeal Approved & Edited, Not Re-Appealed, Re-Appeal SLA Breached, Re-Appeal Rejected, Re-Appeal Approved, Re-Appeal Approved & Edited
+  - Manager rejection remarks stored in manager_rejection_remarks field
+  - Notifies auditor via Slack when manager acts (approve/reject/edit)
+  - SLA breach processing: _process_sla_breaches() + _send_breach_notifications()
 
-  - [x] 4.3 Implement manager action state transitions
-    - Handle `action=approve`: set `manager_action_type`, copy remarks, set `manager_sla_status='approved'`
-    - Handle `action=approve_edit`: set `manager_action_type`, use edited remarks, set `manager_sla_status='approved_edited'`
-    - Handle `action=reject`: set `manager_action_type='reject'`, set `manager_sla_status='rejected'`
-    - Add idempotency guard: reject if `manager_sla_status != 'pending'`
-    - _Requirements: 5.7, 5.10, 5.12, 5.14_
+- [x] 6. Upload parser updated (app/blueprints/upload.py)
+  - SLA deadline = upload_time + 48h (not 24h)
+  - Upsert logic: same AID+AuditDate+Auditor updates existing row
+  - CaseVersionHistory snapshot created on field changes
+  - Phase detection: appeal fields populated = Phase 2
+  - Upload type selector: Phase 1 / Phase 2 / Mix
+  - Phase mismatch detection (>10% mismatch → confirmation page)
+  - Duplicate counting, missing key row detection, closed case skipping
+  - Flash message includes all warning counts
 
-  - [x] 4.4 Add error handling and HTTP status codes
-    - Return 404 for non-existent case_id
-    - Return 403 for wrong role or wrong case owner
-    - Return 400 for invalid action value
-    - Return 409 for already-actioned cases
-    - Return 200 with `{"status":"ok"}` on success
-    - _Requirements: 6.6, 6.7, 6.8_
+- [x] 7. APScheduler jobs (app/sla_scheduler.py)
+  - Auditor SLA reminders: every 30 min, 6h and 3h thresholds, number breakup only
+  - Manager SLA reminders: every 30 min, both pending auditor + pending manager review cases
+  - Manager digest: every 6h, status report format
+  - SLA breach check: every 15 min, auto-closes expired cases
+  - All jobs use build_auditor_reminder / build_manager_reminder from slack_notify.py
 
-- [ ]* 4.5 Write property tests for auditor action transitions
-  - **Property 6: Auditor no_action state transition**
-  - **Property 7: Auditor appeal state transition sets all 6 fields**
-  - **Property 8: Auditor reappeal state transition sets all 6 fields**
-  - **Property 9: Non-pending auditor action is idempotent guard**
-  - **Validates: Requirements 3.5, 3.10, 3.11, 3.13**
+- [x] 8. Slack notifications (app/slack_notify.py)
+  - On upload: DM to each auditor (new cases only, 48h SLA, breakdown by week/month/date, status report, accountability notice)
+  - On upload: Hierarchical DM to managers (direct report breakdown, status report)
+  - On manager action: DM to auditor (Approved/Rejected/Modified + remarks)
+  - SLA breach alert: DM to auditor + managers hierarchically (Name, AID, Phase)
+  - Status report: number breakup only (no AIDs)
+  - Accountability notice in all auditor reminders
 
-- [ ]* 4.6 Write property tests for manager action transitions
-  - **Property 10: Manager approve state transition**
-  - **Property 11: Manager approve_edit and reject state transitions**
-  - **Property 12: Non-pending manager action is idempotent guard**
-  - **Validates: Requirements 5.7, 5.10, 5.12, 5.14**
+- [x] 9. Dashboard UI
+  - SLA Timer column: live countdown HH:MM → HH:MM:SS at ≤3h, orange ≤6h, red ≤3h
+  - Timer shows "🔔 HH:MM (Mgr)" when auditor has appealed (manager needs to act)
+  - Timer shows "🔴 SLA Breached" for breached cases
+  - Timer shows "✅ No Action" for voluntary no-action
+  - Take Action column: phase-aware (Phase 1 shows Appeal/No Appeal, Phase 2 shows Re-Appeal/No Re-Appeal)
+  - Manager Action column: Review button + manager SLA timer, Reviewed/Closed badges
+  - Auditor Action column: 📣 Appealed / 🔄 Re-Appealed / ✅ No Appeal / 🔴 SLA Breached / ⏳ Pending
+  - Manager Decision column: ✅ Approved / ✏️ Modified / ❌ Rejected / 🔔 Awaiting Review
+  - Phase column: Phase 1 — Appeal / Phase 2 — Re-Appeal
+  - Appeal Remarks, Re-Appeal Remarks, Mgr Appeal Remarks, Mgr Re-Appeal Remarks columns
+  - SLA Status Tabs: All / Pending / Needs Review / Appealed / Re-Appealed / No Appeal / Rejected / Modified / SLA Breached
+  - Fixed-width timer cells to prevent table shaking
 
-- [ ]* 4.7 Write property tests for access control
-  - **Property 13: Role-based access control on SLA routes**
-  - **Property 14: Row-level security on auditor action route**
-  - **Property 15: Invalid action value returns HTTP 400**
-  - **Validates: Requirements 6.3, 6.4, 6.5, 6.6**
+- [x] 10. Review Modal (manager)
+  - Shows case details (OPS ACL, Address ID, Tracking ID, Criticality, QC2 Judgement, Disagreement Type, QC2 Sub Reason)
+  - Shows auditor remarks (read-only)
+  - Approve button: captures auditor remarks as manager review
+  - Approve & Edit button: editable textarea pre-filled with auditor remarks
+  - Reject button: two-step (click Reject → rejection remarks textarea appears → Confirm Reject)
+  - Rejection remarks stored separately in manager_rejection_remarks
 
-- [x] 5. Register SLA Blueprint in app/__init__.py
-  - Import and register `sla.bp` at `/sla` prefix
-  - _Requirements: 6.1, 6.2_
+- [x] 11. Take Action Modal (auditor + manager on behalf)
+  - Phase-aware: shows only relevant action buttons per phase
+  - Shows case details and previously submitted remarks
+  - Remarks required for Appeal/Re-Appeal, not for No Action
+  - Both auditors and managers can use (managers act on behalf)
 
-- [x] 6. Update dashboard.py with default sort and column injection
-  - Modify `_get_active_cases()` to add `.order_by(RevertCase.audit_date.asc())`
-  - _Requirements: 7.1, 7.2_
+- [x] 12. CaseLifecycle back-fill
+  - 756 lifecycle rows created for all existing RevertCases
+  - Phase determined from cycle_stage
+  - Action data copied from RevertCase fields
 
-- [ ]* 6.1 Write property test for default sort order
-  - **Property 16: Default sort is audit_date ascending**
-  - **Validates: Requirements 7.1, 7.2**
+- [x] 13. Duplicate cleanup
+  - 1,433 duplicate rows removed (same AID+AuditDate+Auditor)
+  - 756 unique cases remain
 
-- [ ] 7. Checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
+- [x] 14. Layout restructure
+  - Order: SLA Tabs → Filter bar → KPIs/Charts → Data table
+  - Stats clearly reflect the filters applied above
+  - _filters_and_table.html supports show_filter_only and show_table_only modes
 
-- [x] 8. Add SLA Timer column to auditor dashboard template
-  - [x] 8.1 Prepend "SLA Timer" `<th>` in `app/templates/dashboard/auditor.html`
-    - Add column header before `visible_cols` loop
-    - _Requirements: 2.1_
+---
 
-  - [x] 8.2 Prepend SLA Timer `<td>` in each table row
-    - Add `data-sla-deadline` and `data-sla-status` attributes
-    - Render initial timer value server-side
-    - _Requirements: 2.2, 2.9_
+## Pending / In Progress Tasks
 
-  - [x] 8.3 Add client-side countdown timer JavaScript
-    - Implement `setInterval` loop that updates all timers every second
-    - Apply colour classes: orange (≤6h), red (≤3h with seconds)
-    - Show "✅ Disposed" for non-pending cases
-    - Show "⏰ SLA Breached" for expired pending cases
-    - _Requirements: 2.3, 2.4, 2.5, 2.6, 2.7, 2.8_
+- [ ] P1. Fix manager.html table-only include
+  - The `{% set show_table_only = true %}{% include %}` needs to be placed after the leaderboard section ends
+  - Currently the leaderboard `{% endfor %}` and `{% endif %}` need the table include added after them
 
-- [ ]* 8.4 Write property tests for SLA timer display logic
-  - **Property 4: SLA timer colour thresholds**
-  - **Property 5: sla_deadline embedded as data attribute for every row**
-  - **Validates: Requirements 2.3, 2.4, 2.5, 2.9**
+- [ ] P2. Confirm phase mismatch confirmation page route registered
+  - Verify `/upload/confirm-phase` GET/POST routes work end-to-end
+  - Test proceed vs abort flow
 
-- [x] 9. Add Take Action column to auditor dashboard template
-  - [x] 9.1 Prepend "Take Action" `<th>` in auditor.html
-    - Add column header after SLA Timer
-    - _Requirements: 3.1_
+- [ ] P3. SLA breach Slack notification testing
+  - Verify _send_breach_notifications() fires correctly from _process_sla_breaches()
+  - Test hierarchical manager notification (L4 → L5 → L6)
 
-  - [x] 9.2 Prepend Take Action `<td>` in each table row
-    - Render "Take Action" button for pending cases
-    - Render "Disposed" badge for non-pending cases
-    - _Requirements: 3.2, 3.12_
+- [ ] P4. Manager decision → Auditor Slack DM testing
+  - Verify notify_auditor_of_manager_decision() fires from manager_action route
+  - Test all three action types (approve, approve_edit, reject)
 
-  - [x] 9.3 Add inline Action Popup HTML
-    - Create popup div with three options: Appeal, Re-Appeal, No Appeal / Re-Appeal
-    - Add JavaScript to show/hide popup on button click
-    - _Requirements: 3.3_
+- [ ] P5. Phase 2 SLA deadline reset
+  - When a Phase 2 case is uploaded, sla_deadline should be overwritten with second_upload_time + 48h
+  - Currently the upsert updates fields but may not reset sla_deadline for phase2 cases
 
-  - [x] 9.4 Add Action Modal HTML and JavaScript
-    - Create modal with case field display and remarks textarea
-    - Add submit handlers for appeal and reappeal actions
-    - POST to `/sla/action/<case_id>` with action and remarks
-    - _Requirements: 3.6, 3.7, 3.8, 3.9_
+- [ ] P6. Upload warning message update
+  - The upload page still shows old "replaces active dataset" warning
+  - Should now say "New cases added, existing cases updated, duplicates skipped"
 
-- [x] 10. Add Auditor SLA Timer and Manager Action columns to manager dashboard template
-  - [x] 10.1 Prepend "Auditor SLA Timer" `<th>` in `app/templates/dashboard/manager.html`
-    - Reuse same timer logic as auditor dashboard
-    - _Requirements: 4.1, 4.2, 4.3_
+- [ ] P7. Final judgement display in dashboard
+  - CaseLifecycle.final_judgement should be visible in the data table
+  - Add "Final Judgement" column to both MANAGER_TABLE_COLS and AUDITOR_TABLE_COLS
 
-  - [x] 10.2 Prepend "Manager Action" `<th>` in manager.html
-    - Add column header after Auditor SLA Timer
-    - _Requirements: 5.1_
+- [ ] P8. Version history UI
+  - Add a "Version History" tab or section in the case detail modal
+  - Query CaseVersionHistory by revert_case_id and display field changes with timestamps
 
-  - [x] 10.3 Add Manager Action `<td>` logic in each table row
-    - Render empty cell for pending auditor cases
-    - Render "Review" button + manager SLA timer for manager-pending cases
-    - Render "Disposed" badge for completed manager actions
-    - _Requirements: 5.2, 5.3, 5.4, 5.13_
+- [ ] P9. Git push latest changes
+  - Several recent fixes (timer, phase column, lifecycle backfill, duplicate cleanup) not yet pushed
 
-  - [x] 10.4 Add Review Modal HTML and JavaScript
-    - Create modal with case fields, auditor remarks (read-only), and three action buttons
-    - Add "Approve & Edit" textarea that pre-fills with auditor remarks
-    - POST to `/sla/manager-action/<case_id>` with action and optional remarks
-    - _Requirements: 5.5, 5.6, 5.8, 5.9, 5.11_
+---
 
-- [ ] 11. Checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
+## Architecture Notes
 
-- [x] 12. Create scheduler module app/sla_scheduler.py
-  - [x] 12.1 Implement auditor reminder job function
-    - Query pending cases with `sla_deadline > now`
-    - Group by auditor
-    - Check 6h and 3h thresholds
-    - Send consolidated Slack DM per auditor
-    - Set `auditor_6h_notified` and `auditor_3h_notified` flags only after successful send
-    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10_
+### Two-Phase Lifecycle
+- **Phase 1**: Case first appears in upload → 48h SLA → Auditor: Appeal or No-Appeal → Manager: Approve/Edit/Reject
+- **Phase 2**: Same AID+AuditDate+Auditor appears in a NEW upload with appeal fields populated → Fresh 48h SLA → Auditor: Re-Appeal or No-Re-Appeal → Manager: Approve/Edit/Reject
+- Cases with Final Judgement of `Not Appealed`, `Appeal Rejected`, `Appeal SLA Breached` NEVER enter Phase 2
+- Only `Appeal Approved` and `Appeal Approved & Edited` are eligible for Phase 2
 
-  - [x] 12.2 Implement manager reminder job function
-    - Query manager-pending cases with `manager_sla_deadline > now`
-    - Group by manager
-    - Check 6h and 3h thresholds
-    - Send consolidated Slack DM per manager
-    - Set `manager_6h_notified` and `manager_3h_notified` flags only after successful send
-    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10_
+### Unique Case Identity
+- `address_id + audit_date + auditor_login` = unique case key
+- Same combination in new upload = upsert (update fields, create version snapshot)
+- CaseLifecycle has a UNIQUE constraint on this triple
 
-  - [x] 12.3 Implement manager digest job function
-    - Query cases with `sla_status IN ('appealed','reappealed')` AND `manager_sla_status='pending'`
-    - Filter by `manager_digest_notified_at IS NULL OR < now - 6h`
-    - Group by manager
-    - Send consolidated digest DM with table format
-    - Set `manager_digest_notified_at` after successful send
-    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
+### SLA Rules
+- Single 48h window from upload time (not separate auditor/manager windows)
+- Manager uses the same sla_deadline as the auditor
+- At 6h remaining: orange timer + Slack reminder to both auditor (if pending) and manager (if appeal pending review)
+- At 3h remaining: red timer + HH:MM:SS + Slack warning to both
+- At 0h: auto-closed by breach checker, Slack breach alert sent hierarchically
 
-  - [x] 12.4 Add error handling for all scheduler jobs
-    - Catch Slack client failures gracefully
-    - Log failures without crashing scheduler
-    - Use try/except with db.session.rollback() on DB errors
-    - _Requirements: 8.9, 9.9, 10.6_
-
-- [ ]* 12.5 Write property tests for scheduler job queries
-  - **Property 17: Auditor reminder query returns only pending + future cases**
-  - **Property 20: Manager reminder query returns only manager-pending + future cases**
-  - **Property 23: Digest query respects 6h re-notification window**
-  - **Validates: Requirements 8.2, 9.2, 10.2**
-
-- [ ]* 12.6 Write property tests for notification flags
-  - **Property 18: Auditor 6h notification flag set only on successful DM**
-  - **Property 21: Manager notification flags set only on successful DM**
-  - **Property 24: Digest sets manager_digest_notified_at after successful send**
-  - **Validates: Requirements 8.10, 9.10, 10.5**
-
-- [ ]* 12.7 Write property tests for grouped notifications
-  - **Property 19: Auditor reminders are grouped — one DM per auditor**
-  - **Property 22: Manager reminders are grouped — one DM per manager**
-  - **Validates: Requirements 8.5, 9.5**
-
-- [x] 13. Integrate APScheduler in app/__init__.py
-  - Import `BackgroundScheduler` from `apscheduler.schedulers.background`
-  - Create `_start_scheduler(app)` function
-  - Add three jobs: auditor reminders (every 30 min), manager reminders (every 30 min), manager digest (every 6h)
-  - Call `_start_scheduler(app)` at end of `create_app()` after all blueprints registered
-  - _Requirements: 8.1, 9.1, 10.1_
-
-- [x] 14. Run migration and verify back-fill
-  - Run `flask db upgrade` to apply migration 003
-  - Verify existing rows have `sla_deadline` and `sla_status='pending'` set
-  - _Requirements: 1.3, 1.4_
-
-- [ ]* 14.1 Write integration test for migration back-fill
-  - Create test DB with existing rows from migration 002
-  - Apply migration 003
-  - Verify all rows have correct `sla_deadline` and `sla_status`
-  - _Requirements: 1.3, 1.4_
-
-- [x] 15. Add APScheduler to requirements.txt
-  - Add `APScheduler==3.10.4` to requirements.txt
-  - _Requirements: 8.1, 9.1, 10.1_
-
-- [ ]* 15.1 Write property test for case visibility
-  - **Property 25: All cases visible regardless of sla_status**
-  - **Validates: Requirements 12.1, 12.2**
-
-- [ ] 16. Final checkpoint - Ensure all tests pass
-  - Ensure all tests pass, ask the user if questions arise.
-
-## Notes
-
-- Tasks marked with `*` are optional and can be skipped for faster MVP
-- Each task references specific requirements for traceability
-- Checkpoints ensure incremental validation
-- Property tests validate universal correctness properties from the design document
-- Unit tests validate specific examples and edge cases
-- The feature is entirely contained within the existing Flask/SQLite monolith
-- No new external services are introduced beyond APScheduler
-- All Slack interactions reuse existing `_get_user_id` and `_open_dm` helpers from `slack_notify.py`
+### Final Judgement Values
+| Value | Trigger |
+|---|---|
+| Not Appealed | Auditor chose No Appeal in Phase 1 |
+| Appeal SLA Breached | 48h expired in Phase 1 |
+| Appeal Rejected | Manager rejected in Phase 1 |
+| Appeal Approved | Manager approved in Phase 1 (eligible for Phase 2) |
+| Appeal Approved & Edited | Manager approved+edited in Phase 1 (eligible for Phase 2) |
+| Not Re-Appealed | Auditor chose No Re-Appeal in Phase 2 |
+| Re-Appeal SLA Breached | 48h expired in Phase 2 |
+| Re-Appeal Rejected | Manager rejected in Phase 2 |
+| Re-Appeal Approved | Manager approved in Phase 2 |
+| Re-Appeal Approved & Edited | Manager approved+edited in Phase 2 |

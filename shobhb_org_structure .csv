@@ -1,0 +1,299 @@
+Level,Login,Name,Title,JobLevel,Location,Email,Manager,DirectReports
+0,"shobhb","Shobhit Bhargava","Operations Manager","L6","Hyderabad IND","shobhb@amazon.com","sokkula",6
+1,"sowkatta","Sowmya Katta","Manager II, Operations","L5","Bengaluru IND","sowkatta@amazon.com","shobhb",7
+2,"smeghams","Meghamsh Reddy Sama","Manager I Transportation","L4","Hyderabad IND","smeghams@amazon.com","sowkatta",22
+3,"laskardl","DAISY LASKAR","Quality Specialist","L3","Hyderabad IND","laskardl@amazon.com","smeghams",0
+3,"malpushp","Pushpa Mallick","Quality Specialist","L3","Hyderabad IND","malpushp@amazon.com","smeghams",0
+3,"govinayk","Gollopalli Vinaykanth","Quality Specialist","L3","Hyderabad IND","govinayk@amazon.com","smeghams",0
+3,"dharivsi","SIKATAAPU DHARINI","Quality Specialist","L3","Hyderabad IND","dharivsi@amazon.com","smeghams",0
+3,"gsankarn","Sankarnadh Gullapalli","Quality Specialist","L3","Hyderabad IND","gsankarn@amazon.com","smeghams",0
+3,"rjaswava","Vadlamudi Jaswanth","Quality Specialist","L3","Hyderabad IND","rjaswava@amazon.com","smeghams",0
+3,"arunkput","Sri Sai Arun Kumar Putha","Quality Specialist","L3","Hyderabad IND","arunkput@amazon.com","smeghams",0
+3,"bkpani","Pani Basanth Kumar","Quality Associate","L2","Hyderabad IND","bkpani@amazon.com","smeghams",0
+3,"manjuula","Manjulatha Mendu","Quality Specialist","L3","Hyderabad IND","manjuula@amazon.com","smeghams",0
+3,"sravsstp","sravani srimathtirumalapeddinti","Quality Specialist - I","L3","Hyderabad IND","sravsstp@amazon.com","smeghams",0
+3,"manbalkr","MANGALI BALAKRISHNA","Quality Specialist - I","L3","Hyderabad IND","manbalkr@amazon.com","smeghams",0
+3,"aparnakt","Aparna Todeti","Quality Associate","L2","Hyderabad IND","aparnakt@amazon.com","smeghams",0
+3,"nagajyo","SRINAGAJYOTHI HARNI","Quality Specialist, LMAQ","L3","Hyderabad IND","nagajyo@amazon.com","smeghams",0
+3,"gbharu","Bhargavi Gali","Quality Specialist, LMAQ","L3","Hyderabad IND","gbharu@amazon.com","smeghams",0
+3,"srilthan","Srilekha thanniru","Quality Specialist, LMAQ","L3","Hyderabad IND","srilthan@amazon.com","smeghams",0
+3,"joyceen","Joycee Nireekshana Sarella","Quality Specialist","L3","Hyderabad IND","joyceen@amazon.com","smeghams",0
+3,"anandvma","Anand Vijay kumarr Margam","Quality Specialist","L3","Hyderabad IND","anandvma@amazon.com","smeghams",0
+3,"maniigan","Manikanta Gangaraju Gangaraju","Quality Specialist","L3","Hyderabad IND","maniigan@amazon.com","smeghams",0
+3,"bandman","Bandari Manish","Quality Specialist","L3","Hyderabad IND","bandman@amazon.com","smeghams",0
+3,"sadhugr","Greeshma Sadhu","Quality Specialist","L3","Hyderabad IND","sadhugr@amazon.com","smeghams",0
+3,"prsushma","Sushma Pasupureddy","Quality Specialist","L3","Hyderabad IND","prsushma@amazon.com","smeghams",0
+3,"dimnits","Nitesh Kumar","Quality Specialist","L3","Hyderabad IND","dimnits@amazon.com","smeghams",0
+2,"budumus","Sridhar Budumuri","Manager I, Transportation","L4","Bengaluru IND","budumus@amazon.com","sowkatta",21
+3,"ckumarfv","Naresh Kumar","Quality Specialist","L3","Bengaluru IND","ckumarfv@amazon.com","budumus",0
+3,"sudhaknh","Sudhakar KN","Quality Specialist","L3","Bengaluru IND","sudhaknh@amazon.com","budumus",0
+3,"battuyes","YESHWANTH BATTULA","Quality Specialist","L3","Bengaluru IND","battuyes@amazon.com","budumus",0
+3,"jayakria","Akkala JAYA KRISHNA","Quality Specialist","L3","Visakhapatnam IND","jayakria@amazon.com","budumus",0
+3,"avineshh","Avinesh K","Quality Specialist - I","L3","Bengaluru IND","avineshh@amazon.com","budumus",0
+3,"simsrinu","SIMMA SRINU","Quality Specialist","L3","Bengaluru IND","simsrinu@amazon.com","budumus",0
+3,"munecv","MUNENDRA C V","Quality Specialist","L3","Bengaluru IND","munecv@amazon.com","budumus",0
+3,"nagurash","Shaik Nagur","Quality Specialist - I","L3","Bengaluru IND","nagurash@amazon.com","budumus",0
+3,"yvsai","Sai kumar Yarabolu Venkata","Quality Specialist","L3","Bengaluru IND","yvsai@amazon.com","budumus",0
+3,"vinaychx","V VINAY CHAMKUR","Quality Specialist","L3","Bengaluru IND","vinaychx@amazon.com","budumus",0
+3,"msonline","Manish Singh","Quality Specialist","L3","Bengaluru IND","msonline@amazon.com","budumus",0
+3,"kritipra","Pratiksha Kriti","Quality Specialist","L3","Bengaluru IND","kritipra@amazon.com","budumus",0
+3,"chitiaru","Arun Reddy","Quality Specialist","L3","Bengaluru IND","chitiaru@amazon.com","budumus",0
+3,"krepalle","Kumudwini Repalle","Quality Specialist","L3","Bengaluru IND","krepalle@amazon.com","budumus",0
+3,"xjashlan","Jashwanth Lanka","Quality Specialist","L3","Bengaluru IND","xjashlan@amazon.com","budumus",0
+3,"sinduk","SINDU KUNTALA","Quality Specialist","L3","Bengaluru IND","sinduk@amazon.com","budumus",0
+3,"sanvams","Vamsi Sana","Quality Specialist","L3","Bengaluru IND","sanvams@amazon.com","budumus",0
+3,"sankibm","Sanketh B M","Quality Specialist","L3","Bengaluru IND","sankibm@amazon.com","budumus",0
+3,"thanmaya","Thanmaya Reddy M S","Quality Specialist","L3","Bengaluru IND","thanmaya@amazon.com","budumus",0
+3,"sharafro","Shariqua Afroz","Quality Specialist","L3","Bengaluru IND","sharafro@amazon.com","budumus",0
+3,"tharuun","Tharun C","Quality Specialist","L3","Bengaluru IND","tharuun@amazon.com","budumus",0
+2,"anurkris","anu krishnankutty","Manager I, Transportation","L4","Bengaluru IND","anurkris@amazon.com","sowkatta",21
+3,"msdhar","Sudharsan M","Quality Specialist","L3","Bengaluru IND","msdhar@amazon.com","anurkris",0
+3,"msamrk","Mohamed Sameerkhan S","Quality Specialist","L3","Bengaluru IND","msamrk@amazon.com","anurkris",0
+3,"sailathu","SAI LASYA THUMMA","Quality Specialist","L3","Bengaluru IND","sailathu@amazon.com","anurkris",0
+3,"lkreddy","P Lavakumar Reddy","Quality Specialist","L3","Bengaluru IND","lkreddy@amazon.com","anurkris",0
+3,"rajkrao","Rajmohan K Rao","Quality Specialist","L3","Bengaluru IND","rajkrao@amazon.com","anurkris",0
+3,"akshruuu","Shruti kamble","Quality Specialist","L3","Bengaluru IND","akshruuu@amazon.com","anurkris",0
+3,"jenivaz","Angel Vaz","Quality Specialist","L3","Bengaluru IND","jenivaz@amazon.com","anurkris",0
+3,"sindhudv","Sindhu Dasari","Quality Specialist","L3","Bengaluru IND","sindhudv@amazon.com","anurkris",0
+3,"karasoum","Soumyajit Karanjai","Quality Specialist","L3","Bengaluru IND","karasoum@amazon.com","anurkris",0
+3,"sahanakr","SAHANA GOWDA K R","Quality Specialist","L3","Bengaluru IND","sahanakr@amazon.com","anurkris",0
+3,"kjayants","Jayantha S","Quality Specialist","L3","Bengaluru IND","kjayants@amazon.com","anurkris",0
+3,"haripch","Hari Priya chowtireddy","Quality Specialist","L3","Bengaluru IND","haripch@amazon.com","anurkris",0
+3,"balaiahl","Bhavitha Balaiahgari","Quality Specialist","L3","Bengaluru IND","balaiahl@amazon.com","anurkris",0
+3,"anoojns","Anooj N S","Quality Specialist","L3","Bengaluru IND","anoojns@amazon.com","anurkris",0
+3,"vineeeth","EMBADI SAI VINEETH","Quality Specialist","L3","Bengaluru IND","vineeeth@amazon.com","anurkris",0
+3,"bbhargvi","Bhargavi Vekkudu","Quality Specialist","L3","Bengaluru IND","bbhargvi@amazon.com","anurkris",0
+3,"ndommati","Nandipriya Dommati","Quality Specialist","L3","Bengaluru IND","ndommati@amazon.com","anurkris",0
+3,"msriuday","Maddula Sriuday","Quality Specialist","L3","Bengaluru IND","msriuday@amazon.com","anurkris",0
+3,"kiselvan","Kishore Kumar S","Quality Specialist","L3","Bengaluru IND","kiselvan@amazon.com","anurkris",0
+3,"eabilas","Abilash E","Quality Specialist","L3","Bengaluru IND","eabilas@amazon.com","anurkris",0
+3,"harshmmr","Harshitha MM","Quality Specialist","L3","Bengaluru IND","harshmmr@amazon.com","anurkris",0
+2,"zgsampat","SAMPATH G","Manager I, Transportation","L4","Bengaluru IND","zgsampat@amazon.com","sowkatta",21
+3,"smbaba","Murad Baba Shaik","Quality Associate, LMAQ","L2","Bengaluru IND","smbaba@amazon.com","zgsampat",0
+3,"ppaulsan","Sanjay p paul","Quality Associate","L2","Bengaluru IND","ppaulsan@amazon.com","zgsampat",0
+3,"aloshma","ALOSHIOUS MATHEW","Quality Associate","L2","Bengaluru IND","aloshma@amazon.com","zgsampat",0
+3,"lahario","Ojili Lahari","Quality Associate, LMAQ","L2","Bengaluru IND","lahario@amazon.com","zgsampat",0
+3,"nandukr","Nandu Krishnan U","Quality Associate, LMAQ","L2","Bengaluru IND","nandukr@amazon.com","zgsampat",0
+3,"mahiyash","Mahiya Shaik","Quality Associate","L2","Bengaluru IND","mahiyash@amazon.com","zgsampat",0
+3,"vinichil","vineela chilakala","Quality Associate","L2","Visakhapatnam IND","vinichil@amazon.com","zgsampat",0
+3,"pularahu","Rahul Pulagam","Quality Associate","L2","Hyderabad IND","pularahu@amazon.com","zgsampat",0
+3,"imtalif","Mohamed Talif","Quality Specialist","L3","Bengaluru IND","imtalif@amazon.com","zgsampat",0
+3,"ranjikc","Ranjith Kumar","Quality Associate","L2","Bengaluru IND","ranjikc@amazon.com","zgsampat",0
+3,"amithla","Amith Lawrence","Quality Associate","L2","Bangalore IND","amithla@amazon.com","zgsampat",0
+3,"kovisd","Sreedivya Kovi","Quality Associate","L2","Bengaluru IND","kovisd@amazon.com","zgsampat",0
+3,"renukkel","Renuka Donka","Quality Associate","L2","Bengaluru IND","renukkel@amazon.com","zgsampat",0
+3,"imdadnab","Imdadullah Nandyala","Quality Associate","L2","Bengaluru IND","imdadnab@amazon.com","zgsampat",0
+3,"rakshics","RAKSHITH C S","Quality Associate","L2","Bengaluru IND","rakshics@amazon.com","zgsampat",0
+3,"prnarens","Narendra prasad k","Quality Associate","L2","Bengaluru IND","prnarens@amazon.com","zgsampat",0
+3,"nnavinkr","Nagappagari Naveen kumar Reddy","Quality Associate","L2","Bengaluru IND","nnavinkr@amazon.com","zgsampat",0
+3,"itejes","Tejeswara rao Baviri","Quality Associate","L2","Bengaluru IND","itejes@amazon.com","zgsampat",0
+3,"cbchandu","Chandan C B","Quality Associate","L2","Bengaluru IND","cbchandu@amazon.com","zgsampat",0
+3,"mummanaa","Prashanthi Mummana","Quality Associate","L2","Visakhapatnam IND","mummanaa@amazon.com","zgsampat",0
+3,"vaiprab","Vaishnavi Prabhakaran","Quality Associate","L2","Bengaluru IND","vaiprab@amazon.com","zgsampat",0
+2,"wpedarla","Pedarla Ravali","Manager I, Transportation","L4","Hyderabad IND","wpedarla@amazon.com","sowkatta",18
+3,"kmsidda","siddarth kumar","Quality Specialist","L3","Hyderabad IND","kmsidda@amazon.com","wpedarla",0
+3,"bugidi","Jayaram Bugidi","Quality Specialist, LMAQ","L3","Hyderabad IND","bugidi@amazon.com","wpedarla",0
+3,"kavelaga","Kavya Velaga","Quality Specialist","L3","Hyderabad IND","kavelaga@amazon.com","wpedarla",0
+3,"sikdeves","Devesh Singh","Quality Specialist","L3","Hyderabad IND","sikdeves@amazon.com","wpedarla",0
+3,"ldimeesa","Dileep kumar Meesala","Quality Specialist","L3","Hyderabad IND","ldimeesa@amazon.com","wpedarla",0
+3,"tatharkh","Athar Khan","Quality Specialist","L3","Hyderabad IND","tatharkh@amazon.com","wpedarla",0
+3,"satyaksg","Satya Ganta","Quality Specialist","L3","Hyderabad IND","satyaksg@amazon.com","wpedarla",0
+3,"nagaredy","Nagavendar Reddy","Quality Specialist","L3","Hyderabad IND","nagaredy@amazon.com","wpedarla",0
+3,"prparam","Priyanka Paramati","Quality Specialist","L3","Hyderabad IND","prparam@amazon.com","wpedarla",0
+3,"rpbalasa","Ravi Balasa","Quality Specialist","L3","Hyderabad IND","rpbalasa@amazon.com","wpedarla",0
+3,"gotthari","HARITHA GOTTIPALLI","Quality Specialist","L3","Hyderabad IND","gotthari@amazon.com","wpedarla",0
+3,"nikyebu","Nikhitha Yebushi","Quality Specialist, LMAQ","L3","Hyderabad IND","nikyebu@amazon.com","wpedarla",0
+3,"ssbotla","Suma Sri Botla","Quality Specialist, LMAQ","L3","Hyderabad IND","ssbotla@amazon.com","wpedarla",0
+3,"vijaylaw","Vijaya Donti","Quality Specialist","L3","Hyderabad IND","vijaylaw@amazon.com","wpedarla",0
+3,"psandey","Sandeep P","Quality Specialist","L3","Hyderabad IND","psandey@amazon.com","wpedarla",0
+3,"geeeetha","Geetha Mattaparthi","Quality Specialist","L3","Hyderabad IND","geeeetha@amazon.com","wpedarla",0
+3,"abhikot","Abhinaya Kotha","Quality Specialist","L3","Hyderabad IND","abhikot@amazon.com","wpedarla",0
+3,"soujaj","Soumya Jajula","Quality Specialist","L3","Hyderabad IND","soujaj@amazon.com","wpedarla",0
+2,"edasudhe","Sudheendra Edara","Transportation Specialist II","L4","Bengaluru IND","edasudhe@amazon.com","sowkatta",0
+2,"midhunsh","Midhun S","Quality Specialist","L3","Bengaluru IND","midhunsh@amazon.com","sowkatta",0
+1,"kschau","Akshay Chaudhary","Manager I, Transportation","L4","Hyderabad IND","kschau@amazon.com","shobhb",9
+2,"sanoberu","Umme Sanober","Quality Specialist","L3","Hyderabad IND","sanoberu@amazon.com","kschau",0
+2,"nsarwar","Nadeem sarwar","Manager I, Transportation","L4","Hyderabad IND","nsarwar@amazon.com","kschau",21
+3,"luciousv","Lucious Reginald Dany Vemula","Quality Specialist","L3","Hyderabad IND","luciousv@amazon.com","nsarwar",0
+3,"sanibano","Saniya Bano","Quality Associate","L2","Hyderabad IND","sanibano@amazon.com","nsarwar",0
+3,"jyooo","Jyothirmai Gandam","Quality Associate","L2","Hyderabad IND","jyooo@amazon.com","nsarwar",0
+3,"kovirima","Manohar Koviri","Quality Associate","L2","Hyderabad IND","kovirima@amazon.com","nsarwar",0
+3,"jdekkata","Dekkata Jyothsna","Quality Associate","L2","Hyderabad IND","jdekkata@amazon.com","nsarwar",0
+3,"mmduzair","Md Uzair Mohiuddin","Quality Associate","L2","Hyderabad IND","mmduzair@amazon.com","nsarwar",0
+3,"nagaprud","MENNURLA RAJ","Quality Associate","L2","Hyderabad IND","nagaprud@amazon.com","nsarwar",0
+3,"harithkb","Kotikala Haritha","Quality Associate","L2","Hyderabad IND","harithkb@amazon.com","nsarwar",0
+3,"chipshiv","Chippa Shivakalyani","Quality Associate","L2","Hyderabad IND","chipshiv@amazon.com","nsarwar",0
+3,"pavaniuv","Pavani Puvvala","Quality Associate","L2","Hyderabad IND","pavaniuv@amazon.com","nsarwar",0
+3,"dpalavi","Pallavi Dusi","Quality Associate","L2","Hyderabad IND","dpalavi@amazon.com","nsarwar",0
+3,"rahulpil","Rahul Pilli","Quality Associate","L2","Hyderabad IND","rahulpil@amazon.com","nsarwar",0
+3,"praskran","PRASAD SANKRANTHI","Quality Associate","L2","Hyderabad IND","praskran@amazon.com","nsarwar",0
+3,"anurajus","Anusha Sagiraju","Quality Associate","L2","Hyderabad IND","anurajus@amazon.com","nsarwar",0
+3,"suthabhi","Suthari Abhilash","Quality Associate","L2","Hyderabad IND","suthabhi@amazon.com","nsarwar",0
+3,"sindhuml","Sindhu Mallela","Quality Associate","L2","Hyderabad IND","sindhuml@amazon.com","nsarwar",0
+3,"kaverigk","KAVERI GANDRETI","Quality Associate","L2","Hyderabad IND","kaverigk@amazon.com","nsarwar",0
+3,"saisony","Sai Santoshi Aleti","Quality Associate","L2","Hyderabad IND","saisony@amazon.com","nsarwar",0
+3,"pravisai","Vullengala Sai Praveena","Quality Associate","L2","Hyderabad IND","pravisai@amazon.com","nsarwar",0
+3,"sairamcd","Sairam Chary Dasoju","Quality Associate","L2","Hyderabad IND","sairamcd@amazon.com","nsarwar",0
+3,"saikanya","Sai Rashmitha Reddy Kanyagari","Quality Associate","L2","Hyderabad IND","saikanya@amazon.com","nsarwar",0
+2,"saifumh","Mohammed Farhaan","Manager I, Transportation","L4","Hyderabad IND","saifumh@amazon.com","kschau",20
+3,"nallamol","SATYANARAYANA NALLAMOLU","Quality Specialist","L3","Hyderabad IND","nallamol@amazon.com","saifumh",0
+3,"ramathum","Rama Tulasi Thummala","Quality Specialist","L3","Hyderabad IND","ramathum@amazon.com","saifumh",0
+3,"msohelod","Mohammed Soheloddin","Quality Specialist","L3","Hyderabad IND","msohelod@amazon.com","saifumh",0
+3,"vasaikr","Sai Krishna V A","Quality Specialist","L3","Hyderabad IND","vasaikr@amazon.com","saifumh",0
+3,"shoebmd","Mohammed Shoeb","Quality Specialist - I","L3","Hyderabad IND","shoebmd@amazon.com","saifumh",0
+3,"rajsadis","Shalem raj Sadi","Quality Specialist","L3","Hyderabad IND","rajsadis@amazon.com","saifumh",0
+3,"saimuppi","MUPPIDI KUMAR","Quality Specialist","L3","Hyderabad IND","saimuppi@amazon.com","saifumh",0
+3,"yaminma","MARTHI YAMINI","Quality Specialist, LMAQ","L3","Hyderabad IND","yaminma@amazon.com","saifumh",0
+3,"nagasrav","Nagapuri Sravya","Quality Specialist, LMAQ","L3","Hyderabad IND","nagasrav@amazon.com","saifumh",0
+3,"sangeemr","M SANGEETHA REDDY","Quality Specialist, LMAQ","L3","Hyderabad IND","sangeemr@amazon.com","saifumh",0
+3,"bydivya","Divya Byreddy","Quality Specialist, LMAQ","L3","Hyderabad IND","bydivya@amazon.com","saifumh",0
+3,"jsprasu","Lakshmi Sankella","Quality Specialist","L3","Hyderabad IND","jsprasu@amazon.com","saifumh",0
+3,"souravkp","Sourav Panigrahi","Quality Specialist","L3","Hyderabad IND","souravkp@amazon.com","saifumh",0
+3,"saikmr","Sai Kumar Rangana","Quality Specialist","L3","Hyderabad IND","saikmr@amazon.com","saifumh",0
+3,"jahnavio","Obulapuram Jahnavi Efrayem Obulapuram","Quality Specialist","L3","Hyderabad IND","jahnavio@amazon.com","saifumh",0
+3,"bandabhb","Bandari Abhishek","Quality Specialist","L3","Hyderabad IND","bandabhb@amazon.com","saifumh",0
+3,"sowmyapa","PALLE SOWMYA","Quality Specialist","L3","Hyderabad IND","sowmyapa@amazon.com","saifumh",0
+3,"rasoolkn","Shaik khaja Nayabrasool","Quality Specialist","L3","Hyderabad IND","rasoolkn@amazon.com","saifumh",0
+3,"tsathwik","sathwik THATIKONDA","Quality Specialist","L3","Hyderabad IND","tsathwik@amazon.com","saifumh",0
+3,"pentalas","Spandana Pentala","Quality Specialist","L3","Hyderabad IND","pentalas@amazon.com","saifumh",0
+2,"babysirn","Nakka Baby sirisha","Quality Specialist","L3","Hyderabad IND","babysirn@amazon.com","kschau",0
+2,"sureddiy","Yernaidu Sureddi","Quality Specialist","L3","Hyderabad IND","sureddiy@amazon.com","kschau",0
+2,"sailajsa","Savalam sailaja","Quality Specialist","L3","Hyderabad IND","sailajsa@amazon.com","kschau",0
+2,"sandefsb","Sandeep Seeramsetty","Manager I, Transportation","L4","Hyderabad IND","sandefsb@amazon.com","kschau",20
+3,"yashakya","Kyasa Yashasree","Quality Specialist","L3","Hyderabad IND","yashakya@amazon.com","sandefsb",0
+3,"rohvsurl","Rohini Surla","Quality Specialist","L3","Hyderabad IND","rohvsurl@amazon.com","sandefsb",0
+3,"preetchd","Challa Preethi","Quality Specialist","L3","Hyderabad IND","preetchd@amazon.com","sandefsb",0
+3,"parlapsr","Srinivas Parlapalli","Quality Specialist","L3","Hyderabad IND","parlapsr@amazon.com","sandefsb",0
+3,"nadimppr","Prasanna Nadimipalli","Quality Specialist","L3","Hyderabad IND","nadimppr@amazon.com","sandefsb",0
+3,"harshuda","Harshitha Udatha","Quality Specialist","L3","Hyderabad IND","harshuda@amazon.com","sandefsb",0
+3,"djyadav","Deepika Yadav","Quality Specialist","L3","Hyderabad IND","djyadav@amazon.com","sandefsb",0
+3,"meghchek","Chekuri Meghana Devi","Quality Specialist","L3","Hyderabad IND","meghchek@amazon.com","sandefsb",0
+3,"pravalin","Pravalika Gangula","Quality Specialist, LMAQ","L3","Hyderabad IND","pravalin@amazon.com","sandefsb",0
+3,"meerabi","Shaik AbdulRasheedu","Quality Specialist","L3","Hyderabad IND","meerabi@amazon.com","sandefsb",0
+3,"surirdy","Surender Reddy Devulapally","Quality Specialist","L3","Hyderabad IND","surirdy@amazon.com","sandefsb",0
+3,"gannapuv","Gannapureddy Varshitha","Quality Specialist","L3","Hyderabad IND","gannapuv@amazon.com","sandefsb",0
+3,"neerajvo","Neeraja Vontijada","Quality Specialist","L3","Hyderabad IND","neerajvo@amazon.com","sandefsb",0
+3,"iramtaj","Iram Taj","Quality Specialist","L3","Hyderabad IND","iramtaj@amazon.com","sandefsb",0
+3,"nukalama","Nukala Maneesha","Quality Specialist","L3","Hyderabad IND","nukalama@amazon.com","sandefsb",0
+3,"summiii","Sumayya Shaik","Quality Specialist","L3","Hyderabad IND","summiii@amazon.com","sandefsb",0
+3,"etalaaks","Etala Akshaya","Quality Specialist","L3","Hyderabad IND","etalaaks@amazon.com","sandefsb",0
+3,"sandysj","Sandilya srinivas","Quality Specialist","L3","Hyderabad IND","sandysj@amazon.com","sandefsb",0
+3,"snehaljv","Snehal Jadhav","Quality Specialist","L3","Hyderabad IND","snehaljv@amazon.com","sandefsb",0
+3,"ambicav","K Ambica","Quality Specialist","L3","Hyderabad IND","ambicav@amazon.com","sandefsb",0
+2,"ahmmohu","Mohammed Arbaazuddin Ahmed","Quality Specialist - I","L3","Hyderabad IND","ahmmohu@amazon.com","kschau",0
+2,"neerudst","NEERAJA SAI TRIVENI DENDETI","Quality Specialist, LMAQ","L3","Hyderabad IND","neerudst@amazon.com","kschau",0
+1,"rchettri","Raj Chettri","Manager II, Operations","L5","Hyderabad IND","rchettri@amazon.com","shobhb",6
+2,"aiswm","Aiswarya M","Manager I, Transportation","L4","Hyderabad IND","aiswm@amazon.com","rchettri",20
+3,"burujukp","PREETHI BURUJUKADI","Quality Specialist","L3","Hyderabad IND","burujukp@amazon.com","aiswm",0
+3,"dferomoh","Feroz Mohammed","Quality Specialist","L3","Hyderabad IND","dferomoh@amazon.com","aiswm",0
+3,"ebhaskaa","Ambarupeta Reddy","Quality Specialist","L3","Hyderabad IND","ebhaskaa@amazon.com","aiswm",0
+3,"getaboyn","Navya Getaboyna","Quality Specialist","L3","Hyderabad IND","getaboyn@amazon.com","aiswm",0
+3,"chilmalj","Mallikarjun Chilukuri","Quality Specialist","L3","Hyderabad IND","chilmalj@amazon.com","aiswm",0
+3,"srujvang","SRUJANA VANGALA","Quality Specialist","L3","Hyderabad IND","srujvang@amazon.com","aiswm",0
+3,"kanchenn","K C N V Chenna Naga Venkata Sai Krishn","Quality Specialist","L3","Hyderabad IND","kanchenn@amazon.com","aiswm",0
+3,"gadgeeth","Geethika Gadagu","Quality Specialist I","L3","Visakhapatnam IND","gadgeeth@amazon.com","aiswm",0
+3,"durgavm","Venkata Durga Mogali puvvu","Quality Specialist","L3","Hyderabad IND","durgavm@amazon.com","aiswm",0
+3,"jyothijo","Jyothi Kanithi","Quality Specialist","L3","Hyderabad IND","jyothijo@amazon.com","aiswm",0
+3,"rahmamid","Mamidala Rahulsai","Quality Specialist","L3","Hyderabad IND","rahmamid@amazon.com","aiswm",0
+3,"nikiie","Naga Sai Nikitha Inumarthi","Quality Specialist","L3","Hyderabad IND","nikiie@amazon.com","aiswm",0
+3,"gsshreya","Shrreya Gajawada","Quality Specialist","L3","Hyderabad IND","gsshreya@amazon.com","aiswm",0
+3,"lprasu","Lakshmi Chintala","Quality Specialist, LMAQ","L3","Visakhapatnam IND","lprasu@amazon.com","aiswm",0
+3,"ahtihska","Akshitha Chinthalapelli","Quality Specialist, LMAQ","L3","Hyderabad IND","ahtihska@amazon.com","aiswm",0
+3,"osatya","Satya oleti","Quality Specialist, LMAQ","L3","Hyderabad IND","osatya@amazon.com","aiswm",0
+3,"sinddeva","Sindhu D","Quality Specialist","L3","Hyderabad IND","sinddeva@amazon.com","aiswm",0
+3,"tarunmk","Meher Tarun Kumar Pukkalla","Quality Specialist","L3","Hyderabad IND","tarunmk@amazon.com","aiswm",0
+3,"vskrisna","Vaddeboina Shiva Krishna","Quality Specialist","L3","Hyderabad IND","vskrisna@amazon.com","aiswm",0
+3,"harponna","Harshitha Ponna","Quality Specialist","L3","Hyderabad IND","harponna@amazon.com","aiswm",0
+2,"karivep","PRIYATHAM KARIVEDA","Manager I Transportation","L4","Hyderabad IND","karivep@amazon.com","rchettri",20
+3,"polavap","Bhanu Prakash Polavarapu","Quality Specialist","L3","Hyderabad IND","polavap@amazon.com","karivep",0
+3,"priyanzd","Priyanka D","Quality Specialist","L3","Hyderabad IND","priyanzd@amazon.com","karivep",0
+3,"himaseem","Himasri Ratna Seemakurthi","Quality Specialist","L3","Hyderabad IND","himaseem@amazon.com","karivep",0
+3,"suneelae","suneela Edara","Quality Specialist","L3","Hyderabad IND","suneelae@amazon.com","karivep",0
+3,"manikakp","PILLA MANIKANTA","Quality Specialist","L3","Hyderabad IND","manikakp@amazon.com","karivep",0
+3,"salmohau","Salahuddin Mohammad","Quality Specialist","L3","Hyderabad IND","salmohau@amazon.com","karivep",0
+3,"gummrame","Ramesh Gummadi","Quality Specialist","L3","Hyderabad IND","gummrame@amazon.com","karivep",0
+3,"vadhpava","Pavankumar Vadlapudi","Quality Specialist","L3","Hyderabad IND","vadhpava@amazon.com","karivep",0
+3,"sisindku","Sisindri Kumar","Quality Specialist","L3","Hyderabad IND","sisindku@amazon.com","karivep",0
+3,"rapathal","Pathala Ravi Kumar","Quality Specialist","L3","Hyderabad IND","rapathal@amazon.com","karivep",0
+3,"allagiri","ALLABOINA GIRISH","Quality Specialist I","L3","Hyderabad IND","allagiri@amazon.com","karivep",0
+3,"keersana","Keerthi Santhapur","Quality Specialist","L3","Hyderabad IND","keersana@amazon.com","karivep",0
+3,"bavshra","Shravan Kumar","Quality Specialist","L3","Hyderabad IND","bavshra@amazon.com","karivep",0
+3,"greeesh","Greeshma Arra","Quality Specialist","L3","Hyderabad IND","greeesh@amazon.com","karivep",0
+3,"nlppriya","Lakshmi Priya Nalabolu","Quality Specialist, LMAQ","L3","Hyderabad IND","nlppriya@amazon.com","karivep",0
+3,"jakkava","Pavani Jakkava","Quality Specialist, LMAQ","L3","Hyderabad IND","jakkava@amazon.com","karivep",0
+3,"mohanaoo","Osuri Mohana Latha","Quality Specialist, LMAQ","L3","Hyderabad IND","mohanaoo@amazon.com","karivep",0
+3,"affrin","Jainab Affrin","Quality Specialist","L3","Hyderabad IND","affrin@amazon.com","karivep",0
+3,"mrasghar","Mir Asghar Ali","Quality Specialist","L3","Hyderabad IND","mrasghar@amazon.com","karivep",0
+3,"kmythily","Mythily Kappe","Quality Specialist","L3","Hyderabad IND","kmythily@amazon.com","karivep",0
+2,"rohanjit","Rohan Jith","Manager I Transportation","L4","Bengaluru IND","rohanjit@amazon.com","rchettri",23
+3,"sincakan","Akanksha Singh","Quality Specialist","L3","Bengaluru IND","sincakan@amazon.com","rohanjit",0
+3,"angurupr","Guruprasath N","Quality Specialist","L3","Bengaluru IND","angurupr@amazon.com","rohanjit",0
+3,"simbajaj","SIMRAN BAJAJ","Quality Specialist","L3","Bengaluru IND","simbajaj@amazon.com","rohanjit",0
+3,"arvndms","ARAVIND KRISHNAN M S","Quality Specialist","L3","Bengaluru IND","arvndms@amazon.com","rohanjit",0
+3,"krshre","Shreyas Kr","Quality Specialist","L3","Bengaluru IND","krshre@amazon.com","rohanjit",0
+3,"irfanhf","Irfan F","Quality Specialist","L3","Bengaluru IND","irfanhf@amazon.com","rohanjit",0
+3,"hvshetty","Vikyath H Shetty","Quality Specialist","L3","Bengaluru IND","hvshetty@amazon.com","rohanjit",0
+3,"hemanar","Hemalatha Narava","Quality Specialist","L3","Bengaluru IND","hemanar@amazon.com","rohanjit",0
+3,"egkarun","Karun EG","Quality Specialist","L3","Bengaluru IND","egkarun@amazon.com","rohanjit",0
+3,"maneesz","Maneesh M","Quality Specialist","L3","Bengaluru IND","maneesz@amazon.com","rohanjit",0
+3,"umackm","Uma Mateti","Quality Specialist","L3","Bengaluru IND","umackm@amazon.com","rohanjit",0
+3,"meharup","Meharunissa .","Quality Specialist","L3","Bengaluru IND","meharup@amazon.com","rohanjit",0
+3,"rajmkesh","Raj Udeshi","Quality Specialist","L3","Bengaluru IND","rajmkesh@amazon.com","rohanjit",0
+3,"imyogi","SRI YOGITHA SELVARAJ","Quality Specialist","L3","Bengaluru IND","imyogi@amazon.com","rohanjit",0
+3,"manojjjj","Manoj Naik","Quality Specialist","L3","Bengaluru IND","manojjjj@amazon.com","rohanjit",0
+3,"nishanrh","Nishanur Rahman","Quality Specialist","L3","Bengaluru IND","nishanrh@amazon.com","rohanjit",0
+3,"arpicg","Arpitha C G","Quality Specialist","L3","Bengaluru IND","arpicg@amazon.com","rohanjit",0
+3,"sanjuvr","Sanju Verma","Quality Specialist","L3","Bengaluru IND","sanjuvr@amazon.com","rohanjit",0
+3,"smiraghu","Smita Raghu","Quality Specialist","L3","Bengaluru IND","smiraghu@amazon.com","rohanjit",0
+3,"kvishwaf","Vishwajith KM","Quality Specialist","L3","Bengaluru IND","kvishwaf@amazon.com","rohanjit",0
+3,"vkanand","Vivekanand B","Quality Specialist","L3","Bengaluru IND","vkanand@amazon.com","rohanjit",0
+3,"ckyadav","Chandan Kumar","Quality Specialist","L3","Bengaluru IND","ckyadav@amazon.com","rohanjit",0
+3,"udayahc","Udaya Chikkud","Quality Specialist","L3","Bengaluru IND","udayahc@amazon.com","rohanjit",0
+2,"manikkoy","Kothapalli Manikanta","Manager I, Transportation","L4","Hyderabad IND","manikkoy@amazon.com","rchettri",15
+3,"susmitna","SUSMITA NAYAK","Quality Associate","L2","Hyderabad IND","susmitna@amazon.com","manikkoy",0
+3,"mounyka","MOUNIKA ROKKALA","Quality Associate","L2","Hyderabad IND","mounyka@amazon.com","manikkoy",0
+3,"sumadudi","Sumanthi Dudi","Quality Associate","L2","Hyderabad IND","sumadudi@amazon.com","manikkoy",0
+3,"vijasurw","surwase vijay kumar","Quality Associate","L2","Hyderabad IND","vijasurw@amazon.com","manikkoy",0
+3,"nithyavk","Nithya V","Quality Associate","L2","Hyderabad IND","nithyavk@amazon.com","manikkoy",0
+3,"harshiqa","Harshitha Chitthaluri","Quality Associate","L2","Hyderabad IND","harshiqa@amazon.com","manikkoy",0
+3,"harrykor","Harika Kora","Quality Associate","L2","Hyderabad IND","harrykor@amazon.com","manikkoy",0
+3,"baliravi","RAVI KIRAN BALIREDDY","Quality Associate","L2","Hyderabad IND","baliravi@amazon.com","manikkoy",0
+3,"shilpacl","Shilpa Chandana","Quality Associate","L2","Hyderabad IND","shilpacl@amazon.com","manikkoy",0
+3,"kavyagnr","Kavyanjali Gottumukkala","Quality Associate","L2","Hyderabad IND","kavyagnr@amazon.com","manikkoy",0
+3,"saishwra","S.Aishwarya Rathore Rathore","Quality Associate","L2","Hyderabad IND","saishwra@amazon.com","manikkoy",0
+3,"aknshap","Akanksha Pedduri","Quality Associate","L2","Hyderabad IND","aknshap@amazon.com","manikkoy",0
+3,"prthota","Thota Pranitha","Quality Associate","L2","Hyderabad IND","prthota@amazon.com","manikkoy",0
+3,"shirila","Gilla Shirisha","Quality Associate","L2","Hyderabad IND","shirila@amazon.com","manikkoy",0
+3,"gmjsree","Manjusree Guttula","Quality Associate","L2","Hyderabad IND","gmjsree@amazon.com","manikkoy",0
+2,"akhmula","Akhil Mula","Manager I, Transportation","L4","Hyderabad IND","akhmula@amazon.com","rchettri",18
+3,"bnharsha","Harshavardhan Bhuma","Quality Specialist","L3","Hyderabad IND","bnharsha@amazon.com","akhmula",0
+3,"mythrdu","Mythri Durgam","Quality Specialist","L3","Hyderabad IND","mythrdu@amazon.com","akhmula",0
+3,"igourisg","Gouri Shanker Goud","Quality Specialist","L3","Hyderabad IND","igourisg@amazon.com","akhmula",0
+3,"airabhiv","Abhivandana Aitha","Quality Specialist","L3","Hyderabad IND","airabhiv@amazon.com","akhmula",0
+3,"harichip","Chipurupalli Priyanka","Quality Specialist","L3","Hyderabad IND","harichip@amazon.com","akhmula",0
+3,"anilkdam","Damala Anil kumar","Quality Specialist","L3","Hyderabad IND","anilkdam@amazon.com","akhmula",0
+3,"skkowsar","Kowsarjohn Shaik","Quality Specialist","L3","Hyderabad IND","skkowsar@amazon.com","akhmula",0
+3,"abhiay","Abhinay Dongala","Quality Specialist","L3","Hyderabad IND","abhiay@amazon.com","akhmula",0
+3,"shriiya","Bodla Shriya","Quality Specialist","L3","Hyderabad IND","shriiya@amazon.com","akhmula",0
+3,"laharipl","Lahari Pilli","Quality Specialist, LMAQ","L3","Hyderabad IND","laharipl@amazon.com","akhmula",0
+3,"ksbindu","Sree Bindu Kakanuru","Quality Specialist, LMAQ","L3","Hyderabad IND","ksbindu@amazon.com","akhmula",0
+3,"apriyanq","A Priya Nandhini","Quality Specialist","L3","Hyderabad IND","apriyanq@amazon.com","akhmula",0
+3,"ghharshi","G Harshita","Quality Specialist","L3","Hyderabad IND","ghharshi@amazon.com","akhmula",0
+3,"shatlaki","Kiran Shatla","Quality Specialist","L3","Hyderabad IND","shatlaki@amazon.com","akhmula",0
+3,"mspandu","Spandana Minumula","Quality Specialist","L3","Hyderabad IND","mspandu@amazon.com","akhmula",0
+3,"bavanasr","Bavana Sri Santhoshi Rokkam","Quality Specialist","L3","Hyderabad IND","bavanasr@amazon.com","akhmula",0
+3,"reshavem","RESHAVENI SRIKANTH","Quality Specialist","L3","Hyderabad IND","reshavem@amazon.com","akhmula",0
+3,"sairoyal","Royala Sai kiran","Quality Specialist","L3","Hyderabad IND","sairoyal@amazon.com","akhmula",0
+2,"muthumka","MUTHUMULA KARTHIKREDDY","Quality Specialist","L3","Hyderabad IND","muthumka@amazon.com","rchettri",0
+1,"utwsingh","UTKARSH SINGH","Senior Quality Specialist","L4","Hyderabad IND","utwsingh@amazon.com","shobhb",0
+1,"mypwsekh","Sekhar Mypala","Senior Quality Specialist","L4","Hyderabad IND","mypwsekh@amazon.com","shobhb",0
+1,"zaidaffn","Zaid Affan","Senior Quality Specialist","L4","Bengaluru IND","zaidaffn@amazon.com","shobhb",9
+2,"mukhmain","Mainak Mukhopadhyay","Quality Specialist","L3","Bengaluru IND","mukhmain@amazon.com","zaidaffn",0
+2,"daddanav","Daddanala Venkatesh","Quality Specialist","L3","Bengaluru IND","daddanav@amazon.com","zaidaffn",0
+2,"neyazahm","NEYAZ AHMAD SHAIK","Quality Specialist","L3","Bengaluru IND","neyazahm@amazon.com","zaidaffn",0
+2,"srirajh","haritha Sriraja","Quality Specialist","L3","Visakhapatnam IND","srirajh@amazon.com","zaidaffn",0
+2,"prasuk","Prasanna Kumar Daggolu","Quality Specialist - I","L3","Bengaluru IND","prasuk@amazon.com","zaidaffn",0
+2,"nansram","Rameshwaram Nandan","Quality Specialist","L3","Bengaluru IND","nansram@amazon.com","zaidaffn",0
+2,"elikhith","Likhitha N","Quality Specialist","L3","Bengaluru IND","elikhith@amazon.com","zaidaffn",0
+2,"priyuuu","Priya Yerragudi","Quality Specialist","L3","Bengaluru IND","priyuuu@amazon.com","zaidaffn",0
+2,"mdurgan","Durganandhini M","Quality Specialist","L3","Bengaluru IND","mdurgan@amazon.com","zaidaffn",0

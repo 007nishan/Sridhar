@@ -4,3 +4,7 @@ flask-login==0.6.3
 flask-migrate==4.0.5
 openpyxl==3.1.5
 python-dotenv==1.0.0
+APScheduler==3.10.4
+slack-sdk>=3.19.0
+pandas>=1.5.0
+matplotlib>=3.5.0

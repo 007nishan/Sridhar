@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Upload Phase — RDR{% endblock %}
+{% block content %}
+<div class="content">
+  <div style="max-width:600px;margin:0 auto">
+
+    <div style="margin-bottom:20px">
+      <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px">⚠️ Phase Mismatch Detected</div>
+      <div style="font-size:12px;color:var(--text-muted)">The uploaded file contains rows that don't match the declared file type.</div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;box-shadow:var(--shadow-lg);position:relative;margin-bottom:20px">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,var(--amber),var(--red))"></div>
+
+      <div style="margin-bottom:20px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px">Detection Summary</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Declared Type</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text)">
+              {% if mismatch.declared == 'phase1' %}Phase 1 — Appeal
+              {% elif mismatch.declared == 'phase2' %}Phase 2 — Re-Appeal
+              {% else %}{{ mismatch.declared }}{% endif %}
+            </div>
+          </div>
+          <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:8px;padding:12px">
+            <div style="font-size:10px;color:var(--amber);margin-bottom:4px">Mismatch Rate</div>
+            <div style="font-size:14px;font-weight:700;color:var(--amber)">{{ mismatch.mismatch_pct }}%</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Phase 1 rows detected</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text)">{{ mismatch.phase1_count }}</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Phase 2 rows detected</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text)">{{ mismatch.phase2_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:8px;padding:12px;margin-bottom:20px;font-size:12px;color:var(--amber)">
+        More than 10% of rows don't match the declared file type. Please choose how to proceed.
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <form method="post" style="flex:1">
+          <input type="hidden" name="action" value="proceed">
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:13px;font-weight:700">
+            🔄 Proceed with Auto-Detection
+          </button>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:6px;text-align:center">
+            Kiro will detect each row's phase automatically and import as Mix type.
+          </div>
+        </form>
+        <form method="post" style="flex:1">
+          <input type="hidden" name="action" value="abort">
+          <button type="submit" class="btn btn-ghost" style="width:100%;justify-content:center;padding:12px;font-size:13px;font-weight:700;border-color:var(--red);color:var(--red)">
+            ✕ Abort for Re-check
+          </button>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:6px;text-align:center">
+            Cancel this upload and return to the upload page.
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

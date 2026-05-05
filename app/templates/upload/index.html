@@ -23,8 +23,18 @@
         </div>
         <input type="file" id="file-input" name="file" accept=".xlsx,.xls" style="display:none" onchange="showName(this)">
 
-        <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--amber);margin-bottom:14px">
-          ⚠️ Uploading will <strong>replace</strong> the current active dataset. Previous data is kept in history but deactivated.
+        <div style="margin-bottom:14px">
+          <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">File Type</label>
+          <select name="upload_type" class="field-select" required style="width:100%;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text);font-family:var(--font)">
+            <option value="">Select file type…</option>
+            <option value="phase1">Phase 1 — Appeal File (first revert batch)</option>
+            <option value="phase2">Phase 2 — Re-Appeal File (second revert batch)</option>
+            <option value="mix">Mix — Contains both Phase 1 and Phase 2 cases</option>
+          </select>
+        </div>
+
+        <div style="background:var(--accent-bg);border:1px solid rgba(30,111,206,.2);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--accent);margin-bottom:14px">
+          ℹ️ New cases are added to the 1-year history. Existing cases (same AID + Audit Date) are updated if fields changed. Duplicate rows with no changes are skipped.
         </div>
 
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;font-weight:800">

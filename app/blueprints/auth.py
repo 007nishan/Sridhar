@@ -8,6 +8,64 @@ from app.models import User, AccessLog, RevertCase, Upload
 
 bp = Blueprint('auth', __name__)
 
+# ── Role assignment constants ─────────────────────────────────────────────────
+SKIP_MANAGER_ALIASES = frozenset({'sowkatta', 'shobhb', 'rchettri'})
+
+KNOWN_MANAGERS = [
+    'kschau', 'mypwsekh', 'utwsingh', 'zaidaffn', 'sandefsb',
+    'zgsampat', 'saifumh', 'nsarwar', 'akhmula', 'manikkoy',
+    'rohanjit', 'karivep', 'aiswm', 'edasudhe', 'wpedarla',
+    'anurkris', 'budumus', 'smeghams'
+]
+
+
+def assign_role(alias: str, stored_role) -> str:
+    """Pure function. Returns correct role for alias. Never downgrades skip_manager/manager."""
+    if not alias:
+        return 'auditor'
+    if alias in SKIP_MANAGER_ALIASES:
+        return 'skip_manager'
+    manager_aliases = {u.username for u in User.query.filter(
+        User.role.in_(['manager', 'skip_manager'])
+    ).all()}
+    if alias in manager_aliases:
+        return stored_role if stored_role in ('skip_manager', 'manager') else 'manager'
+    if stored_role in ('skip_manager', 'manager'):
+        return stored_role
+    return 'auditor'
+
+
+def validate_alias(alias: str) -> bool:
+    return isinstance(alias, str) and len(alias) >= 3
+
+
+def _seed_known_managers():
+    """Create User records for all known managers and skip managers if they don't exist."""
+    try:
+        seeded = 0
+        # Seed skip managers
+        for alias in SKIP_MANAGER_ALIASES:
+            existing = User.query.filter_by(username=alias).first()
+            if not existing:
+                db.session.add(User(username=alias, display_name=alias, role='skip_manager'))
+                seeded += 1
+            elif existing.role not in ('skip_manager',):
+                existing.role = 'skip_manager'
+                seeded += 1
+        # Seed managers (only if not already skip_manager)
+        for alias in KNOWN_MANAGERS:
+            existing = User.query.filter_by(username=alias).first()
+            if not existing:
+                db.session.add(User(username=alias, display_name=alias, role='manager'))
+                seeded += 1
+            elif existing.role == 'auditor':
+                existing.role = 'manager'
+                seeded += 1
+        if seeded:
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+
 
 def _log(event, role, login, detail, status='ok'):
     try:
@@ -57,13 +115,15 @@ def login():
 
     if request.method == 'POST':
         alias = (request.form.get('alias') or '').strip().lower()
-        role_req = request.form.get('role', 'auditor')
         email = (request.form.get('email') or '').strip().lower()
         slack_configured = bool(current_app_config_slack())
 
         if not alias:
             flash('Enter your login ID.', 'error')
             return redirect(url_for('auth.login'))
+
+        # Seed known managers on every login attempt (cheap no-op if already seeded)
+        _seed_known_managers()
 
         # Check if alias exists in any upload's data
         has_data = db.session.query(RevertCase.id).filter_by(
@@ -72,37 +132,36 @@ def login():
         # Check if user profile already exists
         existing = User.query.filter_by(username=alias).first()
 
-        if role_req in ('manager', 'admin'):
-            if alias in ('manager', 'admin'):
-                user = existing or _upsert_user(alias, role=role_req)
-                login_user(user)
-                _log('LOGIN', user.role, alias, 'Manual login — hardcoded role', 'ok')
-                return redirect(url_for('dashboard.index'))
-            elif existing and existing.role in ('manager', 'admin'):
-                login_user(existing)
-                _log('LOGIN', existing.role, alias, 'Manual login — manager', 'ok')
-                return redirect(url_for('dashboard.index'))
-            else:
-                flash('Manager/Admin access not granted for this ID. Contact admin.', 'error')
-                _log('LOGIN_FAIL', role_req, alias, 'Manager login denied', 'warn')
-                return redirect(url_for('auth.login'))
+        # Determine correct role via assign_role (handles skip_manager, manager, auditor)
+        tentative_role = assign_role(alias, existing.role if existing else None)
+
+        # If elevated role (manager/skip_manager): allow login if profile exists or alias is known
+        if tentative_role in ('manager', 'skip_manager'):
+            user = existing or _upsert_user(alias, role=tentative_role)
+            if user.role != tentative_role:
+                user.role = tentative_role
+                db.session.commit()
+            login_user(user)
+            _log('LOGIN', user.role, alias, f'Login — {tentative_role}', 'ok')
+            return redirect(url_for('dashboard.index'))
 
         # Auditor: allow if data exists OR profile already exists
         if has_data or existing:
             user = _upsert_user(alias)
-            # Update email if provided
             if email and not user.email:
                 user.email = email
                 db.session.commit()
+            new_role = assign_role(user.username, user.role)
+            if user.role != new_role:
+                user.role = new_role
+                db.session.commit()
             login_user(user)
             _log('LOGIN', user.role, alias,
-                 f'Manual login — {"existing profile" if existing else "new profile from data"}',
-                 'ok')
+                 f'Login — {"existing profile" if existing else "new profile from data"}', 'ok')
             return redirect(url_for('dashboard.index'))
 
         # Unknown alias — require email verification
         if not email:
-            # Show email field
             return render_template('auth/login.html',
                                    slack_configured=slack_configured,
                                    show_email=True,
@@ -128,8 +187,8 @@ def login():
 
         _log('PENDING_REQUEST', 'auditor', alias,
              f'New user pending approval — email: {email}', 'info')
-        flash(f'Identity verified. Your account is pending manager approval. '
-              f'Contact your manager to get access.', 'info')
+        flash('Identity verified. Your account is pending manager approval. '
+              'Contact your manager to get access.', 'info')
         return redirect(url_for('auth.login'))
 
     slack_configured = bool(current_app_config_slack())
@@ -217,61 +276,110 @@ def slack_callback():
 # ── API: autocomplete auditor aliases ────────────────────────────────────────
 @bp.route('/api/aliases')
 def api_aliases():
-    """Returns known auditor aliases for login autocomplete."""
-    # From user profiles
-    profile_aliases = [u.username for u in
-                       User.query.filter_by(role='auditor').order_by(User.username).all()]
-    # From current active upload data
+    """Returns all known aliases (L2-L6) with display names for login autocomplete."""
+    all_users = User.query.filter(
+        User.role.in_(['auditor', 'manager', 'skip_manager'])
+    ).order_by(User.username).all()
+
+    # Build alias → name map from DB
+    alias_map = {u.username: u.display_name or u.username for u in all_users}
+
+    # Also include aliases from active upload data not yet in DB
     from app.models import Upload
     active = Upload.query.filter_by(is_active=True).first()
-    data_aliases = []
     if active:
         rows = db.session.query(RevertCase.auditor_login).filter_by(
             upload_id=active.id).distinct().all()
-        data_aliases = [r[0] for r in rows]
+        for (login,) in rows:
+            if login not in alias_map:
+                alias_map[login] = login
 
-    all_aliases = sorted(set(profile_aliases + data_aliases))
-    return jsonify(all_aliases)
+    # Return sorted list of {alias, name} objects
+    result = sorted(
+        [{'alias': k, 'name': v} for k, v in alias_map.items()],
+        key=lambda x: x['alias']
+    )
+    return jsonify(result)
 
 
 # ── Auditor profile & history ─────────────────────────────────────────────────
 @bp.route('/profile')
 @login_required
 def profile():
-    """Auditor's own profile with cross-upload history."""
+    """User's own profile — works for all levels."""
     from collections import Counter
-    from app.models import Upload
+    from app.models import Upload, AuditorManagerHistory
+    from app.org_hierarchy import get_org_tree, get_auditors_under_span
 
-    # All uploads that contain this auditor's data
+    user = current_user
+    level = user.job_level or 3
+
+    # Manager info from User.org_manager (source of truth from CSV)
+    current_manager_alias = user.org_manager
+    current_manager_user = User.query.filter_by(username=current_manager_alias).first() if current_manager_alias else None
+
+    # Manager history from AuditorManagerHistory (upload-based changes)
+    mgr_history_entries = AuditorManagerHistory.query.filter_by(
+        auditor_login=user.username
+    ).order_by(AuditorManagerHistory.effective_date.asc()).all()
+    manager_history = []
+    for entry in mgr_history_entries:
+        if not manager_history or manager_history[-1]['manager_login'] != entry.manager_login:
+            manager_history.append({
+                'manager_login': entry.manager_login,
+                'effective_date': entry.effective_date,
+            })
+
+    # Direct reports from org tree
+    by_alias, children = get_org_tree()
+    direct_reports = []
+    for child_alias in sorted(children.get(user.username, [])):
+        child_user = by_alias.get(child_alias)
+        if child_user:
+            direct_reports.append(child_user)
+
+    # For L4+: build clickable span tree (direct reports + their reports)
+    span_tree = []
+    if level >= 4:
+        for dr in direct_reports:
+            dr_reports = [by_alias[a] for a in sorted(children.get(dr.username, [])) if by_alias.get(a)]
+            span_tree.append({'user': dr, 'reports': dr_reports})
+
+    # Revert history (all uploads)
     uploads_with_data = db.session.query(Upload).join(
         RevertCase, RevertCase.upload_id == Upload.id
     ).filter(
-        RevertCase.auditor_login == current_user.username
+        RevertCase.auditor_login == user.username
     ).distinct().order_by(Upload.uploaded_at.desc()).all()
 
     history = []
     for upload in uploads_with_data:
         cases = RevertCase.query.filter_by(
-            upload_id=upload.id,
-            auditor_login=current_user.username
+            upload_id=upload.id, auditor_login=user.username
         ).all()
         ai  = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
         bi  = sum(1 for c in cases if c.qc2_judgement == 'BOTH_INCORRECT')
         ap  = sum(1 for c in cases if (c.auditor_appeal_judgement or '').lower() == 'yes')
         top_reason = Counter(c.qc2_reason for c in cases if c.qc2_reason).most_common(1)
         history.append({
-            'upload':      upload,
-            'total':       len(cases),
-            'ai':          ai,
-            'bi':          bi,
-            'appeals':     ap,
-            'top_reason':  top_reason[0][0] if top_reason else '—',
-            'ai_pct':      round(ai / len(cases) * 100, 1) if cases else 0,
+            'upload':     upload,
+            'total':      len(cases),
+            'ai':         ai,
+            'bi':         bi,
+            'appeals':    ap,
+            'top_reason': top_reason[0][0] if top_reason else '—',
+            'ai_pct':     round(ai / len(cases) * 100, 1) if cases else 0,
         })
 
     return render_template('auth/profile.html',
+                           user=user,
+                           current_manager=current_manager_alias or 'sowkatta',
+                           current_manager_user=current_manager_user,
+                           manager_history=manager_history,
+                           direct_reports=direct_reports,
+                           span_tree=span_tree,
                            history=history,
-                           user=current_user)
+                           level=level)
 
 
 @bp.route('/logout')
@@ -285,7 +393,7 @@ def logout():
 @bp.route('/pending-approvals')
 @login_required
 def pending_approvals():
-    if current_user.role not in ('admin', 'manager'):
+    if current_user.role not in ('admin', 'manager', 'skip_manager'):
         return 'Forbidden', 403
     pending = User.query.filter_by(pending_approval=True).order_by(User.created_at.desc()).all()
     return render_template('auth/pending_approvals.html', pending=pending)
@@ -294,7 +402,7 @@ def pending_approvals():
 @bp.route('/approve/<int:user_id>', methods=['POST'])
 @login_required
 def approve_user(user_id):
-    if current_user.role not in ('admin', 'manager'):
+    if current_user.role not in ('admin', 'manager', 'skip_manager'):
         return 'Forbidden', 403
     user = User.query.get_or_404(user_id)
     user.pending_approval = False
@@ -307,7 +415,7 @@ def approve_user(user_id):
 @bp.route('/reject/<int:user_id>', methods=['POST'])
 @login_required
 def reject_user(user_id):
-    if current_user.role not in ('admin', 'manager'):
+    if current_user.role not in ('admin', 'manager', 'skip_manager'):
         return 'Forbidden', 403
     user = User.query.get_or_404(user_id)
     db.session.delete(user)
@@ -315,3 +423,28 @@ def reject_user(user_id):
     _log('REJECT', current_user.role, current_user.username,
          f'Rejected user: {user.username}', 'warn')
     return jsonify({'ok': True})
+
+
+# ── Add alias route (skip_manager only) ──────────────────────────────────────
+@bp.route('/add-alias', methods=['POST'])
+@login_required
+def add_alias():
+    if current_user.role != 'skip_manager':
+        return jsonify({'error': 'forbidden'}), 403
+    alias = request.json.get('alias', '').strip().lower()
+    role = request.json.get('role', '')
+    if not validate_alias(alias):
+        return jsonify({'error': 'alias_too_short'}), 400
+    if role not in ('manager', 'skip_manager'):
+        return jsonify({'error': 'invalid_role'}), 400
+    existing = User.query.filter_by(username=alias).first()
+    if existing and existing.role in ('manager', 'skip_manager'):
+        return jsonify({'info': 'already_elevated', 'username': alias, 'role': existing.role})
+    if existing:
+        existing.role = role
+        db.session.commit()
+        return jsonify({'ok': True, 'username': alias, 'role': role})
+    new_user = User(username=alias, display_name=alias, role=role)
+    db.session.add(new_user)
+    db.session.commit()
+    return jsonify({'ok': True, 'username': alias, 'role': role})

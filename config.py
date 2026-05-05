@@ -9,10 +9,14 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Slack OAuth
+    # Slack OAuth (for login)
     SLACK_CLIENT_ID     = os.environ.get('SLACK_CLIENT_ID', '')
     SLACK_CLIENT_SECRET = os.environ.get('SLACK_CLIENT_SECRET', '')
     SLACK_REDIRECT_URI  = os.environ.get('SLACK_REDIRECT_URI', 'http://localhost:5000/auth/slack/callback')
+
+    # Slack Bot (for outbound DM notifications)
+    SLACK_BOT_TOKEN     = os.environ.get('SLACK_BOT_TOKEN', 'xoxb-1226494846485-10855472428240-1NUBet3ZNJKaxR2JmZosl97I')
+    DASHBOARD_BASE_URL  = os.environ.get('DASHBOARD_BASE_URL', 'http://127.0.0.1:5000')
 
     # Dev login bypass (local testing without Slack)
     ALLOW_DEV_LOGIN = os.environ.get('ALLOW_DEV_LOGIN', 'true').lower() == 'true'

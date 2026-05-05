@@ -1,7 +1,12 @@
 {# Shared filter bar + data table macro — included by manager.html and auditor.html #}
+{# Set show_filter_only=true to render only the filter bar (no table) #}
+{# Set show_table_only=true to render only the data table (no filter bar) #}
 {% set show_auditor_filter = show_auditor_filter if show_auditor_filter is defined else false %}
+{% set show_filter_only = show_filter_only if show_filter_only is defined else false %}
+{% set show_table_only = show_table_only if show_table_only is defined else false %}
 
 {# ── FILTER BAR ── #}
+{% if not show_table_only %}
 <form method="get" id="filter-form">
   {# preserve auditor param for manager view if passed via URL not filter #}
   <div class="filter-bar" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
@@ -13,6 +18,65 @@
         <option value="">All Auditors</option>
         {% for a in opts.auditors %}
         <option value="{{ a }}" {% if args.get('f_auditor','') == a %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    {# Span filter — multiselect checkboxes for managers (L4+) #}
+    {% if role in ('manager', 'skip_manager') and opts.span_options %}
+    <div class="fg">
+      <label>Span Filter</label>
+      <div style="position:relative">
+        <button type="button" id="span-filter-btn" onclick="toggleSpanDropdown()" class="f-sel" style="cursor:pointer;text-align:left;min-width:180px;display:flex;justify-content:space-between;align-items:center">
+          <span id="span-filter-label">
+            {% if opts.selected_spans %}{{ opts.selected_spans|length }} span(s) selected{% else %}My Span (default){% endif %}
+          </span>
+          <span style="font-size:9px;margin-left:6px">▼</span>
+        </button>
+        <div id="span-dropdown" style="display:none;position:absolute;top:100%;left:0;z-index:400;background:var(--surface);border:1.5px solid var(--accent);border-radius:8px;box-shadow:var(--shadow-lg);min-width:240px;max-height:280px;overflow-y:auto;padding:6px 0;margin-top:2px">
+          <div style="padding:6px 12px;border-bottom:1px solid var(--border);display:flex;gap:8px">
+            <button type="button" onclick="selectAllSpans()" style="font-size:10px;background:none;border:none;color:var(--accent);cursor:pointer;font-weight:600">Select All</button>
+            <button type="button" onclick="clearAllSpans()" style="font-size:10px;background:none;border:none;color:var(--text-muted);cursor:pointer">Clear</button>
+          </div>
+          {% for u in opts.span_options %}
+          <label style="display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:11px;font-family:var(--mono);transition:.1s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
+            <input type="checkbox" name="f_span" value="{{ u.username }}"
+              {% if u.username in (opts.selected_spans or []) %}checked{% endif %}
+              onchange="updateSpanLabel()" style="accent-color:var(--accent)">
+            <span>{{ u.display_name or u.username }}</span>
+            {% if u.job_level %}<span style="color:var(--text-dim);font-size:9px">L{{ u.job_level }}</span>{% endif %}
+          </label>
+          {% endfor %}
+          <div style="padding:8px 12px;border-top:1px solid var(--border)">
+            <button type="submit" class="btn btn-primary" style="width:100%;font-size:11px;padding:6px">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# Task 10.2: Manager filter for skip_manager only #}
+    {% if role == 'skip_manager' %}
+    <div class="fg">
+      <label>Filter by Manager</label>
+      <select class="f-sel" name="f_manager" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All Managers</option>
+        {% for m in opts.managers %}
+        <option value="{{ m }}" {% if args.get('f_manager','') == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    {# Location filter — managers and skip managers only #}
+    {% if role in ('manager', 'skip_manager') and opts.locations %}
+    <div class="fg">
+      <label>Location</label>
+      <select class="f-sel" name="f_location" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All Locations</option>
+        {% for loc in opts.locations %}
+        <option value="{{ loc }}" {% if args.get('f_location','') == loc %}selected{% endif %}>{{ loc }}</option>
         {% endfor %}
       </select>
     </div>
@@ -135,7 +199,54 @@
       </select>
     </div>
 
+    <div class="fg">
+      <label>Month</label>
+      <select class="f-sel" name="f_month" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All Months</option>
+        {% for m in opts.months %}
+        <option value="{{ m }}" {% if args.get('f_month','') == m %}selected{% endif %}>
+          {{ m | replace('-', ' ') }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Pre-Appeal</label>
+      <select class="f-sel" name="f_pre_appeal" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="correct"   {% if args.get('f_pre_appeal','') == 'correct' %}selected{% endif %}>Correct</option>
+        <option value="incorrect" {% if args.get('f_pre_appeal','') == 'incorrect' %}selected{% endif %}>Incorrect</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Post-Appeal</label>
+      <select class="f-sel" name="f_post_appeal" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        <option value="correct"   {% if args.get('f_post_appeal','') == 'correct' %}selected{% endif %}>Correct (Appeal Won)</option>
+        <option value="incorrect" {% if args.get('f_post_appeal','') == 'incorrect' %}selected{% endif %}>Still Incorrect</option>
+      </select>
+    </div>
+
+    {# Task 10.3: Alias search for skip_manager only #}
+    {% if role == 'skip_manager' %}
+    <div class="fg">
+      <label>Search Alias</label>
+      <div style="display:flex;gap:4px">
+        <input type="text" id="alias-search" class="f-sel" placeholder="Type alias…" style="min-width:140px">
+        <button type="button" onclick="searchAlias()" class="btn btn-ghost" style="font-size:11px">Go</button>
+      </div>
+      <div id="alias-search-result" style="font-size:11px;color:var(--red);margin-top:4px;display:none">No user found.</div>
+    </div>
+    {% endif %}
+
     <div style="flex:1"></div>
+
+    {# Task 10.4: Add Manager / Skip Manager button for skip_manager only #}
+    {% if role == 'skip_manager' %}
+    <button type="button" onclick="document.getElementById('add-alias-modal').style.display='flex'" class="btn btn-ghost" style="align-self:flex-end;padding:6px 12px;font-size:11px">➕ Add Manager / Skip Manager</button>
+    {% endif %}
 
     <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);padding:6px 10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);white-space:nowrap;align-self:flex-end">
       Rows: <span style="color:var(--accent);font-weight:600">{{ cases|length }}</span>
@@ -148,8 +259,10 @@
     <button type="submit" class="btn btn-primary" style="align-self:flex-end;padding:6px 12px;font-size:11px">Apply</button>
   </div>
 </form>
+{% endif %}{# end not show_table_only #}
 
 {# ── DATA TABLE ── #}
+{% if not show_filter_only %}
 <div class="table-card" style="margin-bottom:18px">
   <div class="table-toolbar">
     <input type="text" id="tbl-search" placeholder="Search table…" class="table-search" oninput="filterTable(this.value)">
@@ -167,67 +280,210 @@
     <table id="data-table">
       <thead>
         <tr>
-          <th onclick="sortTable(0)">Audit Date <span class="sa">↕</span></th>
-          {% if show_auditor_filter %}<th onclick="sortTable(1)">Auditor <span class="sa">↕</span></th>{% endif %}
-          <th onclick="sortTable(2)">Manager <span class="sa">↕</span></th>
-          <th onclick="sortTable(3)">ACL <span class="sa">↕</span></th>
-          <th onclick="sortTable(4)">Address ID <span class="sa">↕</span></th>
-          <th onclick="sortTable(5)">Tracking ID <span class="sa">↕</span></th>
-          <th onclick="sortTable(6)">Judgement <span class="sa">↕</span></th>
-          <th onclick="sortTable(7)">Resolution <span class="sa">↕</span></th>
-          <th onclick="sortTable(8)">QC2 Reason <span class="sa">↕</span></th>
-          <th onclick="sortTable(9)">Sub Reason <span class="sa">↕</span></th>
-          <th onclick="sortTable(10)">Appeal <span class="sa">↕</span></th>
-          <th onclick="sortTable(11)">Re-Appeal <span class="sa">↕</span></th>
-          <th onclick="sortTable(12)">Criticality <span class="sa">↕</span></th>
-          <th onclick="sortTable(13)">Week <span class="sa">↕</span></th>
+          {# SLA Timer column — auditor view (Requirement 2.1) #}
+          {% if role == 'auditor' %}
+          <th style="min-width:110px;white-space:nowrap">SLA Timer</th>
+          <th style="min-width:110px;white-space:nowrap">Take Action</th>
+          {% endif %}
+          {# Auditor SLA Timer + Manager Action columns — manager view (Requirements 4.1, 5.1) #}
+          {% if role in ('manager', 'skip_manager', 'admin') %}
+          <th style="min-width:110px;white-space:nowrap">Auditor SLA Timer</th>
+          <th style="min-width:130px;white-space:nowrap">Manager Action</th>
+          {% endif %}
+          {# 5 SLA cycle columns — always shown #}
+          <th style="min-width:120px;white-space:nowrap">Auditor Action</th>
+          <th style="min-width:110px;white-space:nowrap">Phase</th>
+          <th style="min-width:130px;white-space:nowrap">Manager Decision</th>
+          <th style="min-width:160px;white-space:nowrap">Appeal Remarks</th>
+          <th style="min-width:160px;white-space:nowrap">Re-Appeal Remarks</th>
+          <th style="min-width:160px;white-space:nowrap">Mgr Appeal Remarks</th>
+          <th style="min-width:160px;white-space:nowrap">Mgr Re-Appeal Remarks</th>
+          {# Task 10.1: dynamic column headers from visible_cols #}
+          {% if visible_cols is defined and visible_cols %}
+            {% for col in visible_cols %}
+            <th onclick="sortTable({{ loop.index0 + (2 if role in ('auditor', 'manager', 'skip_manager', 'admin') else 0) }})">{{ col | replace('_', ' ') | title }} <span class="sa">↕</span></th>
+            {% endfor %}
+          {% else %}
+            {# fallback static headers #}
+            <th onclick="sortTable(0)">Audit Date <span class="sa">↕</span></th>
+            {% if show_auditor_filter %}<th onclick="sortTable(1)">Auditor <span class="sa">↕</span></th>{% endif %}
+            <th onclick="sortTable(2)">Manager <span class="sa">↕</span></th>
+            <th onclick="sortTable(3)">ACL <span class="sa">↕</span></th>
+            <th onclick="sortTable(4)">Address ID <span class="sa">↕</span></th>
+            <th onclick="sortTable(5)">Tracking ID <span class="sa">↕</span></th>
+            <th onclick="sortTable(6)">Judgement <span class="sa">↕</span></th>
+            <th onclick="sortTable(7)">Resolution <span class="sa">↕</span></th>
+            <th onclick="sortTable(8)">QC2 Reason <span class="sa">↕</span></th>
+            <th onclick="sortTable(9)">Sub Reason <span class="sa">↕</span></th>
+            <th onclick="sortTable(10)">Appeal <span class="sa">↕</span></th>
+            <th onclick="sortTable(11)">Re-Appeal <span class="sa">↕</span></th>
+            <th onclick="sortTable(12)">Criticality <span class="sa">↕</span></th>
+            <th onclick="sortTable(13)">Week <span class="sa">↕</span></th>
+          {% endif %}
         </tr>
       </thead>
       <tbody id="tbl-body">
         {% for c in cases %}
-        <tr onclick="openModal({{ loop.index0 }})" style="cursor:pointer">
-          <td class="mono">{{ c.audit_date or '—' }}</td>
-          {% if show_auditor_filter %}<td class="mono">{{ c.auditor_login }}</td>{% endif %}
-          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.manager or '' }}">{{ (c.manager or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
-          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.ops_acl or '' }}">{{ (c.ops_acl or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
-          <td class="mono">{{ c.address_id or '—' }}</td>
-          <td class="mono">{{ c.tracking_id or '—' }}</td>
-          <td>
-            {% if c.qc2_judgement == 'AUDITOR_INCORRECT' %}
-            <span class="badge inc">AUDITOR_INC</span>
-            {% elif c.qc2_judgement == 'BOTH_INCORRECT' %}
-            <span class="badge both">BOTH_INC</span>
+        {% set lc = lifecycle_map.get((c.address_id, c.audit_date, c.auditor_login)) if lifecycle_map is defined else none %}
+        <tr data-row-idx="{{ loop.index0 }}"
+            style="cursor:pointer"
+            data-sla-ms="{{ c.sla_deadline | utc_ms }}"
+            data-sla-status="{{ c.sla_status or 'pending' }}"
+            data-mgr-sla-ms="{{ c.manager_sla_deadline | utc_ms }}"
+            data-manager-sla-status="{{ c.manager_sla_status or '' }}"
+            data-case-id="{{ c.id }}"
+            data-auditor-remarks="{{ (c.auditor_submitted_remarks or '')|e }}"
+            data-ops-acl="{{ (c.ops_acl or '')|e }}"
+            data-address-id="{{ (c.address_id or '')|e }}"
+            data-tracking-id="{{ (c.tracking_id or '')|e }}"
+            data-criticality="{{ (c.criticality or '')|e }}"
+            data-qc2-judgement="{{ (c.qc2_judgement or '')|e }}"
+            data-disagreement-type="{{ (c.disagreement_type or '')|e }}"
+            data-qc2-sub-reason="{{ (c.qc2_sub_reason or '')|e }}"
+            data-phase="{{ lc.current_phase if lc else 'phase1' }}"
+            data-cycle-stage="{{ c.cycle_stage or '' }}">
+          {# SLA Timer cell — auditor view #}
+          {% if role == 'auditor' %}
+          <td class="sla-timer-cell" onclick="event.stopPropagation()">
+            <span class="sla-timer" data-sla-ms="{{ c.sla_deadline | utc_ms }}" data-sla-status="{{ c.sla_status or 'pending' }}">—</span>
+          </td>
+          {# Take Action cell — auditor view (always clickable, popup opens modal) #}
+          <td class="take-action-cell" onclick="event.stopPropagation()">
+            {% if c.sla_status not in ('no_action',) %}
+            {% set lc = lifecycle_map.get((c.address_id, c.audit_date, c.auditor_login)) if lifecycle_map is defined else none %}
+            <button class="btn-take-action" onclick="event.stopPropagation();openTakeActionModal({{ loop.index0 }})" data-phase="{{ lc.current_phase if lc else 'phase1' }}">Take Action</button>
             {% else %}
-            <span class="badge">{{ c.qc2_judgement or '—' }}</span>
+            <span class="badge disposed-badge">✅ Disposed</span>
             {% endif %}
           </td>
-          <td>
-            {% if c.auditresolution %}
-            <span class="badge {% if c.auditresolution == 'FIXED' %}fixed{% elif c.auditresolution == 'NGFR' %}ngfr{% else %}nei{% endif %}">{{ c.auditresolution }}</span>
-            {% else %}—{% endif %}
+          {% endif %}
+          {# SLA Timer + Take Action cells — manager/skip_manager view #}
+          {% if role in ('manager', 'skip_manager', 'admin') %}
+          <td class="sla-timer-cell" onclick="event.stopPropagation()">
+            <span class="sla-timer" data-sla-ms="{{ c.sla_deadline | utc_ms }}" data-sla-status="{{ c.sla_status or 'pending' }}">—</span>
           </td>
-          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_reason or '' }}">{{ c.qc2_reason or '—' }}</td>
-          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_sub_reason or '' }}">{{ c.qc2_sub_reason or '—' }}</td>
-          <td>
-            {% if c.auditor_appeal_judgement == 'yes' %}
-            <span class="badge yes">YES</span>
+          <td class="manager-action-cell" onclick="event.stopPropagation()">
+            {# Manager sees Review button when auditor has appealed/reappealed #}
+            {% if c.sla_status in ('appealed', 'reappealed') and c.manager_sla_status == 'pending' %}
+            <button class="btn-take-action" onclick="event.stopPropagation();openReviewModal({{ loop.index0 }})">Review</button>
+            <span class="sla-timer mgr-sla-timer" data-sla-ms="{{ c.manager_sla_deadline | utc_ms }}" data-sla-status="{{ c.manager_sla_status or '' }}">—</span>
+            {% elif c.manager_sla_status in ('approved', 'approved_edited', 'rejected') %}
+            <span class="badge disposed-badge">✅ Reviewed</span>
+            {% elif c.sla_status == 'no_action' or c.cycle_stage in ('sla_breached_auditor', 'closed') %}
+            {% if c.auditor_action_type == 'sla_breached' %}
+            <span style="color:var(--red);font-size:10px;font-weight:700">🔴 SLA Breached</span>
+            {% elif c.sla_status == 'no_action' %}
+            <span class="badge no">✅ No Action Taken</span>
             {% else %}
-            <span class="badge no">NO</span>
+            <span class="badge disposed-badge">✅ Cycle Closed</span>
+            {% endif %}
+            {% elif c.sla_status == 'pending' %}
+            {# Auditor hasn't acted — manager can act on behalf #}
+            <button class="btn-take-action" onclick="event.stopPropagation();openTakeActionModal({{ loop.index0 }})">Act on Behalf</button>
+            {% else %}
+            <span style="color:var(--text-dim);font-size:10px">—</span>
             {% endif %}
           </td>
-          <td>
-            {% if c.auditor_reappeal_judgement == 'yes' %}
-            <span class="badge yes">YES</span>
+          {% endif %}
+          {# 5 SLA cycle columns — Auditor Action, Manager Decision, Phase, then remarks #}
+          <td onclick="event.stopPropagation()" style="white-space:nowrap">
+            {% if c.auditor_action_type == 'sla_breached' or c.cycle_stage in ('sla_breached', 'sla_breached_auditor') %}
+            <span style="color:var(--red);font-size:10px;font-weight:700">🔴 SLA Breached</span>
+            {% elif c.auditor_action_type == 'appeal' %}
+            <span class="badge yes">📣 Appealed</span>
+            {% elif c.auditor_action_type == 'reappeal' %}
+            <span class="badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(124,58,237,.2)">🔄 Re-Appealed</span>
+            {% elif c.auditor_action_type == 'no_action' %}
+            <span class="badge no">✅ No Appeal</span>
             {% else %}
-            <span class="badge no">NO</span>
+            <span style="color:var(--text-dim);font-size:10px">⏳ Pending</span>
             {% endif %}
           </td>
-          <td>
-            {% if c.criticality %}
-            <span class="badge {% if 'critical' in (c.criticality or '')|lower and 'non' not in (c.criticality or '')|lower %}inc{% else %}no{% endif %}">{{ c.criticality }}</span>
-            {% else %}—{% endif %}
+          {# Phase column #}
+          <td onclick="event.stopPropagation()" style="white-space:nowrap">
+            {% set lc_phase = lc.current_phase if lc else 'phase1' %}
+            {% if lc_phase == 'phase2' %}
+            <span class="badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(124,58,237,.2)">Phase 2 — Re-Appeal</span>
+            {% else %}
+            <span class="badge" style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2)">Phase 1 — Appeal</span>
+            {% endif %}
           </td>
-          <td class="mono">{{ c.week or '—' }}</td>
+          {# Manager decision badge #}
+          <td onclick="event.stopPropagation()" style="white-space:nowrap">
+            {% if c.manager_sla_status == 'approved' %}
+            <span class="badge" style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2)">✅ Approved</span>
+            {% elif c.manager_sla_status == 'approved_edited' %}
+            <span class="badge" style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2)">✏️ Modified</span>
+            {% elif c.manager_sla_status == 'rejected' %}
+            <span class="badge" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(220,38,38,.2)">❌ Rejected</span>
+            {% elif c.manager_sla_status == 'pending' %}
+            <span style="color:var(--amber);font-size:10px;font-weight:600">🔔 Awaiting Review</span>
+            {% else %}
+            <span style="color:var(--text-dim);font-size:10px">—</span>
+            {% endif %}
+          </td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.auditor_appeal_submitted_remarks or '' }}">
+            {{ c.auditor_appeal_submitted_remarks or '—' }}
+          </td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.auditor_reappeal_submitted_remarks or '' }}">
+            {{ c.auditor_reappeal_submitted_remarks or '—' }}
+          </td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.manager_appeal_review_remarks or c.manager_rejection_remarks or '' }}">
+            {{ c.manager_appeal_review_remarks or c.manager_rejection_remarks or '—' }}
+          </td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.manager_reappeal_review_remarks or c.manager_rejection_remarks or '' }}">
+            {{ c.manager_reappeal_review_remarks or c.manager_rejection_remarks or '—' }}
+          </td>
+          {# Task 10.1: dynamic body cells from visible_cols #}
+          {% if visible_cols is defined and visible_cols %}
+            {% for col in visible_cols %}
+            <td class="mono">{{ getattr(c, col, None) or '—' }}</td>
+            {% endfor %}
+          {% else %}
+            {# fallback static cells #}
+            <td class="mono">{{ c.audit_date or '—' }}</td>
+            {% if show_auditor_filter %}<td class="mono">{{ c.auditor_login }}</td>{% endif %}
+            <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.manager or '' }}">{{ (c.manager or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
+            <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis" title="{{ c.ops_acl or '' }}">{{ (c.ops_acl or '—')|replace('RDR_GEOSPATIAL_','') }}</td>
+            <td class="mono">{{ c.address_id or '—' }}</td>
+            <td class="mono">{{ c.tracking_id or '—' }}</td>
+            <td>
+              {% if c.qc2_judgement == 'AUDITOR_INCORRECT' %}
+              <span class="badge inc">AUDITOR_INC</span>
+              {% elif c.qc2_judgement == 'BOTH_INCORRECT' %}
+              <span class="badge both">BOTH_INC</span>
+              {% else %}
+              <span class="badge">{{ c.qc2_judgement or '—' }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.auditresolution %}
+              <span class="badge {% if c.auditresolution == 'FIXED' %}fixed{% elif c.auditresolution == 'NGFR' %}ngfr{% else %}nei{% endif %}">{{ c.auditresolution }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_reason or '' }}">{{ c.qc2_reason or '—' }}</td>
+            <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_sub_reason or '' }}">{{ c.qc2_sub_reason or '—' }}</td>
+            <td>
+              {% if c.auditor_appeal_judgement == 'yes' %}
+              <span class="badge yes">YES</span>
+              {% else %}
+              <span class="badge no">NO</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.auditor_reappeal_judgement == 'yes' %}
+              <span class="badge yes">YES</span>
+              {% else %}
+              <span class="badge no">NO</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.criticality %}
+              <span class="badge {% if 'critical' in (c.criticality or '')|lower and 'non' not in (c.criticality or '')|lower %}inc{% else %}no{% endif %}">{{ c.criticality }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td class="mono">{{ c.week or '—' }}</td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -239,10 +495,220 @@
     <div class="pag-btns" id="pag-btns"></div>
   </div>
 </div>
+{% endif %}{# end not show_filter_only #}
+{% if role == 'skip_manager' %}
+<div id="add-alias-modal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:500;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700">➕ Add Manager / Skip Manager</div>
+      <button onclick="document.getElementById('add-alias-modal').style.display='none'" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕</button>
+    </div>
+    <div style="padding:20px">
+      <div class="fg" style="margin-bottom:14px">
+        <label>Alias</label>
+        <input type="text" id="add-alias-input" class="f-sel" placeholder="Enter alias…" style="width:100%">
+      </div>
+      <div class="fg" style="margin-bottom:16px">
+        <label>Role</label>
+        <select id="add-alias-role" class="f-sel" style="width:100%">
+          <option value="manager">Manager</option>
+          <option value="skip_manager">Skip Manager</option>
+        </select>
+      </div>
+      <div id="add-alias-msg" style="font-size:11px;margin-bottom:12px;display:none"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" onclick="document.getElementById('add-alias-modal').style.display='none'" class="btn btn-ghost" style="font-size:12px">Cancel</button>
+        <button type="button" onclick="submitAddAlias()" class="btn btn-primary" style="font-size:12px">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ── Unified Take Action Modal (auditor + manager can both use) ── #}
+<div id="take-action-modal-bg" onclick="if(event.target===this)closeTakeActionModal()" style="position:fixed;inset:0;z-index:600;background:rgba(15,39,68,.5);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1">
+      <div style="font-size:13px;font-weight:700">Take Action</div>
+      <button onclick="closeTakeActionModal()" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕ Close</button>
+    </div>
+    <div style="padding:20px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Case Details</div>
+      <div id="take-action-modal-fields" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;padding:12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)"></div>
+
+      {# Show existing remarks if already submitted #}
+      <div id="take-action-existing-remarks-wrap" style="display:none;margin-bottom:16px">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Previously Submitted Remarks</div>
+        <div id="take-action-existing-remarks" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px;font-family:var(--mono);color:var(--text);min-height:40px;white-space:pre-wrap"></div>
+      </div>
+
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Select Action</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="ta-option-btn" id="ta-btn-appeal" onclick="selectTakeAction('appeal')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">📣 Appeal</button>
+        <button class="ta-option-btn" id="ta-btn-reappeal" onclick="selectTakeAction('reappeal')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">🔄 Re-Appeal</button>
+        <button class="ta-option-btn" id="ta-btn-no-action" onclick="selectTakeAction('no_action')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">✅ No Appeal</button>
+      </div>
+
+      <input type="hidden" id="take-action-modal-action" value="">
+
+      <div id="take-action-modal-remarks-wrap" style="display:none;margin-bottom:16px">
+        <label style="font-size:10px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Remarks</label>
+        <textarea id="take-action-modal-remarks" rows="4" style="width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:var(--mono);color:var(--text);resize:vertical" placeholder="Enter your remarks here…"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" onclick="closeTakeActionModal()" class="btn btn-ghost" style="font-size:12px">Cancel</button>
+        <button type="button" id="take-action-modal-submit" onclick="submitTakeAction()" class="btn btn-primary" style="font-size:12px;display:none">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Review Modal (manager: approve / approve_edit / reject) ── #}
+{% if role in ('manager', 'skip_manager', 'admin') %}
+<div id="review-modal-bg" onclick="if(event.target===this)closeReviewModal()" style="position:fixed;inset:0;z-index:600;background:rgba(15,39,68,.5);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1">
+      <div style="font-size:13px;font-weight:700" id="review-modal-title">Review Case</div>
+      <button onclick="closeReviewModal()" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕ Close</button>
+    </div>
+    <div style="padding:20px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Case Details</div>
+      <div id="review-modal-fields" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;padding:12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)"></div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Auditor Remarks (read-only)</div>
+        <div id="review-modal-auditor-remarks" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px;font-family:var(--mono);color:var(--text);min-height:60px;white-space:pre-wrap"></div>
+      </div>
+      {# Approve & Edit textarea #}
+      <div id="review-modal-edit-area" style="display:none;margin-bottom:16px">
+        <label style="font-size:10px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:6px">Edit Remarks (Approve &amp; Edit)</label>
+        <textarea id="review-modal-edit-textarea" rows="4" style="width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:var(--mono);color:var(--text);resize:vertical"></textarea>
+      </div>
+      {# Rejection remarks textarea — always shown when Reject is clicked #}
+      <div id="review-modal-reject-area" style="display:none;margin-bottom:16px">
+        <label style="font-size:10px;font-weight:600;color:var(--red);display:block;margin-bottom:6px">Rejection Remarks <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+        <textarea id="review-modal-reject-textarea" rows="3" style="width:100%;box-sizing:border-box;background:var(--red-bg);border:1px solid rgba(220,38,38,.3);border-radius:6px;padding:8px;font-size:12px;font-family:var(--mono);color:var(--text);resize:vertical" placeholder="Reason for rejection…"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" onclick="closeReviewModal()" class="btn btn-ghost" style="font-size:12px">Cancel</button>
+        <button type="button" onclick="showRejectArea()" id="review-reject-btn" class="btn" style="font-size:12px;background:var(--red);color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer">Reject</button>
+        <button type="button" onclick="submitReviewAction('reject')" id="review-reject-submit" class="btn" style="font-size:12px;background:var(--red);color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;display:none">Confirm Reject</button>
+        <button type="button" onclick="showApproveEdit()" class="btn btn-ghost" style="font-size:12px">Approve &amp; Edit</button>
+        <button type="button" onclick="submitReviewAction('approve_edit')" id="review-submit-edit" class="btn btn-primary" style="font-size:12px;display:none">Submit Edited</button>
+        <button type="button" onclick="submitReviewAction('approve')" class="btn btn-primary" style="font-size:12px">Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <script>
 // ── Pagination + search + sort ──────────────────────────────────────────────
 let allRows = [], filtered = [], currentPage = 1, pageSize = 25, sortCol = -1, sortAsc = true;
+
+// ── Cell content viewer (click any data cell to see full content) ─────────────
+const _cellViewer = document.createElement('div');
+_cellViewer.id = 'cell-viewer';
+_cellViewer.style.cssText = 'position:fixed;z-index:9999;background:var(--surface);border:1.5px solid var(--accent);border-radius:8px;padding:10px 14px;max-width:420px;font-size:12px;font-family:var(--mono);color:var(--text);box-shadow:var(--shadow-lg);display:none;white-space:pre-wrap;word-break:break-all;line-height:1.6';
+document.body.appendChild(_cellViewer);
+
+document.addEventListener('click', function(e) {
+  const td = e.target.closest('td');
+  if (!td) { _cellViewer.style.display = 'none'; return; }
+  // Skip action/timer cells
+  if (td.classList.contains('sla-timer-cell') || td.classList.contains('take-action-cell') || td.classList.contains('manager-action-cell')) return;
+  const text = (td.title || td.textContent || '').trim();
+  if (!text || text === '—') { _cellViewer.style.display = 'none'; return; }
+  _cellViewer.textContent = text;
+  // Position near click
+  const x = Math.min(e.clientX + 10, window.innerWidth - 440);
+  const y = Math.min(e.clientY + 10, window.innerHeight - 200);
+  _cellViewer.style.left = x + 'px';
+  _cellViewer.style.top = y + 'px';
+  _cellViewer.style.display = 'block';
+  e.stopPropagation();
+});
+
+// Close cell viewer on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') _cellViewer.style.display = 'none'; });
+
+// ── SLA Countdown Timer — brute force live running timer ─────────────────────
+function _pad(n) { return String(n).padStart(2, '0'); }
+
+function _formatMs(ms, showSec) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return showSec
+    ? `${_pad(h)}:${_pad(m)}:${_pad(s)}`
+    : `${_pad(h)}:${_pad(m)}`;
+}
+
+function _tickTimers() {
+  const now = Date.now();
+  document.querySelectorAll('.sla-timer[data-sla-ms]').forEach(el => {
+    const ms   = parseInt(el.dataset.slaMsValue || el.dataset.slaMs || '0', 10);
+    const stat = el.dataset.slaStatus || 'pending';
+
+    // Only show Disposed/Closed for truly terminal states
+    if (stat === 'no_action' || stat === 'sla_breached') {
+      if (stat === 'sla_breached') {
+        el.textContent = '🔴 SLA Breached';
+        el.className = el.className.replace(/sla-\w+/g, '').trim() + ' sla-breached';
+      } else {
+        // no_action — check if it was a breach or voluntary
+        const cycleStage = el.closest('tr') ? el.closest('tr').dataset.cycleStage : '';
+        if (cycleStage && cycleStage.includes('breached')) {
+          el.textContent = '🔴 SLA Breached';
+          el.className = el.className.replace(/sla-\w+/g, '').trim() + ' sla-breached';
+        } else {
+          el.textContent = '✅ No Action';
+          el.className = el.className.replace(/sla-\w+/g, '').trim() + ' sla-disposed';
+        }
+      }
+      return;
+    }
+
+    // For appealed/reappealed — still show countdown (manager needs to act)
+    // Add a label showing whose turn it is
+    if (!ms) { el.textContent = '—'; return; }
+
+    const remaining = ms - now;
+
+    if (remaining <= 0) {
+      el.textContent = '⏰ SLA Breached';
+      el.className = el.className.replace(/sla-\w+/g, '').trim() + ' sla-breached';
+      return;
+    }
+
+    const h3 = 3 * 3600 * 1000;
+    const h6 = 6 * 3600 * 1000;
+    const showSec = remaining <= h3;
+
+    let timeStr = _formatMs(remaining, showSec);
+
+    // Add context label for appealed/reappealed
+    if (stat === 'appealed' || stat === 'reappealed') {
+      timeStr = '🔔 ' + timeStr + ' (Mgr)';
+    }
+
+    el.textContent = timeStr;
+
+    const base = el.classList.contains('mgr-sla-timer') ? 'sla-timer mgr-sla-timer' : 'sla-timer';
+    if (remaining <= h3) {
+      el.className = base + ' sla-red';
+    } else if (remaining <= h6) {
+      el.className = base + ' sla-orange';
+    } else {
+      el.className = base;
+    }
+  });
+}
+
+// Start immediately and tick every second
+_tickTimers();
+setInterval(_tickTimers, 1000);
 
 function init() {
   allRows = Array.from(document.querySelectorAll('#tbl-body tr'));
@@ -317,5 +783,367 @@ function resetFilters() {
   window.location.href = window.location.pathname;
 }
 
+// ── Span multiselect dropdown ─────────────────────────────────────────────────
+function toggleSpanDropdown() {
+  const d = document.getElementById('span-dropdown');
+  if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+}
+
+function updateSpanLabel() {
+  const checked = document.querySelectorAll('input[name="f_span"]:checked');
+  const label = document.getElementById('span-filter-label');
+  if (label) {
+    label.textContent = checked.length > 0 ? checked.length + ' span(s) selected' : 'My Span (default)';
+  }
+}
+
+function selectAllSpans() {
+  document.querySelectorAll('input[name="f_span"]').forEach(cb => cb.checked = true);
+  updateSpanLabel();
+}
+
+function clearAllSpans() {
+  document.querySelectorAll('input[name="f_span"]').forEach(cb => cb.checked = false);
+  updateSpanLabel();
+}
+
+// Close span dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const btn = document.getElementById('span-filter-btn');
+  const dd  = document.getElementById('span-dropdown');
+  if (dd && btn && !btn.contains(e.target) && !dd.contains(e.target)) {
+    dd.style.display = 'none';
+  }
+});
+
 document.addEventListener('DOMContentLoaded', init);
+
+// Task 10.3: Alias search function
+function searchAlias() {
+  const alias = document.getElementById('alias-search').value.trim();
+  if (!alias) return;
+  const resultEl = document.getElementById('alias-search-result');
+  fetch(`/api/alias-search?alias=${encodeURIComponent(alias)}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.found) {
+        resultEl.style.display = 'none';
+        window.location.href = d.url;
+      } else {
+        resultEl.style.display = 'block';
+      }
+    })
+    .catch(() => {
+      resultEl.style.display = 'block';
+    });
+}
+
+// Allow pressing Enter in alias search input
+const aliasInput = document.getElementById('alias-search');
+if (aliasInput) {
+  aliasInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchAlias(); } });
+}
+
+// Task 10.4: Submit add-alias form
+function submitAddAlias() {
+  const alias = document.getElementById('add-alias-input').value.trim();
+  const role = document.getElementById('add-alias-role').value;
+  const msgEl = document.getElementById('add-alias-msg');
+
+  if (!alias) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Please enter an alias.';
+    return;
+  }
+
+  fetch('/add-alias', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alias, role })
+  })
+    .then(r => r.json())
+    .then(d => {
+      msgEl.style.display = 'block';
+      if (d.ok) {
+        msgEl.style.color = 'var(--green)';
+        msgEl.textContent = `✓ ${d.username} added as ${d.role}.`;
+        document.getElementById('add-alias-input').value = '';
+      } else if (d.info === 'already_elevated') {
+        msgEl.style.color = 'var(--amber)';
+        msgEl.textContent = `${d.username} already has role: ${d.role}.`;
+      } else if (d.error === 'alias_too_short') {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = 'Alias must be at least 3 characters.';
+      } else {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = d.error || 'An error occurred.';
+      }
+    })
+    .catch(() => {
+      msgEl.style.display = 'block';
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = 'Network error. Please try again.';
+    });
+}
+
+// ── SLA Countdown Timer (Requirements 2.2–2.9, 4.2) ──────────────────────────
+function formatTimer(ms, showSeconds) {
+  if (ms <= 0) return null; // expired
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (showSeconds) {
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+function updateSlaTimers() {
+  const now = Date.now();
+
+  function renderTimer(el, deadlineMs, status, isMgr) {
+    const baseClass = isMgr ? 'sla-timer mgr-sla-timer' : 'sla-timer';
+    const terminal = isMgr
+      ? ['approved','approved_edited','rejected']
+      : ['no_action','appealed','reappealed'];
+
+    if (terminal.includes(status)) {
+      // Check for breach statuses
+      if (status === 'sla_breached_auditor' || (isMgr && status === 'sla_breached_manager')) {
+        el.textContent = isMgr ? '🔴 SLA Breached by Manager' : '🔴 SLA Breached by Auditor';
+        el.className = baseClass + ' sla-breached';
+      } else {
+        el.textContent = '✅ Disposed';
+        el.className = baseClass + ' sla-disposed';
+      }
+      return;
+    }
+
+    if (!deadlineMs || deadlineMs === 0) { el.textContent = '—'; return; }
+
+    const remaining = deadlineMs - now;
+
+    if (remaining <= 0) {
+      el.textContent = isMgr ? '🔴 SLA Breached by Manager' : '🔴 SLA Breached by Auditor';
+      el.className = baseClass + ' sla-breached';
+      return;
+    }
+
+    const h3ms = 3 * 3600 * 1000;
+    const h6ms = 6 * 3600 * 1000;
+    const showSec = remaining <= h3ms;
+    el.textContent = formatTimer(remaining, showSec);
+    el.className = baseClass + (remaining <= h3ms ? ' sla-red' : remaining <= h6ms ? ' sla-orange' : '');
+  }
+
+  document.querySelectorAll('.sla-timer:not(.mgr-sla-timer)').forEach(el => {
+    const ms = parseInt(el.dataset.slaMsValue || el.dataset.slaMs || '0', 10);
+    const status = el.dataset.slaStatus || 'pending';
+    renderTimer(el, ms, status, false);
+  });
+
+  document.querySelectorAll('.mgr-sla-timer').forEach(el => {
+    const ms = parseInt(el.dataset.slaMsValue || el.dataset.slaMs || '0', 10);
+    const status = el.dataset.slaStatus || '';
+    renderTimer(el, ms, status, true);
+  });
+}
+
+// Brute-force: run every 1 second, guaranteed
+(function startTimers() {
+  updateSlaTimers();
+  setInterval(updateSlaTimers, 1000);
+})();
+
+// ── Take Action Modal (unified for auditor + manager) ────────────────────────
+let _takeActionCaseId = null;
+
+function openTakeActionModal(idx) {
+  const rows = document.querySelectorAll('#tbl-body tr');
+  const row = rows[idx];
+  if (!row) return;
+  _takeActionCaseId = row.dataset.caseId;
+
+  const dataMap = {
+    ops_acl: row.dataset.opsAcl,
+    address_id: row.dataset.addressId,
+    tracking_id: row.dataset.trackingId,
+    criticality: row.dataset.criticality,
+    qc2_judgement: row.dataset.qc2Judgement,
+    disagreement_type: row.dataset.disagreementType,
+    qc2_sub_reason: row.dataset.qc2SubReason,
+  };
+  const fieldLabels = {
+    ops_acl:'OPS ACL', address_id:'Address ID', tracking_id:'Tracking ID',
+    criticality:'Criticality', qc2_judgement:'QC2 Judgement',
+    disagreement_type:'Disagreement Type', qc2_sub_reason:'QC2 Sub Reason'
+  };
+  const fieldsHtml = Object.entries(dataMap)
+    .filter(([k,v]) => v && v.trim())
+    .map(([k,v]) => `<div style="margin-bottom:8px"><label style="font-size:9px;color:var(--text-muted);font-weight:600;display:block;margin-bottom:2px">${fieldLabels[k]}</label><span style="font-size:11px;font-family:var(--mono)">${v}</span></div>`)
+    .join('');
+
+  document.getElementById('take-action-modal-fields').innerHTML = fieldsHtml || '<span style="color:var(--text-muted);font-size:11px">No case fields available.</span>';
+  document.getElementById('take-action-modal-remarks').value = '';
+  document.getElementById('take-action-modal-action').value = '';
+  document.getElementById('take-action-modal-remarks-wrap').style.display = 'none';
+  document.getElementById('take-action-modal-submit').style.display = 'none';
+  document.querySelectorAll('.ta-option-btn').forEach(b => b.classList.remove('ta-selected'));
+
+  // Phase-aware button visibility
+  const phase = row.dataset.phase || 'phase1';
+  const btnAppeal   = document.getElementById('ta-btn-appeal');
+  const btnReappeal = document.getElementById('ta-btn-reappeal');
+  const btnNoAction = document.getElementById('ta-btn-no-action');
+  if (btnAppeal && btnReappeal && btnNoAction) {
+    if (phase === 'phase2') {
+      btnAppeal.style.display = 'none';
+      btnReappeal.style.display = '';
+      btnNoAction.textContent = '✅ No Re-Appeal';
+    } else {
+      btnAppeal.style.display = '';
+      btnReappeal.style.display = 'none';
+      btnNoAction.textContent = '✅ No Appeal';
+    }
+  }
+
+  // Show existing remarks if already actioned
+  const existingRemarks = row.dataset.auditorRemarks || '';
+  const existingWrap = document.getElementById('take-action-existing-remarks-wrap');
+  if (existingWrap) {
+    existingWrap.style.display = existingRemarks ? 'block' : 'none';
+    const el = document.getElementById('take-action-existing-remarks');
+    if (el) el.textContent = existingRemarks;
+  }
+
+  document.getElementById('take-action-modal-bg').style.display = 'flex';
+}
+
+function selectTakeAction(action) {
+  document.getElementById('take-action-modal-action').value = action;
+  document.querySelectorAll('.ta-option-btn').forEach(b => b.classList.remove('ta-selected'));
+  event.currentTarget.classList.add('ta-selected');
+  const remarksWrap = document.getElementById('take-action-modal-remarks-wrap');
+  const submitBtn = document.getElementById('take-action-modal-submit');
+  if (action === 'no_action') {
+    remarksWrap.style.display = 'none';
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.textContent = 'Confirm — No Appeal';
+  } else {
+    remarksWrap.style.display = 'block';
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.textContent = action === 'appeal' ? 'Submit Appeal' : 'Submit Re-Appeal';
+  }
+}
+
+function submitTakeAction() {
+  if (!_takeActionCaseId) return;
+  const action = document.getElementById('take-action-modal-action').value;
+  if (!action) { alert('Please select an action first.'); return; }
+  const remarks = document.getElementById('take-action-modal-remarks').value.trim();
+  if (action !== 'no_action' && !remarks) {
+    alert('Please enter your remarks before submitting.');
+    return;
+  }
+  fetch('/sla/action/' + _takeActionCaseId, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action, remarks})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'ok') { closeTakeActionModal(); location.reload(); }
+    else alert('Error: ' + (d.error || 'Unknown error'));
+  })
+  .catch(() => alert('Network error. Please try again.'));
+}
+
+function closeTakeActionModal() {
+  document.getElementById('take-action-modal-bg').style.display = 'none';
+  _takeActionCaseId = null;
+}
+
+// ── Review Modal (manager approve/reject) ─────────────────────────────────────
+let _reviewModalCaseId = null;
+
+function openReviewModal(idx) {
+  const rows = document.querySelectorAll('#tbl-body tr');
+  const row = rows[idx];
+  if (!row) return;
+  _reviewModalCaseId = row.dataset.caseId;
+  const dataMap = {
+    ops_acl: row.dataset.opsAcl, address_id: row.dataset.addressId,
+    tracking_id: row.dataset.trackingId, criticality: row.dataset.criticality,
+    qc2_judgement: row.dataset.qc2Judgement, disagreement_type: row.dataset.disagreementType,
+    qc2_sub_reason: row.dataset.qc2SubReason,
+  };
+  const fieldLabels = {
+    ops_acl:'OPS ACL', address_id:'Address ID', tracking_id:'Tracking ID',
+    criticality:'Criticality', qc2_judgement:'QC2 Judgement',
+    disagreement_type:'Disagreement Type', qc2_sub_reason:'QC2 Sub Reason'
+  };
+  const fieldsHtml = Object.entries(dataMap)
+    .filter(([k,v]) => v && v.trim())
+    .map(([k,v]) => `<div style="margin-bottom:8px"><label style="font-size:9px;color:var(--text-muted);font-weight:600;display:block;margin-bottom:2px">${fieldLabels[k]}</label><span style="font-size:11px;font-family:var(--mono)">${v}</span></div>`)
+    .join('');
+  const auditorRemarks = row.dataset.auditorRemarks || '';
+  document.getElementById('review-modal-title').textContent = `Review — Case ${dataMap.address_id || dataMap.tracking_id || _reviewModalCaseId}`;
+  document.getElementById('review-modal-fields').innerHTML = fieldsHtml || '<span style="color:var(--text-muted);font-size:11px">No case fields available.</span>';
+  document.getElementById('review-modal-auditor-remarks').textContent = auditorRemarks || '(no remarks submitted)';
+  document.getElementById('review-modal-edit-area').style.display = 'none';
+  document.getElementById('review-modal-edit-textarea').value = auditorRemarks;
+  document.getElementById('review-modal-bg').style.display = 'flex';
+}
+
+function closeReviewModal() {
+  document.getElementById('review-modal-bg').style.display = 'none';
+  _reviewModalCaseId = null;
+}
+
+function showApproveEdit() {
+  const area = document.getElementById('review-modal-edit-area');
+  const submitBtn = document.getElementById('review-submit-edit');
+  const isVisible = area.style.display !== 'none';
+  area.style.display = isVisible ? 'none' : 'block';
+  if (submitBtn) submitBtn.style.display = isVisible ? 'none' : 'inline-block';
+  // Hide reject area if open
+  document.getElementById('review-modal-reject-area').style.display = 'none';
+  document.getElementById('review-reject-submit').style.display = 'none';
+  document.getElementById('review-reject-btn').style.display = 'inline-flex';
+}
+
+function showRejectArea() {
+  const area = document.getElementById('review-modal-reject-area');
+  const confirmBtn = document.getElementById('review-reject-submit');
+  const rejectBtn = document.getElementById('review-reject-btn');
+  area.style.display = 'block';
+  confirmBtn.style.display = 'inline-flex';
+  rejectBtn.style.display = 'none';
+  // Hide approve edit area
+  document.getElementById('review-modal-edit-area').style.display = 'none';
+  document.getElementById('review-submit-edit').style.display = 'none';
+}
+
+function submitReviewAction(action) {
+  if (!_reviewModalCaseId) return;
+  let remarks = '';
+  if (action === 'approve_edit') {
+    remarks = document.getElementById('review-modal-edit-textarea').value.trim();
+  } else if (action === 'reject') {
+    remarks = document.getElementById('review-modal-reject-textarea').value.trim();
+  }
+  fetch('/sla/manager-action/' + _reviewModalCaseId, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action, remarks})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'ok') { closeReviewModal(); location.reload(); }
+    else alert('Error: ' + (d.error || 'Unknown error'));
+  })
+  .catch(() => alert('Network error. Please try again.'));
+}
 </script>

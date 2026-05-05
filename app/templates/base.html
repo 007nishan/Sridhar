@@ -37,6 +37,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .role-tag{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px}
 .role-tag.auditor{background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2)}
 .role-tag.manager{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(124,58,237,.2)}
+.role-tag.skip_manager{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
 .role-tag.admin{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
 .tb-btn{background:#fff;border:1px solid var(--border);border-radius:6px;padding:5px 11px;color:var(--text-muted);font-size:11px;cursor:pointer;font-family:var(--font);transition:.15s;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .tb-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -138,14 +139,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .mgr-lb-row.hdr{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);background:var(--surface3)}
 
 /* TABLE */
-.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);min-width:0}
 .table-toolbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;background:var(--surface2)}
 .table-search{background:#fff;border:1.5px solid var(--border);border-radius:6px;padding:6px 10px 6px 28px;color:var(--text);font-family:var(--font);font-size:11px;outline:none;transition:.2s;width:220px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a7898' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:9px center}
 .table-search:focus{border-color:var(--accent)}
 .table-meta{font-size:10px;color:var(--text-muted);font-family:var(--mono)}
 .page-sel{background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 7px;color:var(--text-muted);font-size:10px;outline:none;cursor:pointer}
-.tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:11px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:600px}
 thead th{padding:8px 10px;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);background:var(--surface3);text-align:left;cursor:pointer;white-space:nowrap;border-bottom:1.5px solid var(--border);user-select:none;position:sticky;top:0;z-index:2}
 thead th:hover{color:var(--accent)}
 thead th.sorted{color:var(--accent)}
@@ -172,6 +173,17 @@ td.mono{font-family:var(--mono);font-size:10px;color:var(--text-muted)}
 .pb:disabled{opacity:.35;cursor:default}
 .pb.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 
+/* SLA Status Tabs */
+.sla-tab{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:20px;font-size:11px;font-weight:600;color:var(--text-muted);text-decoration:none;transition:.15s;cursor:pointer}
+.sla-tab:hover{border-color:var(--accent);color:var(--accent)}
+.sla-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.sla-tab-count{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700}
+.sla-tab.active .sla-tab-count{background:rgba(255,255,255,.3)}
+.sla-tab-red{border-color:rgba(220,38,38,.3);color:var(--red)}
+.sla-tab-red:hover,.sla-tab-red.active{background:var(--red);border-color:var(--red);color:#fff}
+.sla-tab-amber{border-color:rgba(217,119,6,.3);color:var(--amber)}
+.sla-tab-amber:hover,.sla-tab-amber.active{background:var(--amber);border-color:var(--amber);color:#fff}
+
 /* SCROLLBAR */
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -185,6 +197,21 @@ td.mono{font-family:var(--mono);font-size:10px;color:var(--text-muted)}
 
 @media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.chart-row{grid-template-columns:1fr 1fr}}
 @media(max-width:768px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.chart-row,.chart-row2{grid-template-columns:1fr}}
+
+/* SLA Timer styles */
+.sla-timer{font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap;display:inline-block;padding:2px 6px;border-radius:4px;min-width:80px;text-align:center}
+.sla-timer.sla-orange{color:#ea580c;background:rgba(234,88,12,.1);border:1px solid rgba(234,88,12,.2)}
+.sla-timer.sla-red{color:var(--red);background:var(--red-bg);border:1px solid rgba(220,38,38,.2)}
+.sla-timer.sla-breached{color:var(--red);background:var(--red-bg);border:1px solid rgba(220,38,38,.2);font-size:10px}
+.sla-timer.sla-disposed{color:var(--green);background:var(--green-bg);border:1px solid rgba(22,163,74,.2);font-size:10px}
+.sla-timer-cell,.take-action-cell,.manager-action-cell{white-space:nowrap;vertical-align:middle;padding:6px 8px;min-width:110px;width:110px}
+.btn-take-action{background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.15s}
+.btn-take-action:hover{background:#1558a8}
+.ta-option-btn:hover{border-color:var(--accent)!important;background:var(--accent-bg)!important;color:var(--accent)}
+.ta-option-btn.ta-selected{border-color:var(--accent)!important;background:var(--accent)!important;color:#fff!important}
+.disposed-badge{color:var(--green);background:var(--green-bg);border:1px solid rgba(22,163,74,.2);font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;font-family:var(--mono)}
+.sla-timer-cell{position:relative}
+.take-action-cell{position:relative}
 </style>
 </head>
 <body>
@@ -198,12 +225,19 @@ td.mono{font-family:var(--mono);font-size:10px;color:var(--text-muted)}
     {% if current_user.is_authenticated %}
     <div class="user-pill">
       <div class="user-avatar">{{ (current_user.display_name or current_user.username)[0].upper() }}</div>
-      <span class="user-name">{{ current_user.username }}</span>
-      <span class="role-tag {{ current_user.role }}">{{ current_user.role.upper() }}</span>
+      <div style="display:flex;flex-direction:column;gap:1px">
+        {% if current_user.display_name and current_user.display_name != current_user.username %}
+        <span class="user-name" style="font-size:11px;font-weight:600">{{ current_user.display_name }}</span>
+        <span style="font-size:9px;color:var(--text-muted);font-family:var(--mono)">{{ current_user.username }}{% if current_user.job_level %} · L{{ current_user.job_level }}{% endif %}</span>
+        {% else %}
+        <span class="user-name">{{ current_user.username }}</span>
+        {% endif %}
+      </div>
+      <span class="role-tag {{ current_user.role }}">{{ current_user.role.upper().replace('_',' ') }}</span>
     </div>
     <a href="{{ url_for('dashboard.index') }}" class="tb-btn">🏠 Home</a>
     <a href="{{ url_for('auth.profile') }}" class="tb-btn">👤 Profile</a>
-    {% if current_user.role in ('admin','manager') %}
+    {% if current_user.role in ('admin','manager','skip_manager') %}
     <a href="{{ url_for('upload.index') }}" class="tb-btn">⬆ Upload</a>
     <a href="{{ url_for('auth.pending_approvals') }}" class="tb-btn">
       👥 Approvals

@@ -1,53 +1,153 @@
 {% extends 'base.html' %}
-{% block title %}My Profile — RDR{% endblock %}
+{% block title %}{{ user.display_name or user.username }} — Profile{% endblock %}
 {% block content %}
-<div class="content" style="max-width:900px;margin:0 auto">
+<div class="content" style="max-width:960px;margin:0 auto">
 
-  <!-- Profile header -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:20px">
-    <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;font-family:var(--mono);flex-shrink:0">
+  {# ── Profile Header ── #}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow-sm);display:flex;align-items:flex-start;gap:20px">
+    {# Avatar #}
+    {% if user.photo_url %}
+    <img src="{{ user.photo_url }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border)">
+    {% else %}
+    <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;font-family:var(--mono);flex-shrink:0">
       {{ (user.display_name or user.username)[0].upper() }}
     </div>
+    {% endif %}
+
     <div style="flex:1">
-      <div style="font-size:18px;font-weight:800;color:var(--text)">{{ user.display_name or user.username }}</div>
+      <div style="font-size:20px;font-weight:800;color:var(--text)">{{ user.display_name or user.username }}</div>
       <div style="font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-top:2px">{{ user.username }}</div>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-        <span class="role-tag {{ user.role }}">{{ user.role.upper() }}</span>
-        {% if user.slack_user_id %}
-        <span style="background:var(--green-bg);color:var(--green);border:1px solid rgba(22,163,74,.2);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">✓ SLACK LINKED</span>
-        {% else %}
-        <span style="background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:9px;font-weight:700">SLACK NOT LINKED</span>
+      {% if user.job_title %}
+      <div style="font-size:12px;color:var(--text-med);margin-top:4px">{{ user.job_title }}</div>
+      {% endif %}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        {% if user.job_level %}
+        <span style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2);border-radius:4px;padding:2px 9px;font-size:10px;font-weight:700">L{{ user.job_level }}</span>
         {% endif %}
-        <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono);padding:2px 0">Member since {{ user.created_at | to_ist }}</span>
+        <span class="role-tag {{ user.role }}">{{ user.role.upper().replace('_',' ') }}</span>
+        {% if user.location %}
+        <span style="font-size:11px;color:var(--text-muted)">📍 {{ user.location }}</span>
+        {% endif %}
+        {% if user.email %}
+        <span style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">✉ {{ user.email }}</span>
+        {% endif %}
       </div>
     </div>
-    <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost" style="font-size:12px">← Dashboard</a>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost" style="font-size:12px;flex-shrink:0">← Dashboard</a>
   </div>
 
-  <!-- History summary -->
+  {# ── Manager Info ── #}
+  {% if current_manager %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:16px">
+    <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--purple),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">👔</div>
+    <div style="flex:1">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Reports To</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        {% if current_manager_user %}
+        <a href="{{ url_for('dashboard.profile_auditor', username=current_manager_user.username) }}" style="text-decoration:none">
+          <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--accent)">{{ current_manager_user.display_name or current_manager_user.username }}</span>
+          <span style="font-size:11px;color:var(--text-muted);margin-left:4px">({{ current_manager_user.username }})</span>
+        </a>
+        {% if current_manager_user.job_level %}
+        <span style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2);border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700">L{{ current_manager_user.job_level }}</span>
+        {% endif %}
+        {% if current_manager_user.job_title %}
+        <span style="font-size:11px;color:var(--text-muted)">{{ current_manager_user.job_title }}</span>
+        {% endif %}
+        {% else %}
+        <span style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--text)">{{ current_manager }}</span>
+        {% if current_manager in ('sowkatta', 'shobhb', 'rchettri') %}
+        <span style="background:var(--amber-bg);color:var(--amber);border:1px solid rgba(217,119,6,.2);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:600">skip manager</span>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Direct Reports / Span Tree (L4+) ── #}
+  {% if direct_reports %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:20px">
+    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">
+      👥 Direct Reports ({{ direct_reports|length }})
+    </div>
+    {% if span_tree %}
+    {# L4+ with sub-spans — clicking a span opens their reverts on dashboard #}
+    <div style="padding:14px 18px">
+      {% for item in span_tree %}
+      <div style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <a href="{{ url_for('dashboard.index') }}?f_span={{ item.user.username }}" style="text-decoration:none;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent)">{{ item.user.display_name or item.user.username }}</a>
+          <span style="font-size:10px;color:var(--text-muted)">({{ item.user.username }})</span>
+          {% if item.user.job_level %}<span style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2);border-radius:3px;padding:1px 6px;font-size:9px;font-weight:700">L{{ item.user.job_level }}</span>{% endif %}
+          {% if item.reports %}<span style="font-size:10px;color:var(--text-muted)">· {{ item.reports|length }} reports</span>{% endif %}
+        </div>
+        {% if item.reports %}
+        <div style="margin-left:20px;display:flex;flex-wrap:wrap;gap:6px">
+          {% for r in item.reports %}
+          <a href="{{ url_for('dashboard.index') }}?f_span={{ r.username }}" style="text-decoration:none;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:3px 9px;font-size:10px;font-family:var(--mono);color:var(--text-med);transition:.12s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-med)'">
+            {{ r.display_name or r.username }}
+            {% if r.job_level %}<span style="color:var(--text-dim)"> L{{ r.job_level }}</span>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    {# L3/L2 direct reports (flat list) — clicking opens their reverts #}
+    <div style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px">
+      {% for r in direct_reports %}
+      <a href="{{ url_for('dashboard.index') }}?f_span={{ r.username }}" style="text-decoration:none;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:4px 10px;font-size:11px;font-family:var(--mono);color:var(--text-med);transition:.12s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-med)'">
+        {{ r.display_name or r.username }}
+        {% if r.job_level %}<span style="color:var(--text-dim)"> L{{ r.job_level }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# ── Manager History ── #}
+  {% if manager_history %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:20px">
+    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">📋 Manager History</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead>
+        <tr style="background:var(--surface3)">
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Manager</th>
+          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Since</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in manager_history %}
+        <tr style="border-bottom:1px solid var(--border){% if loop.last %};border-bottom:none{% endif %}">
+          <td style="padding:10px 14px;font-family:var(--mono);font-weight:600;color:var(--text)">{{ entry.manager_login }}</td>
+          <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ entry.effective_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {# ── Revert History ── #}
+  {% if history %}
   <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px">
-    📊 Historical Performance — {{ history|length }} upload{{ 's' if history|length != 1 else '' }}
+    📊 Revert History — {{ history|length }} upload{{ 's' if history|length != 1 else '' }}
   </div>
 
-  {% if not history %}
-  <div class="no-data">
-    <h3>No data found</h3>
-    <p>No revert cases found for <strong>{{ user.username }}</strong> in any upload yet.</p>
-  </div>
-  {% else %}
-
-  <!-- Summary KPIs across all uploads -->
   {% set total_all = history | sum(attribute='total') %}
   {% set ai_all    = history | sum(attribute='ai') %}
   {% set ap_all    = history | sum(attribute='appeals') %}
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:20px">
-    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts (all time)</div><div class="kpi-val">{{ total_all }}</div><div class="kpi-sub">across {{ history|length }} uploads</div></div>
-    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ ai_all }}</div><div class="kpi-sub">{{ (ai_all / total_all * 100)|round(1) if total_all else 0 }}% overall</div></div>
-    <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ ap_all }}</div><div class="kpi-sub">{{ (ap_all / total_all * 100)|round(1) if total_all else 0 }}% rate</div></div>
-    <div class="kpi-card purple"><div class="kpi-lbl">Uploads with data</div><div class="kpi-val">{{ history|length }}</div><div class="kpi-sub">files</div></div>
+    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts</div><div class="kpi-val">{{ total_all }}</div><div class="kpi-sub">all time</div></div>
+    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ ai_all }}</div><div class="kpi-sub">{{ (ai_all / total_all * 100)|round(1) if total_all else 0 }}%</div></div>
+    <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ ap_all }}</div><div class="kpi-sub">{{ (ap_all / total_all * 100)|round(1) if total_all else 0 }}%</div></div>
+    <div class="kpi-card purple"><div class="kpi-lbl">Uploads</div><div class="kpi-val">{{ history|length }}</div><div class="kpi-sub">files</div></div>
   </div>
 
-  <!-- Per-upload history table -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)">
     <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)">Upload History</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px">
@@ -55,10 +155,8 @@
         <tr style="background:var(--surface3)">
           <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">File</th>
           <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Uploaded</th>
-          <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Date Range</th>
-          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">My Cases</th>
+          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Cases</th>
           <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Aud. Inc</th>
-          <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Both Inc</th>
           <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Appeals</th>
           <th style="padding:9px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">Top Reason</th>
           <th style="padding:9px 14px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border)">AI%</th>
@@ -70,20 +168,14 @@
         <tr style="border-bottom:1px solid var(--border)">
           <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.filename }}</td>
           <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.uploaded_at | to_ist }}</td>
-          <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">{{ h.upload.date_range or '—' }}</td>
           <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--accent)">{{ h.total }}</td>
           <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--red)">{{ h.ai }}</td>
-          <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--amber)">{{ h.bi }}</td>
           <td style="padding:10px 14px;text-align:center;font-family:var(--mono);color:var(--green)">{{ h.appeals }}</td>
           <td style="padding:10px 14px;font-size:11px;color:var(--text-med);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ h.top_reason }}">{{ h.top_reason }}</td>
           <td style="padding:10px 14px;text-align:center">
-            {% if h.ai_pct > 40 %}
-            <span class="pill high">{{ h.ai_pct }}%</span>
-            {% elif h.ai_pct > 20 %}
-            <span class="pill med">{{ h.ai_pct }}%</span>
-            {% else %}
-            <span class="pill low">{{ h.ai_pct }}%</span>
-            {% endif %}
+            {% if h.ai_pct > 40 %}<span class="pill high">{{ h.ai_pct }}%</span>
+            {% elif h.ai_pct > 20 %}<span class="pill med">{{ h.ai_pct }}%</span>
+            {% else %}<span class="pill low">{{ h.ai_pct }}%</span>{% endif %}
           </td>
           <td style="padding:10px 14px;text-align:center">
             {% if h.upload.is_active %}
@@ -97,6 +189,12 @@
       </tbody>
     </table>
   </div>
+  {% elif level <= 3 %}
+  <div class="no-data">
+    <h3>No revert data found</h3>
+    <p>No cases found for <strong>{{ user.username }}</strong> in any upload yet.</p>
+  </div>
   {% endif %}
+
 </div>
 {% endblock %}

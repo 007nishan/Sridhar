@@ -15,7 +15,27 @@
     {% if active_upload %} · <strong>{{ active_upload.filename }}</strong> ({{ active_upload.date_range or '—' }}){% endif %}
   </div>
 
+  {% set show_auditor_filter = true %}
+
+  {# ── SLA Status Tabs — always visible at top ── #}
+  {% if active_upload and stats.total > 0 %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <a href="?" class="sla-tab {% if not request.args.get('f_sla_tab') %}active{% endif %}">All Cases <span class="sla-tab-count">{{ stats.total }}</span></a>
+    <a href="?f_sla_tab=pending" class="sla-tab {% if request.args.get('f_sla_tab')=='pending' %}active{% endif %}">⏳ Pending <span class="sla-tab-count">{{ stats.sla_pending }}</span></a>
+    <a href="?f_sla_tab=mgr_review" class="sla-tab sla-tab-amber {% if request.args.get('f_sla_tab')=='mgr_review' %}active{% endif %}">🔔 Needs Review <span class="sla-tab-count">{{ stats.mgr_pending_review }}</span></a>
+    <a href="?f_sla_tab=appealed" class="sla-tab {% if request.args.get('f_sla_tab')=='appealed' %}active{% endif %}">📣 Appealed <span class="sla-tab-count">{{ stats.sla_appealed }}</span></a>
+    <a href="?f_sla_tab=reappealed" class="sla-tab {% if request.args.get('f_sla_tab')=='reappealed' %}active{% endif %}">🔄 Re-Appealed <span class="sla-tab-count">{{ stats.sla_reappealed }}</span></a>
+    <a href="?f_sla_tab=no_action" class="sla-tab {% if request.args.get('f_sla_tab')=='no_action' %}active{% endif %}">✅ No Appeal <span class="sla-tab-count">{{ stats.sla_no_action }}</span></a>
+    <a href="?f_sla_tab=mgr_rejected" class="sla-tab {% if request.args.get('f_sla_tab')=='mgr_rejected' %}active{% endif %}">❌ Rejected <span class="sla-tab-count">{{ stats.mgr_rejected }}</span></a>
+    <a href="?f_sla_tab=mgr_edited" class="sla-tab {% if request.args.get('f_sla_tab')=='mgr_edited' %}active{% endif %}">✏️ Modified <span class="sla-tab-count">{{ stats.mgr_approved_edited }}</span></a>
+    <a href="?f_sla_tab=breached" class="sla-tab sla-tab-red {% if request.args.get('f_sla_tab')=='breached' %}active{% endif %}">🔴 SLA Breached <span class="sla-tab-count">{{ stats.sla_breached_aud + stats.mgr_breached }}</span></a>
+  </div>
+  {% endif %}
+
+  {# ── Filter bar at top — affects KPIs, charts, and table below ── #}
+  {% set show_filter_only = true %}
   {% include 'dashboard/_filters_and_table.html' %}
+  {% set show_filter_only = false %}
 
   {% if not active_upload %}
   <div class="no-data">
@@ -37,7 +57,6 @@
     <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
     <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ stats.appeals }}</div><div class="kpi-sub">{{ stats.appeal_pct }}% rate</div></div>
     <div class="kpi-card orange"><div class="kpi-lbl">Re-Appeals</div><div class="kpi-val">{{ stats.reappeals }}</div><div class="kpi-sub">{{ stats.reapp_pct }}% of appeals</div></div>
-    <div class="kpi-card purple"><div class="kpi-lbl">Geofence Issues</div><div class="kpi-val">{{ stats.geofence }}</div><div class="kpi-sub">{{ stats.geo_pct }}%</div></div>
   </div>
 
   <!-- Charts row 1 -->
@@ -81,6 +100,12 @@
   </div>
 
   {% endif %}
+
+  {# ── Data table below stats ── #}
+  {% set show_table_only = true %}
+  {% include 'dashboard/_filters_and_table.html' %}
+  {% set show_table_only = false %}
+
 </div>
 </div>
 

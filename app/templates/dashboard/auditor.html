@@ -9,7 +9,23 @@
   </div>
 
   {% set show_auditor_filter = false %}
+
+  {# ── SLA Status Tabs — always visible at top ── #}
+  {% if active_upload and stats.total > 0 %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <a href="?" class="sla-tab {% if not request.args.get('f_sla_tab') %}active{% endif %}">All Cases <span class="sla-tab-count">{{ stats.total }}</span></a>
+    <a href="?f_sla_tab=pending" class="sla-tab {% if request.args.get('f_sla_tab')=='pending' %}active{% endif %}">⏳ Pending <span class="sla-tab-count">{{ stats.sla_pending }}</span></a>
+    <a href="?f_sla_tab=appealed" class="sla-tab {% if request.args.get('f_sla_tab')=='appealed' %}active{% endif %}">📣 Appealed <span class="sla-tab-count">{{ stats.sla_appealed }}</span></a>
+    <a href="?f_sla_tab=reappealed" class="sla-tab {% if request.args.get('f_sla_tab')=='reappealed' %}active{% endif %}">🔄 Re-Appealed <span class="sla-tab-count">{{ stats.sla_reappealed }}</span></a>
+    <a href="?f_sla_tab=no_action" class="sla-tab {% if request.args.get('f_sla_tab')=='no_action' %}active{% endif %}">✅ No Appeal <span class="sla-tab-count">{{ stats.sla_no_action }}</span></a>
+    <a href="?f_sla_tab=breached" class="sla-tab sla-tab-red {% if request.args.get('f_sla_tab')=='breached' %}active{% endif %}">🔴 SLA Breached <span class="sla-tab-count">{{ stats.sla_breached_aud }}</span></a>
+  </div>
+  {% endif %}
+
+  {# ── Filter bar at top — affects everything below ── #}
+  {% set show_filter_only = true %}
   {% include 'dashboard/_filters_and_table.html' %}
+  {% set show_filter_only = false %}
 
   {% if not active_upload %}
   <div class="no-data">
@@ -31,7 +47,6 @@
     <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
     <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
     <div class="kpi-card orange"><div class="kpi-lbl">Re-Appeals</div><div class="kpi-val">{{ stats.reappeals }}</div><div class="kpi-sub">{{ stats.reapp_pct }}% of appeals</div></div>
-    <div class="kpi-card purple"><div class="kpi-lbl">Geofence Issues</div><div class="kpi-val">{{ stats.geofence }}</div><div class="kpi-sub">{{ stats.geo_pct }}%</div></div>
   </div>
 
   <!-- Revert Breakdown Table -->
@@ -66,10 +81,14 @@
   <div class="chart-row2">
     <div class="chart-card"><div class="ch-head">📋 QC2 Reasons</div><div class="ch-body tall"><canvas id="ch-reason"></canvas></div></div>
     <div class="chart-card"><div class="ch-head">📣 Appeal Outcomes</div><div class="ch-body tall"><canvas id="ch-appeal"></canvas></div></div>
-    <div class="chart-card"><div class="ch-head">🔧 Resolution Types</div><div class="ch-body tall"><canvas id="ch-res"></canvas></div></div>
   </div>
 
   {% endif %}
+
+  {# ── Data table below stats ── #}
+  {% set show_table_only = true %}
+  {% include 'dashboard/_filters_and_table.html' %}
+  {% set show_table_only = false %}
 </div>
 
 <!-- ── CASE DETAIL MODAL ── -->
@@ -109,7 +128,6 @@ mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateDat
 mkC('ch-jdg','doughnut',{labels:['Aud. Incorrect','Both Incorrect'],datasets:[{data:[ai,bi],backgroundColor:['#dc2626','#d97706'],borderColor:['rgba(220,38,38,.2)','rgba(217,119,6,.2)'],borderWidth:2}]},{cutout:'62%',plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
 mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
 mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed','Re-Appealed'],datasets:[{data:[ap,total-ap,re],backgroundColor:['#16a34a','#8ba8c4','#ea580c'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
-mkC('ch-res','pie',{labels:resolLabels,datasets:[{data:resolData,backgroundColor:COLS,borderColor:'rgba(255,255,255,.6)',borderWidth:2}]},{plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
 
 // Case detail modal
 const CASE_DATA = {{ cases_json | tojson }};

@@ -51,7 +51,7 @@ h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--text)}
   {% endwith %}
 
   <form method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
-    <div style="text-align:left;margin-bottom:14px">
+    <div style="text-align:left;margin-bottom:18px">
       <label class="field-label">Your Login ID (alias)</label>
       <div class="field-wrap">
         <input class="field-input" type="text" name="alias" id="alias-input"
@@ -75,16 +75,6 @@ h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--text)}
     </div>
     {% endif %}
 
-    {% if not show_email %}
-    <div style="text-align:left;margin-bottom:18px">
-      <label class="field-label">Role</label>
-      <select class="field-select" name="role">
-        <option value="auditor">Auditor — my data only</option>
-        <option value="manager">Manager — full team view</option>
-      </select>
-    </div>
-    {% endif %}
-
     <button type="submit" class="btn-primary">
       {% if show_email %}Verify & Request Access →{% else %}Access Dashboard →{% endif %}
     </button>
@@ -99,8 +89,7 @@ h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--text)}
   {% endif %}
 
   <p class="hint">
-    Auditors: enter your Amazon alias — you'll see only your own cases.<br>
-    Managers: select Manager role — requires prior approval.
+    Enter your Amazon alias — your role and view are assigned automatically.
   </p>
 </div>
 
@@ -109,7 +98,7 @@ const input = document.getElementById('alias-input');
 const box   = document.getElementById('suggestions');
 let allAliases = [], activeIdx = -1;
 
-// Fetch known aliases for autocomplete
+// Fetch all aliases with names for autocomplete
 fetch('/auth/api/aliases')
   .then(r => r.json())
   .then(data => { allAliases = data; })
@@ -118,11 +107,16 @@ fetch('/auth/api/aliases')
 input.addEventListener('input', () => {
   const q = input.value.trim().toLowerCase();
   if (!q || q.length < 2) { box.style.display = 'none'; return; }
-  const matches = allAliases.filter(a => a.startsWith(q)).slice(0, 10);
+  const matches = allAliases.filter(a =>
+    a.alias.startsWith(q) || (a.name && a.name.toLowerCase().includes(q))
+  ).slice(0, 12);
   if (!matches.length) { box.style.display = 'none'; return; }
-  box.innerHTML = matches.map((m, i) =>
-    `<div class="sug-item" data-val="${m}" onclick="pick('${m}')">${m}</div>`
-  ).join('');
+  box.innerHTML = matches.map((m, i) => {
+    const label = m.name && m.name !== m.alias
+      ? `<span style="font-weight:600">${m.name}</span> <span style="color:#8ba8c4;font-size:11px">(${m.alias})</span>`
+      : `<span style="font-weight:600">${m.alias}</span>`;
+    return `<div class="sug-item" data-val="${m.alias}" onclick="pick('${m.alias}')">${label}</div>`;
+  }).join('');
   box.style.display = 'block';
   activeIdx = -1;
 });

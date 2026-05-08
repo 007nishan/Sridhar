@@ -1,9 +1,12 @@
-from flask import Flask
+from flask import Flask, g
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from config import Config
+from app.logger import scheduler_logger
+from datetime import datetime
 import os
+import uuid
 
 db = SQLAlchemy()
 migrate = Migrate()
@@ -32,6 +35,13 @@ def create_app(config_class=Config):
 
     from app.blueprints.sla import bp as sla_bp
     app.register_blueprint(sla_bp, url_prefix='/sla')
+
+    from app.blueprints.admin import bp as admin_bp
+    app.register_blueprint(admin_bp, url_prefix='/admin')
+
+    @app.before_request
+    def _set_trace_id():
+        g.trace_id = str(uuid.uuid4())[:8]
 
     @app.template_filter('to_ist')
     def to_ist_filter(dt):
@@ -64,6 +74,8 @@ def _start_scheduler(app):
     """
     from apscheduler.schedulers.background import BackgroundScheduler
     from app.sla_scheduler import run_auditor_reminders, run_manager_reminders, run_manager_digest
+    from app.export_job import run_export_job
+    from app.archiving_job import run_archiving_check
 
     scheduler = BackgroundScheduler()
 
@@ -103,16 +115,36 @@ def _start_scheduler(app):
         replace_existing=True
     )
 
+    # CSV export of finalized cases (every 5 hours)
+    scheduler.add_job(
+        lambda: run_export_job(app), 'interval', hours=5,
+        id='export_job', replace_existing=True
+    )
+
+    # 1-year data archiving: warnings at 11 months, deletions at 12 months (every 24 hours)
+    scheduler.add_job(
+        lambda: run_archiving_check(app), 'interval', hours=24,
+        id='archiving_check', replace_existing=True
+    )
+
     scheduler.start()
     print("[APScheduler] Started SLA reminder, digest, and breach-check jobs.")
 
 
 def _run_breach_check(app):
-    with app.app_context():
-        try:
-            from app.blueprints.sla import _process_sla_breaches
-            count = _process_sla_breaches()
-            if count:
-                print(f"[SLA Breach] Auto-closed {count} breached cases.")
-        except Exception as e:
-            print(f"[SLA Breach] Error: {e}")
+    start = datetime.utcnow()
+    try:
+        with app.app_context():
+            try:
+                from app.models import Holiday
+                from app.blueprints.sla import _process_sla_breaches
+                holiday_dates = {h.date for h in Holiday.query.all()}
+                count = _process_sla_breaches(holiday_dates=holiday_dates)
+                if count:
+                    scheduler_logger.info(f'[_run_breach_check] Auto-closed {count} breached cases.')
+            except Exception as e:
+                scheduler_logger.error(f'[_run_breach_check] Error: {e}')
+    except Exception as e:
+        scheduler_logger.error(f'[_run_breach_check] Outer error: {e}')
+    finally:
+        scheduler_logger.info(f'[_run_breach_check] start={start.isoformat()} end={datetime.utcnow().isoformat()}')

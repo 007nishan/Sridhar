@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Holiday Calendar — RDR{% endblock %}
+{% block content %}
+<div class="content" style="max-width:900px;margin:0 auto">
+
+  <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px">🗓 Holiday Calendar</div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">Manage holidays that pause SLA timers. Only skip managers can add or remove entries.</div>
+
+  <!-- Existing Holidays Table -->
+  {% if not holidays %}
+  <div class="no-data" style="margin-bottom:24px">
+    <h3>No holidays configured</h3>
+    <p>Add a holiday below to pause SLA timers on that date.</p>
+  </div>
+  {% else %}
+  <div class="table-card" style="margin-bottom:24px">
+    <div class="table-toolbar">
+      <span class="lb-hdr-title">Configured Holidays</span>
+      <span class="table-meta">{{ holidays | length }} entr{{ 'y' if holidays | length == 1 else 'ies' }}</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Created By</th>
+            <th>Created At</th>
+            <th style="width:80px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in holidays %}
+          <tr>
+            <td class="mono">{{ h.date }}</td>
+            <td>{{ h.description or '—' }}</td>
+            <td class="mono">{{ h.creator.username if h.creator else '—' }}</td>
+            <td class="mono">{{ h.created_at.strftime('%Y-%m-%d %H:%M') if h.created_at else '—' }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.delete_holiday', id=h.id) }}"
+                    onsubmit="return confirm('Delete holiday {{ h.date }}?')">
+                <button type="submit"
+                        style="background:var(--red-bg);color:var(--red);border:1px solid rgba(220,38,38,.2);border-radius:5px;padding:4px 10px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.15s"
+                        onmouseover="this.style.background='var(--red)';this.style.color='#fff'"
+                        onmouseout="this.style.background='var(--red-bg)';this.style.color='var(--red)'">
+                  Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Add Holiday Form -->
+  <div class="table-card">
+    <div class="table-toolbar">
+      <span class="lb-hdr-title">Add New Holiday</span>
+    </div>
+    <div style="padding:20px">
+      <form method="POST" action="{{ url_for('admin.add_holiday') }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+        <div class="fg">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" required
+                 style="background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;padding:6px 9px;color:var(--text);font-family:var(--font);font-size:11px;outline:none;transition:.2s"
+                 onfocus="this.style.borderColor='var(--accent)'"
+                 onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <div class="fg" style="flex:1;min-width:200px">
+          <label for="description">Description</label>
+          <input type="text" id="description" name="description" placeholder="e.g. Republic Day"
+                 style="background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;padding:6px 9px;color:var(--text);font-family:var(--font);font-size:11px;outline:none;transition:.2s;width:100%"
+                 onfocus="this.style.borderColor='var(--accent)'"
+                 onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary">＋ Add Holiday</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

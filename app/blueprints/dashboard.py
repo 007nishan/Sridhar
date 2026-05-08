@@ -535,36 +535,74 @@ def api_stats():
 @bp.route('/export/csv')
 @login_required
 def export_csv():
-    if current_user.role in ('admin', 'manager', 'skip_manager'):
-        all_cases, active_upload = _get_active_cases()
-    else:
+    from app.org_hierarchy import get_visible_auditor_logins, get_auditors_under_span, get_org_tree
+    from datetime import date, timedelta
+
+    role = current_user.role
+    level = current_user.job_level or (3 if role == 'auditor' else 4)
+
+    # ── Mirror exactly what index() does to load cases ───────────────────────
+    if level <= 3:
+        # Auditor: own cases only, last 60 days
         all_cases, active_upload = _get_active_cases(auditor_login=current_user.username)
+    else:
+        # Manager / Skip Manager: org-hierarchy scoped, last 60 days
+        active_upload = Upload.query.filter_by(is_active=True).first()
+        by_alias, children = get_org_tree()
+        default_auditor_logins = get_visible_auditor_logins(current_user)
+
+        # Respect span filter if present
+        f_spans = request.args.getlist('f_span')
+        f_spans = [s.strip() for s in f_spans if s.strip()]
+        if f_spans:
+            span_auditors = set()
+            for span in f_spans:
+                span_auditors.update(get_auditors_under_span(span, children, by_alias))
+            auditor_logins = span_auditors
+        else:
+            auditor_logins = default_auditor_logins
+
+        cutoff = (date.today() - timedelta(days=60)).isoformat()
+        q = RevertCase.query.filter(RevertCase.audit_date >= cutoff)
+        if auditor_logins is not None:
+            q = q.filter(RevertCase.auditor_login.in_(auditor_logins))
+        q = q.order_by(RevertCase.audit_date.asc())
+        all_cases = q.all()
 
     cases = _apply_filters(all_cases, request.args)
     _log('EXPORT', current_user.role, current_user.username,
          f'Exported {len(cases)} rows as CSV', 'ok')
 
-    # Task 7.8: use visible_cols from active upload
+    # Determine visible columns — fall back to full role column list if no upload metadata
     columns_present = set()
     if active_upload and active_upload.columns_present:
         try:
             columns_present = set(json.loads(active_upload.columns_present))
         except Exception:
-            columns_present = set()
-    visible_cols = _compute_visible_cols(current_user.role, columns_present)
+            pass
 
-    def generate():
-        buf = io.StringIO()
-        w = csv.writer(buf)
-        w.writerow(visible_cols)
-        for c in cases:
-            w.writerow([getattr(c, col, '') or '' for col in visible_cols])
-            yield buf.getvalue()
-            buf.seek(0); buf.truncate(0)
+    if not columns_present:
+        columns_present = set(MANAGER_TABLE_COLS) if role in ('manager', 'skip_manager', 'admin') else set(AUDITOR_TABLE_COLS)
 
+    visible_cols = _compute_visible_cols(role, columns_present)
+
+    if not visible_cols:
+        visible_cols = MANAGER_TABLE_COLS if role in ('manager', 'skip_manager', 'admin') else AUDITOR_TABLE_COLS
+
+    # Materialise the full CSV in memory — avoids generator/request-context issues
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(visible_cols)
+    for c in cases:
+        w.writerow([getattr(c, col, '') or '' for col in visible_cols])
+
+    output = buf.getvalue()
     fname = f'rdr_{current_user.username}_{datetime.utcnow().strftime("%Y%m%d")}.csv'
-    return Response(generate(), mimetype='text/csv',
-                    headers={'Content-Disposition': f'attachment; filename={fname}'})
+    return Response(
+        output,
+        mimetype='text/csv',
+        headers={'Content-Disposition': f'attachment; filename={fname}'}
+    )
 
 
 # ── Task 7.5: alias search API (skip_manager only) ───────────────────────────

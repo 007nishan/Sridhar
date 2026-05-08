@@ -8,12 +8,14 @@ Notifications sent:
 4. SLA reminders (via APScheduler): 6h and 3h warnings to both auditor and manager
 """
 import time
+import time as _time
 import threading
 from collections import defaultdict
 from datetime import datetime, timedelta
 from flask import current_app
 from app import db
 from app.models import RevertCase, User, CaseLifecycle
+from app.logger import app_logger
 
 
 def _get_slack_client():
@@ -65,6 +67,26 @@ def _dm(client, alias, text):
         print(f"[Slack] Could not open DM for: {alias}")
         return False
     return _send_text(client, channel_id, text)
+
+
+def _dm_with_retry(client, alias, text, max_retries=3):
+    """Wrap _dm() with exponential backoff retry logic.
+
+    Attempts to send a DM up to max_retries times with delays [2, 4, 8] seconds.
+    Returns True on first success, False if all retries are exhausted.
+    Never raises an exception.
+    """
+    delays = [2, 4, 8]
+    for attempt in range(max_retries):
+        success = _dm(client, alias, text)
+        if success:
+            app_logger.info(f'[Slack] DM sent to {alias} on attempt {attempt + 1}')
+            return True
+        wait = delays[attempt] if attempt < len(delays) else 8
+        app_logger.warning(f'[Slack] Retry {attempt + 1}/{max_retries} for {alias} in {wait}s')
+        _time.sleep(wait)
+    app_logger.error(f'[Slack] All {max_retries} retries failed for {alias}')
+    return False
 
 
 # ── Auditor upload notification ───────────────────────────────────────────────
@@ -427,7 +449,7 @@ def send_upload_notifications(upload_id, app):
                 if not msg:
                     continue
 
-                success = _dm(client, auditor_alias, msg)
+                success = _dm_with_retry(client, auditor_alias, msg)
                 if success:
                     notified_auditors.add(auditor_alias)
                     print(f"[Slack] ✅ Notified auditor: {auditor_alias} ({len(aud_cases)} new cases)")
@@ -503,7 +525,7 @@ def send_upload_notifications(upload_id, app):
                     dashboard_url
                 )
 
-                success = _dm(client, mgr_alias, msg)
+                success = _dm_with_retry(client, mgr_alias, msg)
                 if success:
                     print(f"[Slack] ✅ Notified manager: {mgr_alias} ({total_new_under} new reverts)")
                 else:
@@ -569,7 +591,7 @@ def notify_auditor_of_manager_decision(case_id, action, remarks, app):
                 f"🔗 View your dashboard: {dashboard_url}",
             ])
 
-            success = _dm(client, auditor_alias, msg)
+            success = _dm_with_retry(client, auditor_alias, msg)
             if success:
                 print(f"[Slack] ✅ Notified auditor {auditor_alias} of manager decision: {action}")
             else:

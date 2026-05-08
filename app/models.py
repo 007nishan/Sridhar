@@ -45,6 +45,8 @@ class Upload(db.Model):
     columns_present = db.Column(db.Text, nullable=True)  # JSON-serialised list of column names
     upload_type  = db.Column(db.String(20), nullable=True)  # phase1 | phase2 | mix
 
+    archive_warned_at = db.Column(db.DateTime, nullable=True)
+
     uploader = db.relationship('User', foreign_keys=[uploaded_by])
 
     def __repr__(self):
@@ -313,3 +315,19 @@ class CaseVersionHistory(db.Model):
 
     def __repr__(self):
         return f'<CaseVersionHistory case={self.revert_case_id} upload={self.upload_id}>'
+
+
+class Holiday(db.Model):
+    """Represents a holiday date on which SLA timers are paused."""
+    __tablename__ = 'holiday'
+
+    id          = db.Column(db.Integer, primary_key=True)
+    date        = db.Column(db.String(10), unique=True, index=True, nullable=False)  # YYYY-MM-DD
+    description = db.Column(db.String(255), nullable=True)
+    created_by  = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    created_at  = db.Column(db.DateTime, default=datetime.utcnow)
+
+    creator = db.relationship('User', foreign_keys=[created_by])
+
+    def __repr__(self):
+        return f'<Holiday {self.date}>'

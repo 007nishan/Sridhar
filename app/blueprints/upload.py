@@ -6,6 +6,8 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from app import db
 from app.models import Upload, RevertCase, User, AuditorManagerHistory, ColumnConfig, CaseLifecycle, CaseVersionHistory
+from app.logger import app_logger
+from app.storage import get_storage
 import openpyxl
 
 bp = Blueprint('upload', __name__)
@@ -239,6 +241,11 @@ def _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, ro
         lc.current_phase = 'phase2'
         lc.phase2_upload_id = upload_id
         lc.phase2_sla_deadline = sla_deadline
+        # Also reset the RevertCase deadline
+        rc = RevertCase.query.get(revert_case_id)
+        if rc:
+            rc.sla_deadline = sla_deadline
+            rc.sla_status = 'pending'
 
     # Always update the pointer to the latest RevertCase row
     lc.revert_case_id = revert_case_id
@@ -420,6 +427,17 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
             # Update existing row
             for field, vals in changed.items():
                 setattr(existing, field, vals['new'])
+
+            # Reset SLA deadline for Phase 2 upserts (open cases only)
+            lc_check = CaseLifecycle.query.filter_by(
+                address_id=address_id,
+                audit_date=audit_date,
+                auditor_login=auditor
+            ).first()
+            if row_phase == 'phase2' and not (lc_check and lc_check.is_closed):
+                existing.sla_deadline = upload_obj.uploaded_at + timedelta(hours=48)
+                existing.sla_status = 'pending'
+
             existing.upload_id = upload_id
             revert_case_id = existing.id
 
@@ -513,8 +531,7 @@ def index():
             return redirect(request.url)
 
         filename = secure_filename(f.filename)
-        filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-        f.save(filepath)
+        filepath = get_storage().save(filename, f)
 
         # Deactivate previous uploads first
         Upload.query.update({'is_active': False})
@@ -533,7 +550,7 @@ def index():
         except Exception as e:
             db.session.rollback()
             try:
-                os.remove(filepath)
+                get_storage().delete(filename)
             except Exception:
                 pass
             flash(f'Error parsing file: {str(e)}', 'error')
@@ -549,7 +566,7 @@ def index():
         if row_count == 0:
             db.session.rollback()
             try:
-                os.remove(filepath)
+                get_storage().delete(filename)
             except Exception:
                 pass
             flash('No AUDITOR_INCORRECT or BOTH_INCORRECT rows found in the file.', 'error')
@@ -563,6 +580,8 @@ def index():
 
         _update_auditor_manager_history(upload.id, upload.uploaded_at.strftime('%Y-%m-%d'))
         _seed_auditor_profiles(filepath)
+
+        app_logger.info(f'[upload] filename={filename} row_count={row_count} auditor_count={auditor_count} duplicate_count={duplicate_count}')
 
         # ── Slack notifications ───────────────────────────────────────────
         try:
@@ -638,7 +657,7 @@ def confirm_phase():
                 flash('Upload session expired. Please try again.', 'error')
                 return redirect(url_for('upload.index'))
 
-            filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], upload.filename)
+            filepath = get_storage().get_path(upload.filename)
             upload.upload_type = 'mix'
 
             try:

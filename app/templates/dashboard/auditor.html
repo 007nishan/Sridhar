@@ -91,6 +91,362 @@
   {% set show_table_only = false %}
 </div>
 
+<script>
+// ── Cell content viewer ───────────────────────────────────────────────────────
+const _cellViewer = document.createElement('div');
+_cellViewer.id = 'cell-viewer';
+_cellViewer.style.cssText = 'position:fixed;z-index:9999;background:var(--surface);border:1.5px solid var(--accent);border-radius:8px;padding:10px 14px;max-width:420px;font-size:12px;font-family:var(--mono);color:var(--text);box-shadow:var(--shadow-lg);display:none;white-space:pre-wrap;word-break:break-all;line-height:1.6';
+document.body.appendChild(_cellViewer);
+
+document.addEventListener('click', function(e) {
+  const td = e.target.closest('td');
+  if (!td) { _cellViewer.style.display = 'none'; return; }
+  if (td.classList.contains('sla-timer-cell') || td.classList.contains('take-action-cell') || td.classList.contains('manager-action-cell')) return;
+  const text = (td.title || td.textContent || '').trim();
+  if (!text || text === '—') { _cellViewer.style.display = 'none'; return; }
+  _cellViewer.textContent = text;
+  const x = Math.min(e.clientX + 10, window.innerWidth - 440);
+  const y = Math.min(e.clientY + 10, window.innerHeight - 200);
+  _cellViewer.style.left = x + 'px';
+  _cellViewer.style.top = y + 'px';
+  _cellViewer.style.display = 'block';
+  e.stopPropagation();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') _cellViewer.style.display = 'none'; });
+
+// ── SLA Countdown Timer ───────────────────────────────────────────────────────
+function updateSlaTimers() {
+  const now = Date.now();
+  const h3ms = 3 * 3600 * 1000;
+  const h6ms = 6 * 3600 * 1000;
+
+  document.querySelectorAll('.sla-timer').forEach(el => {
+    const ms = parseInt(el.dataset.slaMs || '0', 10);
+    const status = el.dataset.slaStatus || 'pending';
+    const isMgr = el.classList.contains('mgr-sla-timer');
+    const base = isMgr ? 'sla-timer mgr-sla-timer' : 'sla-timer';
+
+    // Terminal states
+    if (status === 'no_action') {
+      const tr = el.closest('tr');
+      const stage = tr ? tr.dataset.cycleStage : '';
+      if (stage && stage.includes('breached')) {
+        el.textContent = '🔴 SLA Breached'; el.className = base + ' sla-breached';
+      } else {
+        el.textContent = '✅ No Action'; el.className = base + ' sla-disposed';
+      }
+      return;
+    }
+    if (status === 'sla_breached') {
+      el.textContent = '🔴 SLA Breached'; el.className = base + ' sla-breached'; return;
+    }
+    if (!ms) { el.textContent = '—'; return; }
+
+    const remaining = ms - now;
+    if (remaining <= 0) {
+      el.textContent = '🔴 SLA Breached'; el.className = base + ' sla-breached'; return;
+    }
+
+    const showSec = remaining <= h3ms;
+    const totalSec = Math.floor(remaining / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    let timeStr = showSec ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
+    if (status === 'appealed' || status === 'reappealed') timeStr = '🔔 ' + timeStr + ' (Mgr)';
+
+    el.textContent = timeStr;
+    el.className = base + (remaining <= h3ms ? ' sla-red' : remaining <= h6ms ? ' sla-orange' : '');
+  });
+}
+updateSlaTimers();
+setInterval(updateSlaTimers, 1000);
+
+// ── Pagination + search + sort ────────────────────────────────────────────────
+let allRows = [], filtered = [], currentPage = 1, pageSize = 25, sortCol = -1, sortAsc = true;
+
+function init() {
+  allRows = Array.from(document.querySelectorAll('#tbl-body tr'));
+  filtered = [...allRows];
+  render();
+}
+
+function filterTable(q) {
+  q = q.toLowerCase();
+  filtered = allRows.filter(r => r.textContent.toLowerCase().includes(q));
+  currentPage = 1;
+  render();
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = true; }
+  document.querySelectorAll('thead th').forEach((th, i) => {
+    th.classList.toggle('sorted', i === col);
+    const sa = th.querySelector('.sa');
+    if (sa) sa.textContent = i === col ? (sortAsc ? '↑' : '↓') : '↕';
+  });
+  filtered.sort((a, b) => {
+    const av = a.cells[col]?.textContent.trim() || '';
+    const bv = b.cells[col]?.textContent.trim() || '';
+    return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  currentPage = 1;
+  render();
+}
+
+function changePageSize(v) { pageSize = parseInt(v); currentPage = 1; render(); }
+
+function render() {
+  const tbody = document.getElementById('tbl-body');
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > pages) currentPage = pages;
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+
+  allRows.forEach(r => r.style.display = 'none');
+  filtered.slice(start, end).forEach(r => r.style.display = '');
+
+  document.getElementById('pag-info').textContent =
+    `Page ${currentPage} of ${pages} · ${start + 1}–${end} of ${total} rows`;
+  document.getElementById('tbl-meta').textContent = `${total} rows`;
+
+  const btns = document.getElementById('pag-btns');
+  btns.innerHTML = '';
+  const addBtn = (label, page, active, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'pb' + (active ? ' act' : '');
+    b.textContent = label;
+    b.disabled = disabled;
+    b.onclick = () => { currentPage = page; render(); };
+    btns.appendChild(b);
+  };
+  addBtn('«', 1, false, currentPage === 1);
+  addBtn('‹', currentPage - 1, false, currentPage === 1);
+  const range = 2;
+  for (let p = Math.max(1, currentPage - range); p <= Math.min(pages, currentPage + range); p++) {
+    addBtn(p, p, p === currentPage, false);
+  }
+  addBtn('›', currentPage + 1, false, currentPage === pages);
+  addBtn('»', pages, false, currentPage === pages);
+}
+
+function resetFilters() {
+  window.location.href = window.location.pathname;
+}
+
+// ── Span multiselect dropdown ─────────────────────────────────────────────────
+function toggleSpanDropdown() {
+  const d = document.getElementById('span-dropdown');
+  if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+}
+
+function updateSpanLabel() {
+  const checked = document.querySelectorAll('input[name="f_span"]:checked');
+  const label = document.getElementById('span-filter-label');
+  if (label) {
+    label.textContent = checked.length > 0 ? checked.length + ' span(s) selected' : 'My Span (default)';
+  }
+}
+
+function selectAllSpans() {
+  document.querySelectorAll('input[name="f_span"]').forEach(cb => cb.checked = true);
+  updateSpanLabel();
+}
+
+function clearAllSpans() {
+  document.querySelectorAll('input[name="f_span"]').forEach(cb => cb.checked = false);
+  updateSpanLabel();
+}
+
+// Close span dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const btn = document.getElementById('span-filter-btn');
+  const dd  = document.getElementById('span-dropdown');
+  if (dd && btn && !btn.contains(e.target) && !dd.contains(e.target)) {
+    dd.style.display = 'none';
+  }
+});
+
+// ── Alias search and add ──────────────────────────────────────────────────────
+function searchAlias() {
+  const alias = document.getElementById('alias-search').value.trim();
+  if (!alias) return;
+  const resultEl = document.getElementById('alias-search-result');
+  fetch(`/api/alias-search?alias=${encodeURIComponent(alias)}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.found) {
+        resultEl.style.display = 'none';
+        window.location.href = d.url;
+      } else {
+        resultEl.style.display = 'block';
+      }
+    })
+    .catch(() => {
+      resultEl.style.display = 'block';
+    });
+}
+
+const _aliasInput = document.getElementById('alias-search');
+if (_aliasInput) {
+  _aliasInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchAlias(); } });
+}
+
+function submitAddAlias() {
+  const alias = document.getElementById('add-alias-input').value.trim();
+  const role = document.getElementById('add-alias-role').value;
+  const msgEl = document.getElementById('add-alias-msg');
+
+  if (!alias) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Please enter an alias.';
+    return;
+  }
+
+  fetch('/add-alias', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alias, role })
+  })
+    .then(r => r.json())
+    .then(d => {
+      msgEl.style.display = 'block';
+      if (d.ok) {
+        msgEl.style.color = 'var(--green)';
+        msgEl.textContent = `✓ ${d.username} added as ${d.role}.`;
+        document.getElementById('add-alias-input').value = '';
+      } else if (d.info === 'already_elevated') {
+        msgEl.style.color = 'var(--amber)';
+        msgEl.textContent = `${d.username} already has role: ${d.role}.`;
+      } else if (d.error === 'alias_too_short') {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = 'Alias must be at least 3 characters.';
+      } else {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = d.error || 'An error occurred.';
+      }
+    })
+    .catch(() => {
+      msgEl.style.display = 'block';
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = 'Network error. Please try again.';
+    });
+}
+
+// ── Take Action Modal ─────────────────────────────────────────────────────────
+let _takeActionCaseId = null;
+
+function openTakeActionModal(idx) {
+  const rows = document.querySelectorAll('#tbl-body tr');
+  const row = rows[idx];
+  if (!row) return;
+  _takeActionCaseId = row.dataset.caseId;
+
+  const dataMap = {
+    ops_acl: row.dataset.opsAcl,
+    address_id: row.dataset.addressId,
+    tracking_id: row.dataset.trackingId,
+    criticality: row.dataset.criticality,
+    qc2_judgement: row.dataset.qc2Judgement,
+    disagreement_type: row.dataset.disagreementType,
+    qc2_sub_reason: row.dataset.qc2SubReason,
+  };
+  const fieldLabels = {
+    ops_acl:'OPS ACL', address_id:'Address ID', tracking_id:'Tracking ID',
+    criticality:'Criticality', qc2_judgement:'QC2 Judgement',
+    disagreement_type:'Disagreement Type', qc2_sub_reason:'QC2 Sub Reason'
+  };
+  const fieldsHtml = Object.entries(dataMap)
+    .filter(([k,v]) => v && v.trim())
+    .map(([k,v]) => `<div style="margin-bottom:8px"><label style="font-size:9px;color:var(--text-muted);font-weight:600;display:block;margin-bottom:2px">${fieldLabels[k]}</label><span style="font-size:11px;font-family:var(--mono)">${v}</span></div>`)
+    .join('');
+
+  document.getElementById('take-action-modal-fields').innerHTML = fieldsHtml || '<span style="color:var(--text-muted);font-size:11px">No case fields available.</span>';
+  document.getElementById('take-action-modal-remarks').value = '';
+  document.getElementById('take-action-modal-action').value = '';
+  document.getElementById('take-action-modal-remarks-wrap').style.display = 'none';
+  document.getElementById('take-action-modal-submit').style.display = 'none';
+  document.querySelectorAll('.ta-option-btn').forEach(b => b.classList.remove('ta-selected'));
+
+  const phase = row.dataset.phase || 'phase1';
+  const btnAppeal   = document.getElementById('ta-btn-appeal');
+  const btnReappeal = document.getElementById('ta-btn-reappeal');
+  const btnNoAction = document.getElementById('ta-btn-no-action');
+  if (btnAppeal && btnReappeal && btnNoAction) {
+    if (phase === 'phase2') {
+      btnAppeal.style.display = 'none';
+      btnReappeal.style.display = '';
+      btnNoAction.textContent = '✅ No Re-Appeal';
+    } else {
+      btnAppeal.style.display = '';
+      btnReappeal.style.display = 'none';
+      btnNoAction.textContent = '✅ No Appeal';
+    }
+  }
+
+  const existingRemarks = row.dataset.auditorRemarks || '';
+  const existingWrap = document.getElementById('take-action-existing-remarks-wrap');
+  if (existingWrap) {
+    existingWrap.style.display = existingRemarks ? 'block' : 'none';
+    const el = document.getElementById('take-action-existing-remarks');
+    if (el) el.textContent = existingRemarks;
+  }
+
+  document.getElementById('take-action-modal-bg').style.display = 'flex';
+}
+
+function selectTakeAction(action) {
+  document.getElementById('take-action-modal-action').value = action;
+  document.querySelectorAll('.ta-option-btn').forEach(b => b.classList.remove('ta-selected'));
+  event.currentTarget.classList.add('ta-selected');
+  const remarksWrap = document.getElementById('take-action-modal-remarks-wrap');
+  const submitBtn = document.getElementById('take-action-modal-submit');
+  if (action === 'no_action') {
+    remarksWrap.style.display = 'none';
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.textContent = 'Confirm — No Appeal';
+  } else {
+    remarksWrap.style.display = 'block';
+    submitBtn.style.display = 'inline-flex';
+    submitBtn.textContent = action === 'appeal' ? 'Submit Appeal' : 'Submit Re-Appeal';
+  }
+}
+
+function submitTakeAction() {
+  if (!_takeActionCaseId) return;
+  const action = document.getElementById('take-action-modal-action').value;
+  if (!action) { alert('Please select an action first.'); return; }
+  const remarks = document.getElementById('take-action-modal-remarks').value.trim();
+  if (action !== 'no_action' && !remarks) {
+    alert('Please enter your remarks before submitting.');
+    return;
+  }
+  fetch('/sla/action/' + _takeActionCaseId, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action, remarks})
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'ok') { closeTakeActionModal(); location.reload(); }
+    else alert('Error: ' + (d.error || 'Unknown error'));
+  })
+  .catch(() => alert('Network error. Please try again.'));
+}
+
+function closeTakeActionModal() {
+  document.getElementById('take-action-modal-bg').style.display = 'none';
+  _takeActionCaseId = null;
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
 <!-- ── CASE DETAIL MODAL ── -->
 <div id="modal-bg" onclick="if(event.target===this)closeModal()" style="position:fixed;inset:0;z-index:400;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:860px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)">

@@ -19,6 +19,7 @@ from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 from app import db
 from app.models import RevertCase, CaseLifecycle
+from app.logger import app_logger
 
 bp = Blueprint('sla', __name__)
 
@@ -122,6 +123,7 @@ def auditor_action(case_id):
                 lifecycle.phase2_auditor_remarks = remarks
 
         db.session.commit()
+        app_logger.info(f'[auditor_action] action={action} case_id={case_id} user={current_user.username}')
         return jsonify({'status': 'ok'}), 200
 
     except Exception:
@@ -233,6 +235,8 @@ def manager_action(case_id):
 
         db.session.commit()
 
+        app_logger.info(f'[manager_action] action={action} case_id={case_id} user={current_user.username}')
+
         # Notify auditor of manager's decision via Slack (non-blocking)
         try:
             from app.slack_notify import notify_auditor_of_manager_decision
@@ -250,19 +254,35 @@ def manager_action(case_id):
         return jsonify({'error': 'internal error'}), 500
 
 
-def _process_sla_breaches():
+def _process_sla_breaches(holiday_dates=None):
     """
     Auto-close cases that have breached the 48h SLA window.
-    A case is breached if sla_deadline < now AND it's not yet closed.
+    A case is breached if _effective_deadline(sla_deadline, uploaded_at, holiday_dates) < now.
+
+    *holiday_dates* is a set of YYYY-MM-DD strings loaded once per job run.
     """
+    from app.sla_scheduler import _effective_deadline
+    from app.models import Upload
+
+    if holiday_dates is None:
+        holiday_dates = set()
+
     now = datetime.utcnow()
     count = 0
 
     # Cases where auditor never acted
     breached_pending = RevertCase.query.filter(
         RevertCase.sla_status == 'pending',
-        RevertCase.sla_deadline < now
+        RevertCase.sla_deadline.isnot(None)
     ).all()
+    breached_pending = [
+        case for case in breached_pending
+        if _effective_deadline(
+            case.sla_deadline,
+            Upload.query.get(case.upload_id).uploaded_at if case.upload_id else None,
+            holiday_dates
+        ) < now
+    ]
     for case in breached_pending:
         case.sla_status = 'no_action'
         case.auditor_action_type = 'sla_breached'
@@ -290,10 +310,18 @@ def _process_sla_breaches():
                 lc.is_closed = True
 
     # Cases where auditor appealed but manager never reviewed
-    breached_mgr = RevertCase.query.filter(
+    breached_mgr_candidates = RevertCase.query.filter(
         RevertCase.manager_sla_status == 'pending',
-        RevertCase.sla_deadline < now
+        RevertCase.sla_deadline.isnot(None)
     ).all()
+    breached_mgr = [
+        case for case in breached_mgr_candidates
+        if _effective_deadline(
+            case.sla_deadline,
+            Upload.query.get(case.upload_id).uploaded_at if case.upload_id else None,
+            holiday_dates
+        ) < now
+    ]
     for case in breached_mgr:
         case.manager_sla_status = 'rejected'
         case.manager_action_type = 'sla_breached'
@@ -347,7 +375,7 @@ def _send_breach_notifications(breached_cases, app):
     def _run():
         with app.app_context():
             from app.slack_notify import (
-                _get_slack_client, _dm, _get_org_tree_for_slack, _get_all_auditors_under
+                _get_slack_client, _dm, _dm_with_retry, _get_org_tree_for_slack, _get_all_auditors_under
             )
             from app.models import User
 
@@ -385,7 +413,7 @@ def _send_breach_notifications(breached_cases, app):
                     f"⚠️ You are solely responsible for this SLA breach.",
                     f"🔗 {dashboard_url}",
                 ])
-                _dm(client, auditor_alias, "\n".join(lines))
+                _dm_with_retry(client, auditor_alias, "\n".join(lines))
 
             # Notify managers hierarchically
             # Collect all managers who need to be notified
@@ -428,6 +456,6 @@ def _send_breach_notifications(breached_cases, app):
                     f"",
                     f"🔗 {dashboard_url}",
                 ])
-                _dm(client, mgr_alias, "\n".join(lines))
+                _dm_with_retry(client, mgr_alias, "\n".join(lines))
 
     threading.Thread(target=_run, daemon=True).start()

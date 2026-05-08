@@ -8,3 +8,5 @@ uploads/
 .pytest_cache/
 instance/
 venv/
+logs/
+exports/

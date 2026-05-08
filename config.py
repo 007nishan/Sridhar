@@ -23,3 +23,5 @@ class Config:
 
     UPLOAD_FOLDER = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'uploads')
     ALLOWED_EXTENSIONS = {'xlsx', 'xls'}
+
+    STORAGE_BACKEND = os.environ.get('STORAGE_BACKEND', 'local')

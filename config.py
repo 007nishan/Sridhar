@@ -15,7 +15,8 @@ class Config:
     SLACK_REDIRECT_URI  = os.environ.get('SLACK_REDIRECT_URI', 'http://localhost:5000/auth/slack/callback')
 
     # Slack Bot (for outbound DM notifications)
-    SLACK_BOT_TOKEN     = os.environ.get('SLACK_BOT_TOKEN', 'xoxb-1226494846485-10855472428240-1NUBet3ZNJKaxR2JmZosl97I')
+    # Set SLACK_BOT_TOKEN in your .env file — do NOT hardcode here
+    SLACK_BOT_TOKEN     = os.environ.get('SLACK_BOT_TOKEN', '')
     DASHBOARD_BASE_URL  = os.environ.get('DASHBOARD_BASE_URL', 'http://127.0.0.1:5000')
 
     # Dev login bypass (local testing without Slack)

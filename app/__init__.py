@@ -5,6 +5,7 @@ from flask_migrate import Migrate
 from config import Config
 from app.logger import scheduler_logger
 from datetime import datetime
+import logging
 import os
 import uuid
 
@@ -17,6 +18,11 @@ login.login_view = 'auth.login'
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    if not app.config.get('BOT_API_SECRET'):
+        logging.getLogger(__name__).warning(
+            '[config] BOT_API_SECRET is not set — bot API endpoints will reject all requests'
+        )
 
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
@@ -38,6 +44,9 @@ def create_app(config_class=Config):
 
     from app.blueprints.admin import bp as admin_bp
     app.register_blueprint(admin_bp, url_prefix='/admin')
+
+    from app.blueprints.bot_api import bp as bot_api_bp
+    app.register_blueprint(bot_api_bp, url_prefix='/api/bot')
 
     @app.before_request
     def _set_trace_id():
@@ -73,7 +82,7 @@ def _start_scheduler(app):
     Jobs run in background threads with app context.
     """
     from apscheduler.schedulers.background import BackgroundScheduler
-    from app.sla_scheduler import run_auditor_reminders, run_manager_reminders, run_manager_digest
+    from app.sla_scheduler import run_auditor_reminders, run_manager_reminders, run_manager_digest, run_remarks_excel_poster
     from app.export_job import run_export_job
     from app.archiving_job import run_archiving_check
 
@@ -112,6 +121,15 @@ def _start_scheduler(app):
         'interval',
         minutes=15,
         id='sla_breach_check',
+        replace_existing=True
+    )
+
+    # Auditor Remarks Excel poster (every 15 minutes) — Requirement 12.1
+    scheduler.add_job(
+        lambda: run_remarks_excel_poster(app),
+        'interval',
+        minutes=15,
+        id='remarks_excel_poster',
         replace_existing=True
     )
 

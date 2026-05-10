@@ -16,7 +16,6 @@
     <a href="?" class="sla-tab {% if not request.args.get('f_sla_tab') %}active{% endif %}">All Cases <span class="sla-tab-count">{{ stats.total }}</span></a>
     <a href="?f_sla_tab=pending" class="sla-tab {% if request.args.get('f_sla_tab')=='pending' %}active{% endif %}">⏳ Pending <span class="sla-tab-count">{{ stats.sla_pending }}</span></a>
     <a href="?f_sla_tab=appealed" class="sla-tab {% if request.args.get('f_sla_tab')=='appealed' %}active{% endif %}">📣 Appealed <span class="sla-tab-count">{{ stats.sla_appealed }}</span></a>
-    <a href="?f_sla_tab=reappealed" class="sla-tab {% if request.args.get('f_sla_tab')=='reappealed' %}active{% endif %}">🔄 Re-Appealed <span class="sla-tab-count">{{ stats.sla_reappealed }}</span></a>
     <a href="?f_sla_tab=no_action" class="sla-tab {% if request.args.get('f_sla_tab')=='no_action' %}active{% endif %}">✅ No Appeal <span class="sla-tab-count">{{ stats.sla_no_action }}</span></a>
     <a href="?f_sla_tab=breached" class="sla-tab sla-tab-red {% if request.args.get('f_sla_tab')=='breached' %}active{% endif %}">🔴 SLA Breached <span class="sla-tab-count">{{ stats.sla_breached_aud }}</span></a>
   </div>
@@ -46,7 +45,7 @@
     <div class="kpi-card green"><div class="kpi-lbl">Post-Appeal Quality</div><div class="kpi-val">{{ stats.post_appeal_quality }}%</div><div class="kpi-sub">final quality</div></div>
     <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
     <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
-    <div class="kpi-card orange"><div class="kpi-lbl">Re-Appeals</div><div class="kpi-val">{{ stats.reappeals }}</div><div class="kpi-sub">{{ stats.reapp_pct }}% of appeals</div></div>
+
   </div>
 
   <!-- Revert Breakdown Table -->
@@ -155,7 +154,7 @@ function updateSlaTimers() {
     const s = totalSec % 60;
     const pad = n => String(n).padStart(2, '0');
     let timeStr = showSec ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
-    if (status === 'appealed' || status === 'reappealed') timeStr = '🔔 ' + timeStr + ' (Mgr)';
+    if (status === 'appealed') timeStr = '🔔 ' + timeStr + ' (Mgr)';
 
     el.textContent = timeStr;
     el.className = base + (remaining <= h3ms ? ' sla-red' : remaining <= h6ms ? ' sla-orange' : '');
@@ -373,20 +372,11 @@ function openTakeActionModal(idx) {
   document.getElementById('take-action-modal-submit').style.display = 'none';
   document.querySelectorAll('.ta-option-btn').forEach(b => b.classList.remove('ta-selected'));
 
-  const phase = row.dataset.phase || 'phase1';
   const btnAppeal   = document.getElementById('ta-btn-appeal');
-  const btnReappeal = document.getElementById('ta-btn-reappeal');
   const btnNoAction = document.getElementById('ta-btn-no-action');
-  if (btnAppeal && btnReappeal && btnNoAction) {
-    if (phase === 'phase2') {
-      btnAppeal.style.display = 'none';
-      btnReappeal.style.display = '';
-      btnNoAction.textContent = '✅ No Re-Appeal';
-    } else {
-      btnAppeal.style.display = '';
-      btnReappeal.style.display = 'none';
-      btnNoAction.textContent = '✅ No Appeal';
-    }
+  if (btnAppeal && btnNoAction) {
+    btnAppeal.style.display = '';
+    btnNoAction.textContent = '✅ No Appeal';
   }
 
   const existingRemarks = row.dataset.auditorRemarks || '';
@@ -413,7 +403,7 @@ function selectTakeAction(action) {
   } else {
     remarksWrap.style.display = 'block';
     submitBtn.style.display = 'inline-flex';
-    submitBtn.textContent = action === 'appeal' ? 'Submit Appeal' : 'Submit Re-Appeal';
+    submitBtn.textContent = 'Submit Appeal';
   }
 }
 
@@ -477,13 +467,12 @@ const resolData    = {{ stats.resol_data | tojson }};
 const ai = {{ stats.auditor_incorrect }};
 const bi = {{ stats.both_incorrect }};
 const ap = {{ stats.appeals }};
-const re = {{ stats.reappeals }};
 const total = {{ stats.total }};
 
 mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateData,borderColor:'#1e6fce',backgroundColor:'rgba(30,111,206,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1e6fce',pointBorderColor:'#fff',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{color:GC},ticks:TICK}}});
 mkC('ch-jdg','doughnut',{labels:['Aud. Incorrect','Both Incorrect'],datasets:[{data:[ai,bi],backgroundColor:['#dc2626','#d97706'],borderColor:['rgba(220,38,38,.2)','rgba(217,119,6,.2)'],borderWidth:2}]},{cutout:'62%',plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
 mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
-mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed','Re-Appealed'],datasets:[{data:[ap,total-ap,re],backgroundColor:['#16a34a','#8ba8c4','#ea580c'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
+mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed'],datasets:[{data:[ap,total-ap],backgroundColor:['#16a34a','#8ba8c4'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
 
 // Case detail modal
 const CASE_DATA = {{ cases_json | tojson }};
@@ -494,7 +483,7 @@ function openModal(idx){
     {t:'📍 Auditor Coords',f:['auditor_dp_lat','auditor_dp_long','auditor_re_lat','auditor_re_long','auditresolution']},
     {t:'⚖ QC2 Assessment',f:['qc2_judgement','qc2_reason','qc2_sub_reason','qc2_remarks','qc2_map_source','qc2_pod']},
     {t:'📐 QC2 Coords',f:['qc2_dp_lat','qc2_dp_long','qc2_re_lat','qc2_re_long']},
-    {t:'📣 Appeals',f:['auditor_appeal_judgement','qc2_appeal_judgement','auditor_reappeal_judgement','auditor_reappeal_final_judgement','auditor_reappeal_call_remarks']},
+    {t:'📣 Appeals',f:['auditor_appeal_judgement','qc2_appeal_judgement']},
     {t:'🗺 Geofence',f:['aud_current_geofence','aud_updated_geofence','geofence_reduction_25m','geofence_creation_25m','suggestedgeocodepredp','suggestedgeocodepre','dhdecoded']}
   ];
   document.getElementById('modal-title').textContent=`Case · ${row.tracking_id||row.address_id||'—'} · ${row.auditor_login||'—'}`;

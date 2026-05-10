@@ -2,15 +2,13 @@
 SLA Revert Cycle Blueprint
 
 Single 48-hour SLA window from upload time, shared by auditor and manager.
-- Auditor must act (appeal/reappeal/no_action) within 48h
+- Auditor must act (appeal/no_action) within 48h
 - If auditor appeals, manager must review within the same 48h window
 - Slack fires at 6h and 3h remaining to both auditor (if pending) and manager (if appeal pending review)
 
 Cycle stages:
   appeal_pending     → auditor has not yet acted
   appeal_reviewed    → manager has reviewed the appeal
-  reappeal_pending   → auditor re-appealed, manager has not yet reviewed
-  reappeal_reviewed  → manager has reviewed the re-appeal
   closed             → cycle complete
   sla_breached       → 48h window expired without full resolution
 """
@@ -27,7 +25,7 @@ bp = Blueprint('sla', __name__)
 @bp.route('/action/<int:case_id>', methods=['POST'])
 @login_required
 def auditor_action(case_id):
-    """Auditor (or manager on behalf) action: no_action, appeal, reappeal."""
+    """Auditor (or manager on behalf) action: no_action, appeal."""
     if current_user.role not in ('auditor', 'manager', 'skip_manager', 'admin'):
         return jsonify({'error': 'forbidden'}), 403
 
@@ -47,10 +45,10 @@ def auditor_action(case_id):
     action = data.get('action', '').strip().lower()
     remarks = data.get('remarks', '').strip()
 
-    if action not in {'no_action', 'appeal', 'reappeal'}:
+    if action not in {'no_action', 'appeal'}:
         return jsonify({'error': 'invalid action'}), 400
 
-    # ── Phase-aware action validation ────────────────────────────────────────
+    # Load lifecycle for phase1 writes
     lifecycle = None
     if case.address_id and case.audit_date and case.auditor_login:
         lifecycle = CaseLifecycle.query.filter_by(
@@ -58,13 +56,6 @@ def auditor_action(case_id):
             audit_date=case.audit_date,
             auditor_login=case.auditor_login
         ).first()
-
-    if lifecycle:
-        current_phase = lifecycle.current_phase or 'phase1'
-        if current_phase == 'phase1' and action == 'reappeal':
-            return jsonify({'error': 'wrong_phase', 'message': 'Re-appeal is only allowed in Phase 2'}), 400
-        if current_phase == 'phase2' and action == 'appeal':
-            return jsonify({'error': 'wrong_phase', 'message': 'Appeal is only allowed in Phase 1'}), 400
 
     now = datetime.utcnow()
 
@@ -75,17 +66,11 @@ def auditor_action(case_id):
             case.auditor_action_type = 'no_action'
             case.cycle_stage = 'closed'
 
-            # Update lifecycle
+            # Update lifecycle — always phase1
             if lifecycle:
-                phase = lifecycle.current_phase or 'phase1'
-                if phase == 'phase1':
-                    lifecycle.phase1_auditor_action = 'no_action'
-                    lifecycle.phase1_auditor_action_at = now
-                    lifecycle.final_judgement = 'Not Appealed'
-                else:
-                    lifecycle.phase2_auditor_action = 'no_action'
-                    lifecycle.phase2_auditor_action_at = now
-                    lifecycle.final_judgement = 'Not Re-Appealed'
+                lifecycle.phase1_auditor_action = 'no_action'
+                lifecycle.phase1_auditor_action_at = now
+                lifecycle.final_judgement = 'Not Appealed'
                 lifecycle.is_closed = True
 
         elif action == 'appeal':
@@ -104,23 +89,6 @@ def auditor_action(case_id):
                 lifecycle.phase1_auditor_action = 'appeal'
                 lifecycle.phase1_auditor_action_at = now
                 lifecycle.phase1_auditor_remarks = remarks
-
-        elif action == 'reappeal':
-            case.sla_status = 'reappealed'
-            case.auditor_action_at = now
-            case.auditor_action_type = 'reappeal'
-            case.auditor_submitted_remarks = remarks
-            case.auditor_reappeal_submitted_remarks = remarks
-            case.manager_sla_status = 'pending'
-            case.cycle_stage = 'reappeal_pending'
-            case.manager_6h_notified = False
-            case.manager_3h_notified = False
-
-            # Update lifecycle
-            if lifecycle:
-                lifecycle.phase2_auditor_action = 'reappeal'
-                lifecycle.phase2_auditor_action_at = now
-                lifecycle.phase2_auditor_remarks = remarks
 
         db.session.commit()
         app_logger.info(f'[auditor_action] action={action} case_id={case_id} user={current_user.username}')
@@ -153,7 +121,6 @@ def manager_action(case_id):
         return jsonify({'error': 'invalid action'}), 400
 
     now = datetime.utcnow()
-    is_reappeal = case.cycle_stage == 'reappeal_pending'
 
     # Load lifecycle
     lifecycle = None
@@ -170,50 +137,28 @@ def manager_action(case_id):
         if action == 'approve':
             case.manager_action_type = 'approve'
             case.manager_sla_status = 'approved'
-            if is_reappeal:
-                case.manager_reappeal_review_remarks = case.auditor_reappeal_submitted_remarks
-                case.manager_review_remarks = case.auditor_reappeal_submitted_remarks
-                case.cycle_stage = 'reappeal_reviewed'
-                if lifecycle:
-                    lifecycle.phase2_manager_action = 'approve'
-                    lifecycle.phase2_manager_action_at = now
-                    lifecycle.phase2_manager_remarks = case.auditor_reappeal_submitted_remarks
-                    lifecycle.final_judgement = 'Re-Appeal Approved'
-                    lifecycle.is_closed = True
-            else:
-                case.manager_appeal_review_remarks = case.auditor_appeal_submitted_remarks
-                case.manager_review_remarks = case.auditor_appeal_submitted_remarks
-                case.cycle_stage = 'appeal_reviewed'
-                if lifecycle:
-                    lifecycle.phase1_manager_action = 'approve'
-                    lifecycle.phase1_manager_action_at = now
-                    lifecycle.phase1_manager_remarks = case.auditor_appeal_submitted_remarks
-                    lifecycle.final_judgement = 'Appeal Approved'
-                    # NOT closed — eligible for phase 2
+            case.manager_appeal_review_remarks = case.auditor_appeal_submitted_remarks
+            case.manager_review_remarks = case.auditor_appeal_submitted_remarks
+            case.cycle_stage = 'appeal_reviewed'
+            if lifecycle:
+                lifecycle.phase1_manager_action = 'approve'
+                lifecycle.phase1_manager_action_at = now
+                lifecycle.phase1_manager_remarks = case.auditor_appeal_submitted_remarks
+                lifecycle.final_judgement = 'Appeal Approved'
+                lifecycle.is_closed = True
 
         elif action == 'approve_edit':
             case.manager_action_type = 'approve_edit'
             case.manager_sla_status = 'approved_edited'
-            if is_reappeal:
-                case.manager_reappeal_review_remarks = remarks
-                case.manager_review_remarks = remarks
-                case.cycle_stage = 'reappeal_reviewed'
-                if lifecycle:
-                    lifecycle.phase2_manager_action = 'approve_edit'
-                    lifecycle.phase2_manager_action_at = now
-                    lifecycle.phase2_manager_remarks = remarks
-                    lifecycle.final_judgement = 'Re-Appeal Approved & Edited'
-                    lifecycle.is_closed = True
-            else:
-                case.manager_appeal_review_remarks = remarks
-                case.manager_review_remarks = remarks
-                case.cycle_stage = 'appeal_reviewed'
-                if lifecycle:
-                    lifecycle.phase1_manager_action = 'approve_edit'
-                    lifecycle.phase1_manager_action_at = now
-                    lifecycle.phase1_manager_remarks = remarks
-                    lifecycle.final_judgement = 'Appeal Approved & Edited'
-                    # NOT closed — eligible for phase 2
+            case.manager_appeal_review_remarks = remarks
+            case.manager_review_remarks = remarks
+            case.cycle_stage = 'appeal_reviewed'
+            if lifecycle:
+                lifecycle.phase1_manager_action = 'approve_edit'
+                lifecycle.phase1_manager_action_at = now
+                lifecycle.phase1_manager_remarks = remarks
+                lifecycle.final_judgement = 'Appeal Approved & Edited'
+                lifecycle.is_closed = True
 
         elif action == 'reject':
             case.manager_action_type = 'reject'
@@ -221,16 +166,10 @@ def manager_action(case_id):
             case.manager_rejection_remarks = remarks
             case.cycle_stage = 'closed'
             if lifecycle:
-                if is_reappeal:
-                    lifecycle.phase2_manager_action = 'reject'
-                    lifecycle.phase2_manager_action_at = now
-                    lifecycle.phase2_manager_rejection_remarks = remarks
-                    lifecycle.final_judgement = 'Re-Appeal Rejected'
-                else:
-                    lifecycle.phase1_manager_action = 'reject'
-                    lifecycle.phase1_manager_action_at = now
-                    lifecycle.phase1_manager_rejection_remarks = remarks
-                    lifecycle.final_judgement = 'Appeal Rejected'
+                lifecycle.phase1_manager_action = 'reject'
+                lifecycle.phase1_manager_action_at = now
+                lifecycle.phase1_manager_rejection_remarks = remarks
+                lifecycle.final_judgement = 'Appeal Rejected'
                 lifecycle.is_closed = True
 
         db.session.commit()
@@ -290,7 +229,7 @@ def _process_sla_breaches(holiday_dates=None):
         case.cycle_stage = 'sla_breached'
         count += 1
 
-        # Update lifecycle
+        # Update lifecycle — always phase1
         if case.address_id and case.audit_date and case.auditor_login:
             lc = CaseLifecycle.query.filter_by(
                 address_id=case.address_id,
@@ -298,15 +237,9 @@ def _process_sla_breaches(holiday_dates=None):
                 auditor_login=case.auditor_login
             ).first()
             if lc and not lc.is_closed:
-                phase = lc.current_phase or 'phase1'
-                if phase == 'phase1':
-                    lc.phase1_auditor_action = 'sla_breached'
-                    lc.phase1_auditor_action_at = now
-                    lc.final_judgement = 'Appeal SLA Breached'
-                else:
-                    lc.phase2_auditor_action = 'sla_breached'
-                    lc.phase2_auditor_action_at = now
-                    lc.final_judgement = 'Re-Appeal SLA Breached'
+                lc.phase1_auditor_action = 'sla_breached'
+                lc.phase1_auditor_action_at = now
+                lc.final_judgement = 'Appeal SLA Breached'
                 lc.is_closed = True
 
     # Cases where auditor appealed but manager never reviewed
@@ -329,7 +262,7 @@ def _process_sla_breaches(holiday_dates=None):
         case.cycle_stage = 'sla_breached'
         count += 1
 
-        # Update lifecycle
+        # Update lifecycle — always phase1
         if case.address_id and case.audit_date and case.auditor_login:
             lc = CaseLifecycle.query.filter_by(
                 address_id=case.address_id,
@@ -337,15 +270,9 @@ def _process_sla_breaches(holiday_dates=None):
                 auditor_login=case.auditor_login
             ).first()
             if lc and not lc.is_closed:
-                phase = lc.current_phase or 'phase1'
-                if phase == 'phase1':
-                    lc.phase1_manager_action = 'sla_breached'
-                    lc.phase1_manager_action_at = now
-                    lc.final_judgement = 'Appeal SLA Breached'
-                else:
-                    lc.phase2_manager_action = 'sla_breached'
-                    lc.phase2_manager_action_at = now
-                    lc.final_judgement = 'Re-Appeal SLA Breached'
+                lc.phase1_manager_action = 'sla_breached'
+                lc.phase1_manager_action_at = now
+                lc.final_judgement = 'Appeal SLA Breached'
                 lc.is_closed = True
 
     if count:
@@ -404,7 +331,7 @@ def _send_breach_notifications(breached_cases, app):
                     f"{'-'*60}",
                 ]
                 for c in cases:
-                    phase = 'Re-Appeal SLA Breach' if c.cycle_stage == 'sla_breached' and c.sla_status == 'reappealed' else 'Appeal SLA Breach'
+                    phase = 'Appeal SLA Breach'
                     aid = (c.address_id or c.tracking_id or str(c.id))[:25]
                     lines.append(f"{auditor_alias:<20} {aid:<25} {phase}")
                 lines.extend([
@@ -448,7 +375,7 @@ def _send_breach_notifications(breached_cases, app):
                     f"{'-'*60}",
                 ]
                 for c in mgr_cases:
-                    phase = 'Re-Appeal SLA Breach' if c.sla_status == 'reappealed' else 'Appeal SLA Breach'
+                    phase = 'Appeal SLA Breach'
                     aid = (c.address_id or c.tracking_id or str(c.id))[:25]
                     lines.append(f"{c.auditor_login:<20} {aid:<25} {phase}")
                 lines.extend([

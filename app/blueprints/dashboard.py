@@ -10,6 +10,87 @@ from app import db
 
 bp = Blueprint('dashboard', __name__)
 
+
+def _calc_pre_appeal_quality(cases: list) -> float:
+    """
+    Calculate Pre-Appeal Quality as (Total - AI - BI) / Total * 100.
+
+    ai_count = cases where qc2_judgement == 'AUDITOR_INCORRECT'
+    bi_count = cases where qc2_judgement == 'BOTH_INCORRECT'
+
+    Returns 0.0 when len(cases) == 0.
+    Returns a float in [0.0, 100.0].
+
+    Validates: Requirements 2.3, 2.4, 2.5
+    """
+    n = len(cases)
+    if n == 0:
+        return 0.0
+    ai_count = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
+    bi_count = sum(1 for c in cases if c.qc2_judgement == 'BOTH_INCORRECT')
+    return round((n - ai_count - bi_count) / n * 100, 1)
+
+
+def _calc_post_appeal_quality(cases: list) -> float:
+    """
+    Calculate Post-Appeal/Final Quality.
+
+    # TODO: replace with confirmed formula
+    Placeholder returning 0.0 until formula is confirmed.
+
+    Validates: Requirements 9.1, 9.2
+    """
+    return 0.0
+
+
+def _calc_qc_override_rate(cases: list) -> float:
+    """
+    Calculate QC Override Rate.
+
+    Numerator:   cases where manager_action_type IN ('approve', 'approve_edit')
+                 AND CaseLifecycle.final_judgement = 'Rejected'
+    Denominator: cases where manager_action_type IN ('approve', 'approve_edit')
+
+    Returns 0.0 when denominator is zero.
+    Returns a float in [0.0, 100.0].
+
+    Validates: Requirements 9.3, 9.4, 9.5
+    """
+    from app.models import CaseLifecycle
+
+    manager_approved = [
+        c for c in cases
+        if c.manager_action_type in ('approve', 'approve_edit')
+    ]
+    denominator = len(manager_approved)
+    if denominator == 0:
+        return 0.0
+
+    # Build a set of (address_id, audit_date, auditor_login) keys for approved cases
+    approved_keys = {
+        (c.address_id, c.audit_date, c.auditor_login)
+        for c in manager_approved
+        if c.address_id and c.audit_date and c.auditor_login
+    }
+
+    if not approved_keys:
+        return 0.0
+
+    # Query CaseLifecycle rows for these cases where final_judgement = 'Rejected'
+    address_ids = list({k[0] for k in approved_keys})
+    rejected_lifecycles = CaseLifecycle.query.filter(
+        CaseLifecycle.address_id.in_(address_ids),
+        CaseLifecycle.final_judgement == 'Rejected',
+    ).all()
+
+    # Count only those whose full composite key is in our approved set
+    numerator = sum(
+        1 for lc in rejected_lifecycles
+        if (lc.address_id, lc.audit_date, lc.auditor_login) in approved_keys
+    )
+
+    return round(numerator / denominator * 100, 1)
+
 # Task 7.1: ordered column lists for manager and auditor views
 MANAGER_TABLE_COLS = [
     'address_id','audit_date','auditor_login',
@@ -28,6 +109,8 @@ MANAGER_TABLE_COLS = [
     'auditor_suggested_dp','auditor_suggested_re','qc1_suggested_dp','qc1_suggested_re',
     'qc2_queueid','a_appeal_timestamp','qcincorrectreason','qcincorrectsubreason',
 ]
+# Note: auditor_reappeal_judgement, auditor_reappeal_final_judgement, auditor_reappeal_call_remarks
+# removed per rdr-replan (requirements 7.16, 7.17)
 
 AUDITOR_TABLE_COLS = [
     'address_id','audit_date','auditor_login',
@@ -47,6 +130,8 @@ AUDITOR_TABLE_COLS = [
     'qc1_suggested_dp','qc1_suggested_re','qc2_queueid','a_appeal_timestamp',
     'qcincorrectreason','qcincorrectsubreason',
 ]
+# Note: auditor_reappeal_judgement, auditor_reappeal_final_judgement, auditor_reappeal_call_remarks
+# removed per rdr-replan (requirements 7.18, 7.19)
 
 
 # Task 7.2: compute visible columns based on role and columns present in upload
@@ -107,7 +192,6 @@ def _apply_filters(cases, args):
     resol     = args.get('f_resolution', '').strip()
     acl       = args.get('f_acl', '').strip()
     appeal    = args.get('f_appeal', '').lower().strip()
-    reappeal  = args.get('f_reappeal', '').lower().strip()
     criticality = args.get('f_criticality', '').strip()
     week      = args.get('f_week', '').strip()
 
@@ -138,8 +222,6 @@ def _apply_filters(cases, args):
         cases = [c for c in cases if (c.ops_acl or '') == acl]
     if appeal:
         cases = [c for c in cases if (c.auditor_appeal_judgement or '').lower() == appeal]
-    if reappeal:
-        cases = [c for c in cases if (c.auditor_reappeal_judgement or '').lower() == reappeal]
     if criticality:
         cases = [c for c in cases if (c.criticality or '') == criticality]
     if week:
@@ -161,13 +243,11 @@ def _apply_filters(cases, args):
     # Post-Appeal filter: correct = appeal was won (overturned), incorrect = still marked incorrect
     if post_appeal == 'correct':
         cases = [c for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and (
-            (c.qc2_appeal_judgement or '').lower() == 'valid' or
-            (c.auditor_reappeal_final_judgement or '').lower() in ('auditor correct', 'both correct')
+            (c.qc2_appeal_judgement or '').lower() == 'valid'
         )]
     elif post_appeal == 'incorrect':
         cases = [c for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and not (
-            (c.qc2_appeal_judgement or '').lower() == 'valid' or
-            (c.auditor_reappeal_final_judgement or '').lower() in ('auditor correct', 'both correct')
+            (c.qc2_appeal_judgement or '').lower() == 'valid'
         )]
     if from_d:
         cases = [c for c in cases if (c.audit_date or '')[:10] >= from_d]
@@ -198,8 +278,6 @@ def _apply_filters(cases, args):
         cases = [c for c in cases if (c.sla_status or 'pending') == 'pending']
     elif sla_tab == 'appealed':
         cases = [c for c in cases if c.sla_status == 'appealed']
-    elif sla_tab == 'reappealed':
-        cases = [c for c in cases if c.sla_status == 'reappealed']
     elif sla_tab == 'no_action':
         cases = [c for c in cases if c.sla_status == 'no_action' and (c.auditor_action_type or '') != 'sla_breached']
     elif sla_tab == 'mgr_review':
@@ -219,7 +297,6 @@ def _build_stats(cases):
     ai  = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
     bi  = sum(1 for c in cases if c.qc2_judgement == 'BOTH_INCORRECT')
     ap  = sum(1 for c in cases if (c.auditor_appeal_judgement or '').lower() == 'yes')
-    re  = sum(1 for c in cases if (c.auditor_reappeal_judgement or '').lower() == 'yes')
     geo = sum(1 for c in cases if 'geofence' in (c.qc2_reason or '').lower())
 
     reason_counts  = Counter(c.qc2_reason or '(blank)' for c in cases)
@@ -229,7 +306,6 @@ def _build_stats(cases):
 
     auditor_counts    = Counter(c.auditor_login for c in cases)
     auditor_appeals   = Counter(c.auditor_login for c in cases if (c.auditor_appeal_judgement or '').lower() == 'yes')
-    auditor_reappeals = Counter(c.auditor_login for c in cases if (c.auditor_reappeal_judgement or '').lower() == 'yes')
     auditor_acl       = {c.auditor_login: c.ops_acl for c in cases}
 
     leaderboard = []
@@ -238,7 +314,6 @@ def _build_stats(cases):
             'name':     aud,
             'reverts':  cnt,
             'appeals':  auditor_appeals.get(aud, 0),
-            'reappeals':auditor_reappeals.get(aud, 0),
             'rate':     round(cnt / n * 100, 1) if n else 0,
             'acl':      (auditor_acl.get(aud) or '').replace('RDR_GEOSPATIAL_', ''),
         })
@@ -275,21 +350,17 @@ def _build_stats(cases):
     ]
 
     total_errors = ai + bi
-    pre_appeal_correct = n - total_errors
-    pre_appeal_quality = round((pre_appeal_correct / n * 100), 1) if n else 0
+    pre_appeal_quality = _calc_pre_appeal_quality(cases)
+    post_appeal_quality = _calc_post_appeal_quality(cases)
+    qc_override_rate = _calc_qc_override_rate(cases)
 
     appealed_count = sum(1 for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and (c.auditor_appeal_judgement or '').lower() == 'yes')
     did_not_appeal_count = sum(1 for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and (c.auditor_appeal_judgement or '').lower() == 'no')
     unactioned_incorrect_count = total_errors - appealed_count - did_not_appeal_count
 
-    correct_appeals = sum(1 for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and ((c.qc2_appeal_judgement or '').lower() == 'valid' or (c.auditor_reappeal_final_judgement or '').lower() in ('auditor correct', 'both correct')))
-    
-    post_appeal_quality = round(((pre_appeal_correct + correct_appeals) / n * 100), 1) if n else 0
-
     # SLA cycle stats
     sla_pending          = sum(1 for c in cases if (c.sla_status or 'pending') == 'pending')
     sla_appealed         = sum(1 for c in cases if c.sla_status == 'appealed')
-    sla_reappealed       = sum(1 for c in cases if c.sla_status == 'reappealed')
     sla_no_action        = sum(1 for c in cases if c.sla_status == 'no_action' and (c.auditor_action_type or '') != 'sla_breached')
     sla_breached_aud     = sum(1 for c in cases if c.cycle_stage == 'sla_breached_auditor')
     mgr_pending_review   = sum(1 for c in cases if c.manager_sla_status == 'pending')
@@ -306,15 +377,14 @@ def _build_stats(cases):
         'unactioned_incorrect_count': unactioned_incorrect_count,
         'pre_appeal_quality': pre_appeal_quality,
         'post_appeal_quality': post_appeal_quality,
+        'qc_override_rate': qc_override_rate,
         'auditor_incorrect': ai,
         'both_incorrect': bi,
         'appeals': ap,
-        'reappeals': re,
         'geofence': geo,
         'ai_pct':     round(ai / n * 100, 1) if n else 0,
         'bi_pct':     round(bi / n * 100, 1) if n else 0,
         'appeal_pct': round(ap / n * 100, 1) if n else 0,
-        'reapp_pct':  round(re / ap * 100, 1) if ap else 0,
         'geo_pct':    round(geo / n * 100, 1) if n else 0,
         'reason_labels': [r[0] for r in top_reasons],
         'reason_data':   [r[1] for r in top_reasons],
@@ -331,7 +401,6 @@ def _build_stats(cases):
         # SLA cycle stats
         'sla_pending':         sla_pending,
         'sla_appealed':        sla_appealed,
-        'sla_reappealed':      sla_reappealed,
         'sla_no_action':       sla_no_action,
         'sla_breached_aud':    sla_breached_aud,
         'mgr_pending_review':  mgr_pending_review,
@@ -365,7 +434,6 @@ def _build_filter_options(all_cases):
         'resolutions': sorted(set(c.auditresolution or '' for c in all_cases if c.auditresolution)),
         'acls':        sorted(set(c.ops_acl or '' for c in all_cases if c.ops_acl)),
         'appeals':     sorted(set(c.auditor_appeal_judgement or '' for c in all_cases if c.auditor_appeal_judgement)),
-        'reappeals':   sorted(set(c.auditor_reappeal_judgement or '' for c in all_cases if c.auditor_reappeal_judgement)),
         'criticalities':sorted(set(c.criticality or '' for c in all_cases if c.criticality)),
         'weeks':       weeks_sorted,
         'months':      months_sorted,
@@ -381,11 +449,9 @@ def _mgr_drill(cases, mgr_full_name):
     top_reasons   = reason_counts.most_common(7)
     ap_y = sum(1 for c in rows if (c.auditor_appeal_judgement or '').lower() == 'yes')
     ap_n = sum(1 for c in rows if (c.auditor_appeal_judgement or '').lower() == 'no')
-    re   = sum(1 for c in rows if (c.auditor_reappeal_judgement or '').lower() == 'yes')
 
     aud_cnt = Counter(c.auditor_login for c in rows)
     aud_ap  = Counter(c.auditor_login for c in rows if (c.auditor_appeal_judgement or '').lower() == 'yes')
-    aud_re  = Counter(c.auditor_login for c in rows if (c.auditor_reappeal_judgement or '').lower() == 'yes')
     total   = len(rows)
 
     lb = []
@@ -394,14 +460,13 @@ def _mgr_drill(cases, mgr_full_name):
             'name':     aud,
             'reverts':  cnt,
             'appeals':  aud_ap.get(aud, 0),
-            'reappeals':aud_re.get(aud, 0),
             'rate':     round(cnt / total * 100, 1) if total else 0,
         })
 
     return {
         'reason_labels': [r[0] for r in top_reasons],
         'reason_data':   [r[1] for r in top_reasons],
-        'appeal_data':   [ap_y, ap_n, re],
+        'appeal_data':   [ap_y, ap_n],
         'leaderboard':   lb,
         'total':         total,
         'auditor_count': len(aud_cnt),

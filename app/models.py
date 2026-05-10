@@ -46,6 +46,7 @@ class Upload(db.Model):
     upload_type  = db.Column(db.String(20), nullable=True)  # phase1 | phase2 | mix
 
     archive_warned_at = db.Column(db.DateTime, nullable=True)
+    remarks_excel_posted_at = db.Column(db.DateTime, nullable=True)
 
     uploader = db.relationship('User', foreign_keys=[uploaded_by])
 
@@ -93,9 +94,6 @@ class RevertCase(db.Model):
     # Appeals
     auditor_appeal_judgement        = db.Column(db.String(20), nullable=True)
     qc2_appeal_judgement            = db.Column(db.String(20), nullable=True)
-    auditor_reappeal_judgement      = db.Column(db.String(20), nullable=True)
-    auditor_reappeal_final_judgement= db.Column(db.String(64), nullable=True)
-    auditor_reappeal_call_remarks   = db.Column(db.Text, nullable=True)
 
     # Geofence
     aud_current_geofence    = db.Column(db.String(20), nullable=True)
@@ -161,14 +159,12 @@ class RevertCase(db.Model):
     auditor_action_type         = db.Column(db.String(20), nullable=True)
     # Separate remark fields per cycle stage
     auditor_appeal_submitted_remarks   = db.Column(db.Text, nullable=True)  # Appeal step
-    auditor_reappeal_submitted_remarks = db.Column(db.Text, nullable=True)  # Re-Appeal step
     auditor_submitted_remarks          = db.Column(db.Text, nullable=True)  # legacy / current step
     manager_sla_deadline        = db.Column(db.DateTime, nullable=True)
     manager_sla_status          = db.Column(db.String(20), nullable=True)
     manager_action_at           = db.Column(db.DateTime, nullable=True)
     manager_action_type         = db.Column(db.String(20), nullable=True)
     manager_appeal_review_remarks   = db.Column(db.Text, nullable=True)   # Manager response to Appeal
-    manager_reappeal_review_remarks = db.Column(db.Text, nullable=True)   # Manager response to Re-Appeal
     manager_review_remarks          = db.Column(db.Text, nullable=True)   # legacy / current step
     manager_rejection_remarks       = db.Column(db.Text, nullable=True)   # Manager rejection reason
     # Cycle stage: appeal_pending | appeal_reviewed | reappeal_pending | reappeal_reviewed | closed
@@ -276,17 +272,6 @@ class CaseLifecycle(db.Model):
     phase1_manager_remarks = db.Column(db.Text, nullable=True)
     phase1_manager_rejection_remarks = db.Column(db.Text, nullable=True)
 
-    # Phase 2 fields (only populated if case enters phase 2)
-    phase2_upload_id    = db.Column(db.Integer, db.ForeignKey('upload.id'), nullable=True)
-    phase2_sla_deadline = db.Column(db.DateTime, nullable=True)
-    phase2_auditor_action = db.Column(db.String(30), nullable=True)  # reappeal | no_action | sla_breached
-    phase2_auditor_action_at = db.Column(db.DateTime, nullable=True)
-    phase2_auditor_remarks = db.Column(db.Text, nullable=True)
-    phase2_manager_action = db.Column(db.String(30), nullable=True)
-    phase2_manager_action_at = db.Column(db.DateTime, nullable=True)
-    phase2_manager_remarks = db.Column(db.Text, nullable=True)
-    phase2_manager_rejection_remarks = db.Column(db.Text, nullable=True)
-
     created_at          = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at          = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -298,7 +283,7 @@ class CaseLifecycle(db.Model):
     )
 
     def __repr__(self):
-        return f'<CaseLifecycle {self.address_id} {self.audit_date} {self.auditor_login} phase={self.current_phase}>'
+        return f'<CaseLifecycle {self.address_id} {self.audit_date} {self.auditor_login}>'
 
 
 class CaseVersionHistory(db.Model):

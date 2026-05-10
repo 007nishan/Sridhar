@@ -1,5 +1,5 @@
 @echo off
-title RDR Dashboard — Starting Up
+title RDR Dashboard - Starting Up
 color 0A
 cls
 
@@ -12,28 +12,15 @@ echo.
 :: Change to the script's directory
 cd /d "%~dp0"
 
-:: ── Step 1: Python check + Auto-Install ──────────
+:: ── Step 1: Python check ──────────────────────────
 echo  [1/5] Checking for Python...
 python --version >nul 2>&1
 if %errorlevel% neq 0 (
-    echo         Python not found. Attempting auto-install via winget...
-    winget install --id Python.Python.3 --silent --accept-package-agreements --accept-source-agreements
-    if %errorlevel% neq 0 (
-        echo  [ERROR] Auto-install failed. Please install Python manually from:
-        echo          https://www.python.org/downloads/
-        echo          Make sure to tick "Add Python to PATH" during install.
-        pause
-        exit /b 1
-    )
-    echo         Python installed. Refreshing PATH...
-    :: Refresh PATH so python is available in this session
-    for /f "tokens=*" %%A in ('where python 2^>nul') do set "PYTHON_PATH=%%A"
-    if "%PYTHON_PATH%"=="" (
-        echo  [NOTE] Python was installed but PATH needs a restart.
-        echo         Please close this window and double-click the shortcut again.
-        pause
-        exit /b 0
-    )
+    echo  [ERROR] Python not found. Please install Python from:
+    echo          https://www.python.org/downloads/
+    echo          Make sure to tick "Add Python to PATH" during install.
+    pause
+    exit /b 1
 )
 echo         OK - Python found.
 
@@ -76,7 +63,25 @@ set FLASK_APP=run.py
 flask db upgrade >nul 2>&1
 echo         OK - Database ready.
 
-:: ── Launch ───────────────────────────────────────
+:: ── ngrok: expose Flask for Power Automate testing ──
+echo.
+echo  [ngrok] Starting ngrok tunnel...
+set "NGROK_EXE=%LOCALAPPDATA%\ngrok\ngrok.exe"
+start "ngrok tunnel" "%NGROK_EXE%" http --domain=banister-untwist-earache.ngrok-free.dev 5000
+timeout /t 4 /nobreak >nul
+echo.
+echo  ================================================
+echo    ngrok tunnel started (permanent domain):
+echo    https://banister-untwist-earache.ngrok-free.dev
+echo.
+echo    Power Automate endpoint:
+echo    https://banister-untwist-earache.ngrok-free.dev/api/bot/ingest-upload
+echo  ================================================
+echo.
+echo https://banister-untwist-earache.ngrok-free.dev > ngrok_url.txt
+echo  [ngrok] URL saved to ngrok_url.txt
+
+:: ── Launch Flask ──────────────────────────────────
 echo.
 echo  ================================================
 echo    Launching RDR Dashboard on http://127.0.0.1:5000
@@ -84,13 +89,11 @@ echo    Do NOT close this window while using the app.
 echo  ================================================
 echo.
 
-:: Wait 3 seconds for Flask to boot, then open browser
 start /min "" cmd /c "timeout /t 3 /nobreak >nul && start http://127.0.0.1:5000"
 
-:: Start Flask server
 python run.py
 
-:: If we reach here, Flask exited
 echo.
 echo  RDR Dashboard has stopped.
+taskkill /f /im ngrok.exe >nul 2>&1
 pause

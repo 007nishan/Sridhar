@@ -25,8 +25,7 @@ KNOWN_COLUMNS = frozenset({
     'qc2_sub_reason', 'qc2_remarks', 'qc2_map_source', 'qc2_pod',
     'auditresolution', 'qc2_dp_lat', 'qc2_dp_long', 'qc2_re_lat', 'qc2_re_long',
     'auditor_appeal_judgement', 'qc2_appeal_judgement',
-    'auditor_reappeal_judgement', 'auditor_reappeal_final_judgement',
-    'auditor_reappeal_call_remarks', 'aud_current_geofence', 'aud_updated_geofence',
+    'aud_current_geofence', 'aud_updated_geofence',
     'geofence_reduction_25m', 'geofence_creation_25m',
     'suggestedgeocodepredp', 'suggestedgeocodepre', 'dhdecoded',
     'criticality', 'week',
@@ -96,21 +95,10 @@ CHUNK_SIZE = 500  # rows per DB commit batch
 UPSERT_COMPARE_FIELDS = [
     'qc2_judgement', 'qc2_reason', 'qc2_sub_reason', 'qc2_remarks', 'qc2_map_source',
     'qc2_pod', 'auditresolution', 'qc2_dp_lat', 'qc2_dp_long', 'qc2_re_lat', 'qc2_re_long',
-    'auditor_appeal_judgement', 'qc2_appeal_judgement', 'auditor_reappeal_judgement',
-    'auditor_reappeal_final_judgement', 'auditor_reappeal_call_remarks',
+    'auditor_appeal_judgement', 'qc2_appeal_judgement',
     'aud_current_geofence', 'aud_updated_geofence', 'criticality', 'week',
     'critical_score', 'disagreement_type', 'remarks', 'manager',
 ]
-
-
-def _detect_phase(row_dict, col):
-    """Detect if a row is Phase 1 or Phase 2 based on appeal fields."""
-    appeal_judgement = col(row_dict, 'auditor_appeal_judgement')
-    reappeal_judgement = col(row_dict, 'auditor_reappeal_judgement')
-    # Phase 2: has appeal data but blank re-appeal data
-    if appeal_judgement and not reappeal_judgement:
-        return 'phase2'
-    return 'phase1'
 
 
 def _allowed(filename):
@@ -146,9 +134,6 @@ def _build_revert_case_kwargs(row_dict, col, upload_id, upload_obj, manager_val,
         qc2_re_long=col(row_dict, 'qc2_re_long'),
         auditor_appeal_judgement=col(row_dict, 'auditor_appeal_judgement').lower(),
         qc2_appeal_judgement=col(row_dict, 'qc2_appeal_judgement').lower(),
-        auditor_reappeal_judgement=col(row_dict, 'auditor_reappeal_judgement').lower(),
-        auditor_reappeal_final_judgement=col(row_dict, 'auditor_reappeal_final_judgement'),
-        auditor_reappeal_call_remarks=col(row_dict, 'auditor_reappeal_call_remarks'),
         aud_current_geofence=col(row_dict, 'aud_current_geofence'),
         aud_updated_geofence=col(row_dict, 'aud_updated_geofence'),
         geofence_reduction_25m=col(row_dict, 'geofence_reduction_25m'),
@@ -205,7 +190,7 @@ def _build_revert_case_kwargs(row_dict, col, upload_id, upload_obj, manager_val,
     )
 
 
-def _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, row_phase, revert_case_id):
+def _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, revert_case_id):
     """
     Upsert a CaseLifecycle row for the given case key.
     Returns 'closed' if the case is already closed (skip), else None.
@@ -235,24 +220,12 @@ def _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, ro
     if lc.is_closed:
         return 'closed'
 
-    # Existing open lifecycle
-    if lc.current_phase == 'phase1' and row_phase == 'phase2':
-        # Promote to phase 2
-        lc.current_phase = 'phase2'
-        lc.phase2_upload_id = upload_id
-        lc.phase2_sla_deadline = sla_deadline
-        # Also reset the RevertCase deadline
-        rc = RevertCase.query.get(revert_case_id)
-        if rc:
-            rc.sla_deadline = sla_deadline
-            rc.sla_status = 'pending'
-
     # Always update the pointer to the latest RevertCase row
     lc.revert_case_id = revert_case_id
     return None
 
 
-def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_type=None):
+def _stream_parse_and_insert(filepath, upload_id, upload_obj):
     """
     Stream-parse the Excel file row by row using openpyxl read_only mode.
     Implements upsert logic: update existing rows, insert new ones.
@@ -263,7 +236,6 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
         filepath: Path to the Excel file
         upload_id: ID of the Upload row
         upload_obj: The Upload object (needed for sla_deadline calculation)
-        declared_upload_type: 'phase1' | 'phase2' | 'mix' | None
     """
     wb = openpyxl.load_workbook(filepath, read_only=True, data_only=True)
     ws = wb['Table Data'] if 'Table Data' in wb.sheetnames else wb[wb.sheetnames[0]]
@@ -295,57 +267,6 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
             if v is not None and str(v).strip():
                 return str(v).strip()
         return ''
-
-    # ── Phase mismatch detection: scan first 100 rows ────────────────────────
-    phase1_count = 0
-    phase2_count = 0
-    preview_rows = []
-    for raw_row in rows_iter:
-        row_dict = dict(zip(headers, raw_row))
-        judgement = col(row_dict, 'qc2_judgement').upper()
-        if judgement not in JUDGEMENTS:
-            continue
-        auditor = col(row_dict, 'auditor_login').lower()
-        if not auditor:
-            continue
-        detected = _detect_phase(row_dict, col)
-        if detected == 'phase2':
-            phase2_count += 1
-        else:
-            phase1_count += 1
-        preview_rows.append(raw_row)
-        if len(preview_rows) >= 100:
-            break
-
-    # Check mismatch if declared type is not 'mix'
-    if declared_upload_type and declared_upload_type != 'mix' and (phase1_count + phase2_count) > 0:
-        total_preview = phase1_count + phase2_count
-        if declared_upload_type == 'phase1':
-            mismatch_pct = phase2_count / total_preview * 100
-        else:  # phase2
-            mismatch_pct = phase1_count / total_preview * 100
-
-        if mismatch_pct > 10:
-            # Store mismatch info in session for confirmation page
-            try:
-                session['phase_mismatch'] = {
-                    'declared': declared_upload_type,
-                    'phase1_count': phase1_count,
-                    'phase2_count': phase2_count,
-                    'mismatch_pct': round(mismatch_pct, 1),
-                    'upload_id': upload_id,
-                }
-            except Exception:
-                pass
-            wb.close()
-            return None, None, None, columns_present, None, None, None  # signal mismatch
-
-    # ── Re-open file for full parse (we consumed the iterator above) ─────────
-    wb.close()
-    wb = openpyxl.load_workbook(filepath, read_only=True, data_only=True)
-    ws = wb['Table Data'] if 'Table Data' in wb.sheetnames else wb[wb.sheetnames[0]]
-    rows_iter = ws.iter_rows(values_only=True)
-    next(rows_iter, None)  # skip header row
 
     total_rows = 0
     auditors = set()
@@ -382,7 +303,6 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
             dates.append(audit_date)
 
         manager_val = col(row_dict, 'manager') if has_manager_col else 'sowkatta'
-        row_phase = _detect_phase(row_dict, col)
 
         # ── Upsert RevertCase ────────────────────────────────────────────────
         existing = RevertCase.query.filter_by(
@@ -415,7 +335,7 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
                 duplicate_count += 1
                 revert_case_id = existing.id
                 # Still upsert lifecycle pointer
-                result = _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, row_phase, revert_case_id)
+                result = _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, revert_case_id)
                 if result == 'closed':
                     closed_case_count += 1
                 commit_counter += 1
@@ -427,16 +347,6 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
             # Update existing row
             for field, vals in changed.items():
                 setattr(existing, field, vals['new'])
-
-            # Reset SLA deadline for Phase 2 upserts (open cases only)
-            lc_check = CaseLifecycle.query.filter_by(
-                address_id=address_id,
-                audit_date=audit_date,
-                auditor_login=auditor
-            ).first()
-            if row_phase == 'phase2' and not (lc_check and lc_check.is_closed):
-                existing.sla_deadline = upload_obj.uploaded_at + timedelta(hours=48)
-                existing.sla_status = 'pending'
 
             existing.upload_id = upload_id
             revert_case_id = existing.id
@@ -453,7 +363,7 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj, declared_upload_ty
             db.session.add(history)
 
         # ── Upsert CaseLifecycle ─────────────────────────────────────────────
-        result = _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, row_phase, revert_case_id)
+        result = _upsert_lifecycle(upload_id, upload_obj, address_id, audit_date, auditor, revert_case_id)
         if result == 'closed':
             closed_case_count += 1
 
@@ -526,9 +436,6 @@ def index():
             return redirect(request.url)
 
         upload_type = request.form.get('upload_type', '').strip() or None
-        if not upload_type:
-            flash('Please select a file type (Phase 1, Phase 2, or Mix).', 'error')
-            return redirect(request.url)
 
         filename = secure_filename(f.filename)
         filepath = get_storage().save(filename, f)
@@ -546,7 +453,7 @@ def index():
         db.session.flush()  # get upload.id before inserting cases
 
         try:
-            result = _stream_parse_and_insert(filepath, upload.id, upload, declared_upload_type=upload_type)
+            result = _stream_parse_and_insert(filepath, upload.id, upload)
         except Exception as e:
             db.session.rollback()
             try:
@@ -557,11 +464,6 @@ def index():
             return redirect(request.url)
 
         row_count, auditor_count, date_range, columns_present, duplicate_count, missing_key_rows, closed_case_count = result
-
-        # Phase mismatch detected — redirect to confirmation page
-        if row_count is None:
-            db.session.commit()  # save the upload row so confirm page can reference it
-            return redirect(url_for('upload.confirm_phase'))
 
         if row_count == 0:
             db.session.rollback()
@@ -661,7 +563,7 @@ def confirm_phase():
             upload.upload_type = 'mix'
 
             try:
-                result = _stream_parse_and_insert(filepath, upload.id, upload, declared_upload_type='mix')
+                result = _stream_parse_and_insert(filepath, upload.id, upload)
             except Exception as e:
                 db.session.rollback()
                 session.pop('phase_mismatch', None)

@@ -171,15 +171,6 @@
     </div>
 
     <div class="fg">
-      <label>Re-Appeal</label>
-      <select class="f-sel" name="f_reappeal" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All</option>
-        <option value="yes" {% if args.get('f_reappeal','') == 'yes' %}selected{% endif %}>Yes</option>
-        <option value="no" {% if args.get('f_reappeal','') == 'no' %}selected{% endif %}>No</option>
-      </select>
-    </div>
-
-    <div class="fg">
       <label>Criticality</label>
       <select class="f-sel" name="f_criticality" onchange="document.getElementById('filter-form').submit()">
         <option value="">All</option>
@@ -292,12 +283,9 @@
           {% endif %}
           {# 5 SLA cycle columns — always shown #}
           <th style="min-width:120px;white-space:nowrap">Auditor Action</th>
-          <th style="min-width:110px;white-space:nowrap">Phase</th>
           <th style="min-width:130px;white-space:nowrap">Manager Decision</th>
           <th style="min-width:160px;white-space:nowrap">Appeal Remarks</th>
-          <th style="min-width:160px;white-space:nowrap">Re-Appeal Remarks</th>
           <th style="min-width:160px;white-space:nowrap">Mgr Appeal Remarks</th>
-          <th style="min-width:160px;white-space:nowrap">Mgr Re-Appeal Remarks</th>
           <th style="min-width:160px;white-space:nowrap">Final Judgement</th>
           {# Task 10.1: dynamic column headers from visible_cols #}
           {% if visible_cols is defined and visible_cols %}
@@ -317,9 +305,8 @@
             <th onclick="sortTable(8)">QC2 Reason <span class="sa">↕</span></th>
             <th onclick="sortTable(9)">Sub Reason <span class="sa">↕</span></th>
             <th onclick="sortTable(10)">Appeal <span class="sa">↕</span></th>
-            <th onclick="sortTable(11)">Re-Appeal <span class="sa">↕</span></th>
-            <th onclick="sortTable(12)">Criticality <span class="sa">↕</span></th>
-            <th onclick="sortTable(13)">Week <span class="sa">↕</span></th>
+            <th onclick="sortTable(11)">Criticality <span class="sa">↕</span></th>
+            <th onclick="sortTable(12)">Week <span class="sa">↕</span></th>
           {% endif %}
         </tr>
       </thead>
@@ -364,8 +351,8 @@
             <span class="sla-timer" data-sla-ms="{{ c.sla_deadline | utc_ms }}" data-sla-status="{{ c.sla_status or 'pending' }}">—</span>
           </td>
           <td class="manager-action-cell" onclick="event.stopPropagation()">
-            {# Manager sees Review button when auditor has appealed/reappealed #}
-            {% if c.sla_status in ('appealed', 'reappealed') and c.manager_sla_status == 'pending' %}
+            {# Manager sees Review button when auditor has appealed #}
+            {% if c.sla_status in ('appealed',) and c.manager_sla_status == 'pending' %}
             <button class="btn-take-action" onclick="event.stopPropagation();openReviewModal({{ loop.index0 }})">Review</button>
             <span class="sla-timer mgr-sla-timer" data-sla-ms="{{ c.manager_sla_deadline | utc_ms }}" data-sla-status="{{ c.manager_sla_status or '' }}">—</span>
             {% elif c.manager_sla_status in ('approved', 'approved_edited', 'rejected') %}
@@ -392,21 +379,10 @@
             <span style="color:var(--red);font-size:10px;font-weight:700">🔴 SLA Breached</span>
             {% elif c.auditor_action_type == 'appeal' %}
             <span class="badge yes">📣 Appealed</span>
-            {% elif c.auditor_action_type == 'reappeal' %}
-            <span class="badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(124,58,237,.2)">🔄 Re-Appealed</span>
             {% elif c.auditor_action_type == 'no_action' %}
             <span class="badge no">✅ No Appeal</span>
             {% else %}
             <span style="color:var(--text-dim);font-size:10px">⏳ Pending</span>
-            {% endif %}
-          </td>
-          {# Phase column #}
-          <td onclick="event.stopPropagation()" style="white-space:nowrap">
-            {% set lc_phase = lc.current_phase if lc else 'phase1' %}
-            {% if lc_phase == 'phase2' %}
-            <span class="badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(124,58,237,.2)">Phase 2 — Re-Appeal</span>
-            {% else %}
-            <span class="badge" style="background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2)">Phase 1 — Appeal</span>
             {% endif %}
           </td>
           {# Manager decision badge #}
@@ -426,14 +402,8 @@
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.auditor_appeal_submitted_remarks or '' }}">
             {{ c.auditor_appeal_submitted_remarks or '—' }}
           </td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.auditor_reappeal_submitted_remarks or '' }}">
-            {{ c.auditor_reappeal_submitted_remarks or '—' }}
-          </td>
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.manager_appeal_review_remarks or c.manager_rejection_remarks or '' }}">
             {{ c.manager_appeal_review_remarks or c.manager_rejection_remarks or '—' }}
-          </td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ c.manager_reappeal_review_remarks or c.manager_rejection_remarks or '' }}">
-            {{ c.manager_reappeal_review_remarks or c.manager_rejection_remarks or '—' }}
           </td>
           <td onclick="event.stopPropagation()" style="white-space:nowrap">
             {% if lc and lc.final_judgement %}{{ lc.final_judgement }}{% else %}—{% endif %}
@@ -469,13 +439,6 @@
             <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis" title="{{ c.qc2_sub_reason or '' }}">{{ c.qc2_sub_reason or '—' }}</td>
             <td>
               {% if c.auditor_appeal_judgement == 'yes' %}
-              <span class="badge yes">YES</span>
-              {% else %}
-              <span class="badge no">NO</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if c.auditor_reappeal_judgement == 'yes' %}
               <span class="badge yes">YES</span>
               {% else %}
               <span class="badge no">NO</span>
@@ -549,7 +512,6 @@
       <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:10px">Select Action</div>
       <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
         <button class="ta-option-btn" id="ta-btn-appeal" onclick="selectTakeAction('appeal')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">📣 Appeal</button>
-        <button class="ta-option-btn" id="ta-btn-reappeal" onclick="selectTakeAction('reappeal')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">🔄 Re-Appeal</button>
         <button class="ta-option-btn" id="ta-btn-no-action" onclick="selectTakeAction('no_action')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:.15s">✅ No Appeal</button>
       </div>
 

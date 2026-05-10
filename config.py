@@ -26,3 +26,7 @@ class Config:
     ALLOWED_EXTENSIONS = {'xlsx', 'xls'}
 
     STORAGE_BACKEND = os.environ.get('STORAGE_BACKEND', 'local')
+
+    # Bot API integration (for bot-triggered file ingestion)
+    SLACK_CHANNEL_ID = os.environ.get('SLACK_CHANNEL_ID', 'C0B2FUB6AK0')
+    BOT_API_SECRET   = os.environ.get('BOT_API_SECRET', '')

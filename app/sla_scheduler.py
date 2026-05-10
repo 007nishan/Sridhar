@@ -11,10 +11,12 @@ Key changes from original:
 - All print() replaced with scheduler_logger calls
 - Structured timing log written in finally block for every job run
 """
+import json
+from io import BytesIO
 from datetime import datetime, timedelta, date
 from collections import defaultdict
 from app import db
-from app.models import RevertCase
+from app.models import RevertCase, Upload
 from app.logger import scheduler_logger
 from app.slack_notify import (
     _get_slack_client, _get_user_id, _open_dm, _send_text,
@@ -299,7 +301,7 @@ def run_manager_digest(app):
 
             # Query cases awaiting manager review
             cases = RevertCase.query.filter(
-                RevertCase.sla_status.in_(['appealed', 'reappealed']),
+                RevertCase.sla_status.in_(['appealed']),
                 RevertCase.manager_sla_status == 'pending',
                 db.or_(
                     RevertCase.manager_digest_notified_at == None,
@@ -375,4 +377,133 @@ def run_manager_digest(app):
         scheduler_logger.info(
             f'[run_manager_digest] start={start.isoformat()} end={end.isoformat()} '
             f'success={success_count} fail={fail_count}'
+        )
+
+
+def run_remarks_excel_poster(app):
+    """
+    Auditor Remarks Excel posting job (runs every 15 minutes).
+    Finds Uploads where uploaded_at + 48h < now AND remarks_excel_posted_at IS NULL.
+    For each, generates an Excel file with openpyxl, posts to Slack channel C0B2FUB6AK0,
+    and sets remarks_excel_posted_at on success.
+    """
+    start = datetime.utcnow()
+    uploads_processed = 0
+    uploads_failed = 0
+    try:
+        with app.app_context():
+            client = _get_slack_client()
+            if not client:
+                scheduler_logger.warning(
+                    '[run_remarks_excel_poster] Slack client not configured — skipping.'
+                )
+                return
+
+            now = datetime.utcnow()
+            cutoff = now - timedelta(hours=48)
+
+            # Find uploads whose 48h SLA window has expired and haven't been posted yet
+            eligible_uploads = Upload.query.filter(
+                Upload.uploaded_at < cutoff,
+                Upload.remarks_excel_posted_at == None  # noqa: E711
+            ).all()
+
+            if not eligible_uploads:
+                return
+
+            # Six action columns appended after the original columns
+            ACTION_COLS = [
+                'auditor_action_type',
+                'auditor_submitted_remarks',
+                'manager_action_type',
+                'manager_review_remarks',
+                'manager_rejection_remarks',
+                'cycle_stage',
+            ]
+
+            for upload in eligible_uploads:
+                try:
+                    # Parse columns_present (stored as JSON string or set)
+                    raw_cols = upload.columns_present
+                    if raw_cols:
+                        try:
+                            original_cols = json.loads(raw_cols)
+                        except (json.JSONDecodeError, TypeError):
+                            # Fallback: treat as comma-separated or empty
+                            original_cols = []
+                    else:
+                        original_cols = []
+
+                    # Build full column list: original + six action columns
+                    all_cols = list(original_cols) + ACTION_COLS
+
+                    # Load all RevertCase rows for this upload
+                    cases = RevertCase.query.filter_by(upload_id=upload.id).all()
+
+                    # Build Excel workbook with openpyxl
+                    try:
+                        import openpyxl
+                    except ImportError:
+                        scheduler_logger.error(
+                            '[run_remarks_excel_poster] openpyxl is not installed — cannot generate Excel.'
+                        )
+                        uploads_failed += 1
+                        continue
+
+                    wb = openpyxl.Workbook()
+                    ws = wb.active
+                    ws.title = 'Remarks'
+
+                    # Write header row
+                    ws.append(all_cols)
+
+                    # Write one row per RevertCase
+                    for case in cases:
+                        row = [getattr(case, col, '') or '' for col in all_cols]
+                        ws.append(row)
+
+                    # Save to BytesIO buffer
+                    buffer = BytesIO()
+                    wb.save(buffer)
+                    buffer.seek(0)
+
+                    # Build filename with timestamp
+                    timestamp = now.strftime('%Y-%m-%d_%H-%M-%S')
+                    filename = f"Auditor Remarks Excel \u2014 {upload.filename} \u2014 {timestamp}.xlsx"
+
+                    # Post to Slack channel C0B2FUB6AK0
+                    try:
+                        client.files_upload_v2(
+                            channels='C0B2FUB6AK0',
+                            file=buffer.getvalue(),
+                            filename=filename,
+                        )
+                        # On success: mark as posted
+                        upload.remarks_excel_posted_at = now
+                        db.session.commit()
+                        scheduler_logger.info(
+                            f'[run_remarks_excel_poster] Posted Excel for upload_id={upload.id} '
+                            f'filename="{upload.filename}"'
+                        )
+                        uploads_processed += 1
+                    except Exception as slack_err:
+                        # On Slack failure: do NOT set remarks_excel_posted_at (retry next run)
+                        scheduler_logger.error(
+                            f'[run_remarks_excel_poster] Slack upload failed for upload_id={upload.id}: {slack_err}'
+                        )
+                        uploads_failed += 1
+
+                except Exception as e:
+                    scheduler_logger.error(
+                        f'[run_remarks_excel_poster] Error processing upload_id={upload.id}: {e}'
+                    )
+                    uploads_failed += 1
+
+    except Exception as e:
+        scheduler_logger.error(f'[run_remarks_excel_poster] Job failed: {e}')
+    finally:
+        end = datetime.utcnow()
+        scheduler_logger.info(
+            f'[run_remarks_excel_poster] start={start.isoformat()} end={end.isoformat()} '
+            f'uploads_processed={uploads_processed} uploads_failed={uploads_failed}'
         )

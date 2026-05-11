@@ -34,23 +34,28 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
     login.init_app(app)
 
+    # Check if we should mount under a sub-path (e.g., /rdr/)
+    url_prefix = app.config.get('APPLICATION_ROOT', '/').rstrip('/')
+    if url_prefix == '':
+        url_prefix = None  # Root path, no prefix needed
+
     from app.blueprints.auth import bp as auth_bp
-    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(auth_bp, url_prefix=f'{url_prefix}/auth' if url_prefix else '/auth')
 
     from app.blueprints.dashboard import bp as dash_bp
-    app.register_blueprint(dash_bp)
+    app.register_blueprint(dash_bp, url_prefix=url_prefix)
 
     from app.blueprints.upload import bp as upload_bp
-    app.register_blueprint(upload_bp, url_prefix='/upload')
+    app.register_blueprint(upload_bp, url_prefix=f'{url_prefix}/upload' if url_prefix else '/upload')
 
     from app.blueprints.sla import bp as sla_bp
-    app.register_blueprint(sla_bp, url_prefix='/sla')
+    app.register_blueprint(sla_bp, url_prefix=f'{url_prefix}/sla' if url_prefix else '/sla')
 
     from app.blueprints.admin import bp as admin_bp
-    app.register_blueprint(admin_bp, url_prefix='/admin')
+    app.register_blueprint(admin_bp, url_prefix=f'{url_prefix}/admin' if url_prefix else '/admin')
 
     from app.blueprints.bot_api import bp as bot_api_bp
-    app.register_blueprint(bot_api_bp, url_prefix='/api/bot')
+    app.register_blueprint(bot_api_bp, url_prefix=f'{url_prefix}/api/bot' if url_prefix else '/api/bot')
 
     @app.before_request
     def _set_trace_id():

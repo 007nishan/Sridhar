@@ -61,10 +61,13 @@ Paste the following (adjust values as needed):
 ```ini
 SECRET_KEY=<generate-a-strong-random-key>
 FLASK_APP=run.py
+APPLICATION_ROOT=/rdr
 UPLOAD_FOLDER=/home/ubuntu/rdr-dashboard/uploads
 BOT_API_SECRET=rdr-bot-secret-2026
 SLACK_BOT_TOKEN=<your-slack-bot-token>
 ```
+
+**CRITICAL**: `APPLICATION_ROOT=/rdr` tells Flask it's running under the `/rdr/` sub-path.
 
 Save: `Ctrl+X` → `Y` → `Enter`
 
@@ -83,34 +86,12 @@ flask db upgrade
 
 ## Step 6 — Configure RDR Dashboard to run on a sub-path
 
-The RDR Dashboard needs to know it's being served under `/rdr/`.
-Add this to the `.env` file:
+The configuration is already in place:
 
-```ini
-APPLICATION_ROOT=/rdr
-```
+1. **`config.py`** reads `APPLICATION_ROOT` from `.env` (already added in Step 4)
+2. **`app/__init__.py`** has `ProxyFix` middleware to handle `X-Forwarded-Prefix` header
 
-Then update `run.py` in the rdr-dashboard to apply the prefix:
-
-```python
-# run.py  (add these two lines before app.run)
-from werkzeug.middleware.dispatcher import DispatcherMiddleware
-from werkzeug.serving import run_simple
-```
-
-Actually the cleanest approach for gunicorn is to set `APPLICATION_ROOT` in config.
-Open `config.py` in rdr-dashboard and add:
-
-```python
-APPLICATION_ROOT = os.environ.get('APPLICATION_ROOT', '/')
-```
-
-Then in `app/__init__.py`, add after `app = Flask(__name__)`:
-
-```python
-from werkzeug.middleware.proxy_fix import ProxyFix
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
-```
+No additional changes needed — the code is ready for sub-path deployment.
 
 ---
 
@@ -171,15 +152,18 @@ alongside the existing `location /` block:
 ```nginx
 # RDR Dashboard — served at /rdr/
 location /rdr/ {
-    proxy_pass         http://127.0.0.1:8001/;
-    proxy_set_header   Host              $host;
-    proxy_set_header   X-Real-IP         $remote_addr;
-    proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header   X-Forwarded-Proto $scheme;
-    proxy_set_header   X-Forwarded-Prefix /rdr;
+    rewrite ^/rdr/(.*)$ /$1 break;
+    proxy_pass http://127.0.0.1:8001;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Prefix /rdr;
     proxy_read_timeout 120s;
 }
 ```
+
+**CRITICAL**: The `X-Forwarded-Prefix /rdr` header tells Flask it's running under `/rdr/` so it can generate correct redirect URLs.
 
 Test and reload nginx:
 

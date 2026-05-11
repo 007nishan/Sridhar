@@ -10,7 +10,8 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Support running behind a reverse proxy at a sub-path (e.g. /rdr/)
-    APPLICATION_ROOT = os.environ.get('APPLICATION_ROOT', '/')
+    # Only use APPLICATION_ROOT if explicitly set in environment
+    APPLICATION_ROOT = os.environ.get('APPLICATION_ROOT', None) or '/'
 
     # Slack OAuth (for login)
     SLACK_CLIENT_ID     = os.environ.get('SLACK_CLIENT_ID', '')

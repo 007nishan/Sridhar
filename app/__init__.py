@@ -35,8 +35,10 @@ def create_app(config_class=Config):
     login.init_app(app)
 
     # Check if we should mount under a sub-path (e.g., /rdr/)
-    url_prefix = app.config.get('APPLICATION_ROOT', '/').rstrip('/')
-    if url_prefix == '':
+    url_prefix = app.config.get('APPLICATION_ROOT')
+    if url_prefix and url_prefix != '/':
+        url_prefix = url_prefix.rstrip('/')
+    else:
         url_prefix = None  # Root path, no prefix needed
 
     from app.blueprints.auth import bp as auth_bp

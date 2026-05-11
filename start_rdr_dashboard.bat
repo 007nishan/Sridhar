@@ -63,23 +63,18 @@ set FLASK_APP=run.py
 flask db upgrade >nul 2>&1
 echo         OK - Database ready.
 
-:: ── ngrok: expose Flask for Power Automate testing ──
-echo.
-echo  [ngrok] Starting ngrok tunnel...
-set "NGROK_EXE=%LOCALAPPDATA%\ngrok\ngrok.exe"
-start "ngrok tunnel" "%NGROK_EXE%" http --domain=banister-untwist-earache.ngrok-free.dev 5000
-timeout /t 4 /nobreak >nul
+:: ── Launch OneDrive Watcher ──────────────────────
 echo.
 echo  ================================================
-echo    ngrok tunnel started (permanent domain):
-echo    https://banister-untwist-earache.ngrok-free.dev
-echo.
-echo    Power Automate endpoint:
-echo    https://banister-untwist-earache.ngrok-free.dev/api/bot/ingest-upload
+echo    Starting OneDrive / SharePoint Watcher
+echo    Watching: C:\Users\nishanrh\OneDrive - amazon.com\Dummy Revert Dashboard
 echo  ================================================
 echo.
-echo https://banister-untwist-earache.ngrok-free.dev > ngrok_url.txt
-echo  [ngrok] URL saved to ngrok_url.txt
+
+set "WATCHER_DIR=%~dp0bot-reference\slack-file-bot"
+start "OneDrive Watcher" cmd /k "cd /d "%WATCHER_DIR%" && python sharepoint_watcher.py"
+timeout /t 2 /nobreak >nul
+echo  [OneDrive Watcher] Started in background window.
 
 :: ── Launch Flask ──────────────────────────────────
 echo.
@@ -95,5 +90,4 @@ python run.py
 
 echo.
 echo  RDR Dashboard has stopped.
-taskkill /f /im ngrok.exe >nul 2>&1
 pause

@@ -19,6 +19,10 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
+    # Support running behind a reverse proxy at a sub-path (e.g. /rdr/)
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
     if not app.config.get('BOT_API_SECRET'):
         logging.getLogger(__name__).warning(
             '[config] BOT_API_SECRET is not set — bot API endpoints will reject all requests'

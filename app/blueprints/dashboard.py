@@ -13,34 +13,51 @@ bp = Blueprint('dashboard', __name__)
 
 def _calc_pre_appeal_quality(cases: list) -> float:
     """
-    Calculate Pre-Appeal Quality as (Total - AI - BI) / Total * 100.
+    Calculate Pre-Appeal Quality.
 
-    ai_count = cases where qc2_judgement == 'AUDITOR_INCORRECT'
-    bi_count = cases where qc2_judgement == 'BOTH_INCORRECT'
+    Formula (from Auditor-Week Excel sheet):
+        Pre-Appeal Quality = (Qc'd cases - pre_incorrect) / Qc'd cases * 100
+
+    Where:
+        pre_incorrect = cases where qc2_judgement == 'AUDITOR_INCORRECT' only.
+        BOTH_INCORRECT is treated as pre_correct (auditor not solely at fault).
 
     Returns 0.0 when len(cases) == 0.
     Returns a float in [0.0, 100.0].
-
-    Validates: Requirements 2.3, 2.4, 2.5
     """
     n = len(cases)
     if n == 0:
         return 0.0
     ai_count = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
-    bi_count = sum(1 for c in cases if c.qc2_judgement == 'BOTH_INCORRECT')
-    return round((n - ai_count - bi_count) / n * 100, 1)
+    return round((n - ai_count) / n * 100, 1)
 
 
 def _calc_post_appeal_quality(cases: list) -> float:
     """
-    Calculate Post-Appeal/Final Quality.
+    Calculate Post-Appeal Quality.
 
-    # TODO: replace with confirmed formula
-    Placeholder returning 0.0 until formula is confirmed.
+    Formula (from Auditor-Week Excel sheet):
+        Post-Appeal Quality = (Qc'd cases - pre_incorrect + correct_appeals) / Qc'd cases * 100
 
-    Validates: Requirements 9.1, 9.2
+    Where:
+        pre_incorrect    = cases where qc2_judgement == 'AUDITOR_INCORRECT'
+        correct_appeals  = cases where qc2_appeal_judgement == 'valid'
+                           (appeal was upheld / error overturned)
+
+    Post-Appeal Quality >= Pre-Appeal Quality always holds because correct_appeals >= 0.
+
+    Returns 0.0 when len(cases) == 0.
+    Returns a float in [0.0, 100.0].
     """
-    return 0.0
+    n = len(cases)
+    if n == 0:
+        return 0.0
+    ai_count = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
+    correct_appeals = sum(
+        1 for c in cases
+        if (c.qc2_appeal_judgement or '').lower() == 'valid'
+    )
+    return round((n - ai_count + correct_appeals) / n * 100, 1)
 
 
 def _calc_qc_override_rate(cases: list) -> float:
@@ -268,8 +285,9 @@ def _apply_filters(cases, args):
             cutoff = (today - timedelta(days=30)).isoformat()
             cases = [c for c in cases if (c.audit_date or '') >= cutoff]
         elif period == 'thisweek':
-            # Monday of current week
-            cutoff = (today - timedelta(days=today.weekday())).isoformat()
+            # Sunday of current week (week starts Sunday)
+            days_since_sunday = (today.weekday() + 1) % 7  # Monday=0..Sunday=6 → Sun=0
+            cutoff = (today - timedelta(days=days_since_sunday)).isoformat()
             cases = [c for c in cases if (c.audit_date or '') >= cutoff]
 
     # SLA tab filter

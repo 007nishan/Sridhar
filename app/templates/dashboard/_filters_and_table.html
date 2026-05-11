@@ -83,16 +83,6 @@
     {% endif %}
 
     <div class="fg">
-      <label>Period</label>
-      <select class="f-sel" name="f_period" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All time</option>
-        <option value="7d"       {% if args.get('f_period')=='7d' %}selected{% endif %}>Last 7 days</option>
-        <option value="30d"      {% if args.get('f_period')=='30d' %}selected{% endif %}>Last 30 days</option>
-        <option value="thisweek" {% if args.get('f_period')=='thisweek' %}selected{% endif %}>This week</option>
-      </select>
-    </div>
-
-    <div class="fg">
       <label>From</label>
       <input class="f-sel" type="date" name="f_from" value="{{ args.get('f_from','') }}" style="cursor:text">
     </div>
@@ -100,6 +90,28 @@
     <div class="fg">
       <label>To</label>
       <input class="f-sel" type="date" name="f_to" value="{{ args.get('f_to','') }}" style="cursor:text">
+    </div>
+
+    <div class="fg">
+      <label>Week</label>
+      <select class="f-sel" name="f_week" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All</option>
+        {% for v in opts.weeks %}
+        <option value="{{ v }}" {% if args.get('f_week','') == v %}selected{% endif %}>Week {{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label>Month</label>
+      <select class="f-sel" name="f_month" onchange="document.getElementById('filter-form').submit()">
+        <option value="">All Months</option>
+        {% for m in opts.months %}
+        <option value="{{ m }}" {% if args.get('f_month','') == m %}selected{% endif %}>
+          {{ m | replace('-', ' ') }}
+        </option>
+        {% endfor %}
+      </select>
     </div>
 
     <div class="fg">
@@ -176,28 +188,6 @@
         <option value="">All</option>
         {% for v in opts.criticalities %}
         <option value="{{ v }}" {% if args.get('f_criticality','') == v %}selected{% endif %}>{{ v }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div class="fg">
-      <label>Week</label>
-      <select class="f-sel" name="f_week" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All</option>
-        {% for v in opts.weeks %}
-        <option value="{{ v }}" {% if args.get('f_week','') == v %}selected{% endif %}>Week {{ v }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div class="fg">
-      <label>Month</label>
-      <select class="f-sel" name="f_month" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All Months</option>
-        {% for m in opts.months %}
-        <option value="{{ m }}" {% if args.get('f_month','') == m %}selected{% endif %}>
-          {{ m | replace('-', ' ') }}
-        </option>
         {% endfor %}
       </select>
     </div>

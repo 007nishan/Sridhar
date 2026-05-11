@@ -51,49 +51,18 @@
 
   <!-- KPIs -->
   <div class="kpi-grid">
-    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts</div><div class="kpi-val">{{ stats.total }}</div><div class="kpi-sub">{{ stats.total }} cases</div></div>
+    <div class="kpi-card blue"><div class="kpi-lbl">Pre-Appeal Quality</div><div class="kpi-val">{{ stats.pre_appeal_quality }}%</div><div class="kpi-sub">initial quality</div></div>
     <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
     <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
+    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts</div><div class="kpi-val">{{ stats.total }}</div><div class="kpi-sub">{{ stats.total }} cases</div></div>
     <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ stats.appeals }}</div><div class="kpi-sub">{{ stats.appeal_pct }}% rate</div></div>
+    <div class="kpi-card green"><div class="kpi-lbl">Post-Appeal Quality</div><div class="kpi-val">{{ stats.post_appeal_quality }}%</div><div class="kpi-sub">final quality</div></div>
   </div>
 
   <!-- Charts row 1 -->
   <div class="chart-row">
     <div class="chart-card" style="grid-column:span 2"><div class="ch-head">📈 Daily Revert Trend</div><div class="ch-body tall"><canvas id="ch-trend"></canvas></div></div>
-    <div class="chart-card"><div class="ch-head">⚖ Judgement</div><div class="ch-body"><canvas id="ch-jdg"></canvas></div></div>
-  </div>
-
-  <!-- Charts row 2 -->
-  <div class="chart-row2">
     <div class="chart-card"><div class="ch-head">📋 QC2 Reasons</div><div class="ch-body tall"><canvas id="ch-reason"></canvas></div></div>
-    <div class="chart-card"><div class="ch-head">📣 Appeal Outcomes</div><div class="ch-body tall"><canvas id="ch-appeal"></canvas></div></div>
-    <div class="chart-card"><div class="ch-head">🏆 Top Auditors</div><div class="ch-body tall"><canvas id="ch-top"></canvas></div></div>
-  </div>
-
-  <!-- Leaderboard -->
-  <div class="lb-wrap" id="lb-section">
-    <div class="lb-hdr">
-      <span class="lb-hdr-title">👥 Team Leaderboard</span>
-      <span style="font-size:10px;color:var(--text-muted);font-family:var(--mono)">{{ stats.leaderboard|length }} auditors · click row to filter</span>
-    </div>
-    <div class="lb-row hdr"><div>#</div><div>Auditor</div><div>Reverts</div><div>Appeals</div><div>Rate</div><div>ACL</div></div>
-    {% for row in stats.leaderboard %}
-    <div class="lb-row" onclick="filterToAuditor('{{ row.name }}')">
-      <div class="lb-rank">{{ loop.index }}</div>
-      <div class="lb-name">{{ row.name }}</div>
-      <div class="bar-cell">
-        <div class="bar-bg"><div class="bar-fill" style="width:{{ (row.reverts / stats.total * 100)|round(0) if stats.total else 0 }}%"></div></div>
-        <span class="lb-n">{{ row.reverts }}</span>
-      </div>
-      <div class="lb-n">{{ row.appeals }}</div>
-      <div>
-        {% if row.rate > 40 %}<span class="pill high">{{ row.rate }}%</span>
-        {% elif row.rate > 20 %}<span class="pill med">{{ row.rate }}%</span>
-        {% else %}<span class="pill low">{{ row.rate }}%</span>{% endif %}
-      </div>
-      <div style="font-size:9px;color:var(--text-muted)">{{ row.acl }}</div>
-    </div>
-    {% endfor %}
   </div>
 
   {% endif %}
@@ -191,10 +160,7 @@ const ap = {{ stats.appeals }};
 const total = {{ stats.total }};
 
 mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateData,borderColor:'#1e6fce',backgroundColor:'rgba(30,111,206,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1e6fce',pointBorderColor:'#fff',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{color:GC},ticks:TICK}}});
-mkC('ch-jdg','doughnut',{labels:['Aud. Incorrect','Both Incorrect'],datasets:[{data:[ai,bi],backgroundColor:['#dc2626','#d97706'],borderColor:['rgba(220,38,38,.2)','rgba(217,119,6,.2)'],borderWidth:2}]},{cutout:'62%',plugins:{legend:{position:'bottom'}},scales:{x:{display:false},y:{display:false}}});
 mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
-mkC('ch-appeal','bar',{labels:['Appealed','Not Appealed'],datasets:[{data:[ap,total-ap],backgroundColor:['#16a34a','#8ba8c4'],borderRadius:3}]},{plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}});
-mkC('ch-top','bar',{labels:topAudLabels,datasets:[{data:topAudData,backgroundColor:'rgba(124,58,237,.55)',borderColor:'#7c3aed',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
 
 // Leaderboard click → filter
 function filterToAuditor(aud){

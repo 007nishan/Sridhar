@@ -268,7 +268,7 @@ function searchAlias() {
   const alias = document.getElementById('alias-search').value.trim();
   if (!alias) return;
   const resultEl = document.getElementById('alias-search-result');
-  fetch(`{{ url_for("dashboard.alias_search") }}?alias=${encodeURIComponent(alias)}`)
+  fetch(`{{ url_for("dashboard.api_alias_search") }}?alias=${encodeURIComponent(alias)}`)
     .then(r => r.json())
     .then(d => {
       if (d.found) {
@@ -300,7 +300,7 @@ function submitAddAlias() {
     return;
   }
 
-  fetch('{{ url_for("dashboard.add_alias") }}', {
+  fetch('{{ url_for("auth.add_alias") }}', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ alias, role })

@@ -173,7 +173,7 @@ function filterToAuditor(aud){
 function openMgrDrill(mgrFull, cardEl){
   document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
   cardEl.classList.add('active');
-  fetch(`{{ url_for("dashboard.mgr_drill") }}?mgr=${encodeURIComponent(mgrFull)}`)
+  fetch(`{{ url_for("dashboard.api_mgr_drill") }}?mgr=${encodeURIComponent(mgrFull)}`)
     .then(r=>r.json())
     .then(d=>{
       document.getElementById('mgr-detail').style.display='block';
@@ -416,7 +416,7 @@ function searchAlias() {
   const alias = document.getElementById('alias-search').value.trim();
   if (!alias) return;
   const resultEl = document.getElementById('alias-search-result');
-  fetch(`{{ url_for("dashboard.alias_search") }}?alias=${encodeURIComponent(alias)}`)
+  fetch(`{{ url_for("dashboard.api_alias_search") }}?alias=${encodeURIComponent(alias)}`)
     .then(r => r.json())
     .then(d => {
       if (d.found) {

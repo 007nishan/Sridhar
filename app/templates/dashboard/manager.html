@@ -173,7 +173,7 @@ function filterToAuditor(aud){
 function openMgrDrill(mgrFull, cardEl){
   document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
   cardEl.classList.add('active');
-  fetch(`/api/mgr-drill?mgr=${encodeURIComponent(mgrFull)}`)
+  fetch(`{{ url_for("dashboard.mgr_drill") }}?mgr=${encodeURIComponent(mgrFull)}`)
     .then(r=>r.json())
     .then(d=>{
       document.getElementById('mgr-detail').style.display='block';
@@ -416,7 +416,7 @@ function searchAlias() {
   const alias = document.getElementById('alias-search').value.trim();
   if (!alias) return;
   const resultEl = document.getElementById('alias-search-result');
-  fetch(`/api/alias-search?alias=${encodeURIComponent(alias)}`)
+  fetch(`{{ url_for("dashboard.alias_search") }}?alias=${encodeURIComponent(alias)}`)
     .then(r => r.json())
     .then(d => {
       if (d.found) {
@@ -557,7 +557,7 @@ function submitTakeAction() {
     alert('Please enter your remarks before submitting.');
     return;
   }
-  fetch('/sla/action/' + _takeActionCaseId, {
+  fetch('{{ url_for("sla.auditor_action", case_id=0) }}'.replace('/0', '/' + _takeActionCaseId), {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({action, remarks})
@@ -642,7 +642,7 @@ function submitReviewAction(action) {
   } else if (action === 'reject') {
     remarks = document.getElementById('review-modal-reject-textarea').value.trim();
   }
-  fetch('/sla/manager-action/' + _reviewModalCaseId, {
+  fetch('{{ url_for("sla.manager_action", case_id=0) }}'.replace('/0', '/' + _reviewModalCaseId), {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({action, remarks})

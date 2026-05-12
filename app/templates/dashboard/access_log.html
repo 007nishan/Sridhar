@@ -54,7 +54,7 @@
 <script>
 function clearLog(){
   if(!confirm('Clear all access log entries?')) return;
-  fetch('/admin/access-log/clear',{method:'POST'}).then(()=>location.reload());
+  fetch('{{ url_for("admin.clear_access_log") }}',{method:'POST'}).then(()=>location.reload());
 }
 </script>
 {% endblock %}

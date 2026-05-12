@@ -99,7 +99,7 @@ const box   = document.getElementById('suggestions');
 let allAliases = [], activeIdx = -1;
 
 // Fetch all aliases with names for autocomplete
-fetch('/auth/api/aliases')
+fetch('{{ url_for("auth.api_aliases") }}')
   .then(r => r.json())
   .then(data => { allAliases = data; })
   .catch(() => {});

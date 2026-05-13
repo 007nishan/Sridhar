@@ -39,12 +39,28 @@
   </div>
   {% else %}
 
-  <!-- KPIs -->
-  <div class="kpi-grid">
-    <div class="kpi-card blue"><div class="kpi-lbl">Pre-Appeal Quality</div><div class="kpi-val">{{ stats.pre_appeal_quality }}%</div><div class="kpi-sub">initial quality</div></div>
-    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
-    <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
-    <div class="kpi-card green"><div class="kpi-lbl">Post-Appeal Quality</div><div class="kpi-val">{{ stats.post_appeal_quality }}%</div><div class="kpi-sub">final quality</div></div>
+  <!-- Excel Auditor-Week parity strip: D E F G H I J K -->
+  <div class="lb-wrap" style="margin:14px 0;">
+    <div style="display:grid; grid-template-columns:repeat(8, 1fr); padding:10px 18px; text-align:center; border-bottom:1px solid var(--border); background:var(--surface3); font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em;">
+      <div>Qc'd Cases</div>
+      <div>Disagreement Vol</div>
+      <div>Pre-Appeal Correct</div>
+      <div>Pre-Appeal Incorrect</div>
+      <div>Appeal Volume</div>
+      <div>Correct Appeal</div>
+      <div>Pre Quality</div>
+      <div>Post Quality</div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(8, 1fr); padding:14px 18px; text-align:center; align-items:center;">
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.qcd_cases }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.disagreement_volume }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.pre_appeal_correct }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--red);">{{ stats.pre_appeal_incorrect }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.appeal_volume }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.correct_appeals }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--blue);">{{ stats.pre_appeal_quality }}%</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.post_appeal_quality }}%</div>
+    </div>
   </div>
 
   <!-- Revert Breakdown Table -->
@@ -262,73 +278,6 @@ document.addEventListener('click', function(e) {
     dd.style.display = 'none';
   }
 });
-
-// ── Alias search and add ──────────────────────────────────────────────────────
-function searchAlias() {
-  const alias = document.getElementById('alias-search').value.trim();
-  if (!alias) return;
-  const resultEl = document.getElementById('alias-search-result');
-  fetch(`{{ url_for("dashboard.api_alias_search") }}?alias=${encodeURIComponent(alias)}`)
-    .then(r => r.json())
-    .then(d => {
-      if (d.found) {
-        resultEl.style.display = 'none';
-        window.location.href = d.url;
-      } else {
-        resultEl.style.display = 'block';
-      }
-    })
-    .catch(() => {
-      resultEl.style.display = 'block';
-    });
-}
-
-const _aliasInput = document.getElementById('alias-search');
-if (_aliasInput) {
-  _aliasInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchAlias(); } });
-}
-
-function submitAddAlias() {
-  const alias = document.getElementById('add-alias-input').value.trim();
-  const role = document.getElementById('add-alias-role').value;
-  const msgEl = document.getElementById('add-alias-msg');
-
-  if (!alias) {
-    msgEl.style.display = 'block';
-    msgEl.style.color = 'var(--red)';
-    msgEl.textContent = 'Please enter an alias.';
-    return;
-  }
-
-  fetch('{{ url_for("auth.add_alias") }}', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ alias, role })
-  })
-    .then(r => r.json())
-    .then(d => {
-      msgEl.style.display = 'block';
-      if (d.ok) {
-        msgEl.style.color = 'var(--green)';
-        msgEl.textContent = `✓ ${d.username} added as ${d.role}.`;
-        document.getElementById('add-alias-input').value = '';
-      } else if (d.info === 'already_elevated') {
-        msgEl.style.color = 'var(--amber)';
-        msgEl.textContent = `${d.username} already has role: ${d.role}.`;
-      } else if (d.error === 'alias_too_short') {
-        msgEl.style.color = 'var(--red)';
-        msgEl.textContent = 'Alias must be at least 3 characters.';
-      } else {
-        msgEl.style.color = 'var(--red)';
-        msgEl.textContent = d.error || 'An error occurred.';
-      }
-    })
-    .catch(() => {
-      msgEl.style.display = 'block';
-      msgEl.style.color = 'var(--red)';
-      msgEl.textContent = 'Network error. Please try again.';
-    });
-}
 
 // ── Take Action Modal ─────────────────────────────────────────────────────────
 let _takeActionCaseId = null;

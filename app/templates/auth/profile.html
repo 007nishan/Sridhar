@@ -3,6 +3,38 @@
 {% block content %}
 <div class="content" style="max-width:960px;margin:0 auto">
 
+  {# ── Manager tools (manager / skip_manager only) ── #}
+  {% if current_user.role in ('manager', 'skip_manager') %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow-sm)">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">Manager Tools</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+      <div class="fg" style="min-width:320px">
+        <label>Search Alias</label>
+        <div style="display:flex;gap:6px;align-items:flex-start">
+          <div style="position:relative;flex:1">
+            <input type="text"
+                   id="alias-search"
+                   class="f-sel"
+                   autocomplete="off"
+                   spellcheck="false"
+                   placeholder="Type alias or name…"
+                   style="width:100%;box-sizing:border-box">
+            <div id="alias-suggest-box"
+                 style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1.5px solid var(--accent);border-radius:0 0 var(--rs, 6px) var(--rs, 6px);max-height:240px;overflow-y:auto;z-index:150;display:none;box-shadow:var(--shadow-sm)"></div>
+          </div>
+          <button type="button" onclick="searchAlias()" class="btn btn-primary" style="font-size:12px">Go</button>
+        </div>
+        <div id="alias-search-result" style="font-size:11px;color:var(--red);margin-top:4px;display:none">No user found.</div>
+      </div>
+      {% if current_user.role == 'skip_manager' %}
+      <div>
+        <button type="button" onclick="document.getElementById('add-alias-modal').style.display='flex'" class="btn btn-ghost" style="padding:8px 14px;font-size:12px">➕ Add Manager / Skip Manager</button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
   {# ── Profile Header ── #}
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow-sm);display:flex;align-items:flex-start;gap:20px">
     {# Avatar #}
@@ -197,4 +229,182 @@
   {% endif %}
 
 </div>
+
+{# ── Add Manager / Skip Manager modal (skip_manager only) ── #}
+{% if current_user.role == 'skip_manager' %}
+<div id="add-alias-modal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:500;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700">➕ Add Manager / Skip Manager</div>
+      <button onclick="document.getElementById('add-alias-modal').style.display='none'" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕</button>
+    </div>
+    <div style="padding:20px">
+      <div class="fg" style="margin-bottom:14px">
+        <label>Alias</label>
+        <input type="text" id="add-alias-input" class="f-sel" placeholder="Enter alias…" style="width:100%">
+      </div>
+      <div class="fg" style="margin-bottom:16px">
+        <label>Role</label>
+        <select id="add-alias-role" class="f-sel" style="width:100%">
+          <option value="manager">Manager</option>
+          <option value="skip_manager">Skip Manager</option>
+        </select>
+      </div>
+      <div id="add-alias-msg" style="font-size:11px;margin-bottom:12px;display:none"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" onclick="document.getElementById('add-alias-modal').style.display='none'" class="btn btn-ghost" style="font-size:12px">Cancel</button>
+        <button type="button" onclick="submitAddAlias()" class="btn btn-primary" style="font-size:12px">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ── Search Alias + Add Alias JS (manager / skip_manager only) ── #}
+{% if current_user.role in ('manager', 'skip_manager') %}
+<script>
+// ── Alias search with type-ahead suggestions ─────────────────────────────────
+const _aliasInput = document.getElementById('alias-search');
+const _aliasBox = document.getElementById('alias-suggest-box');
+let _allAliases = [], _activeIdx = -1;
+
+fetch('{{ url_for("auth.api_aliases") }}')
+  .then(r => r.json())
+  .then(data => { _allAliases = data || []; })
+  .catch(() => {});
+
+function _renderAliasSuggestions(list) {
+  if (!list.length) {
+    _aliasBox.innerHTML = '<div style="padding:9px 13px;font-family:var(--mono);font-size:11px;color:var(--text-muted)">No matches.</div>';
+    _aliasBox.style.display = 'block';
+    _activeIdx = -1;
+    return;
+  }
+  _aliasBox.innerHTML = list.map(m => {
+    const label = (m.name && m.name !== m.alias)
+      ? `<span style="font-weight:600">${m.name}</span> <span style="color:#8ba8c4;font-size:11px">(${m.alias})</span>`
+      : `<span style="font-weight:600">${m.alias}</span>`;
+    return `<div class="alias-sug-item" data-val="${m.alias}"
+                style="padding:8px 13px;font-family:var(--mono);font-size:12px;color:var(--text);cursor:pointer;transition:.1s"
+                onmouseover="this.style.background='var(--surface2)'"
+                onmouseout="this.style.background=''"
+                onclick="pickAliasSuggestion('${m.alias}')">${label}</div>`;
+  }).join('');
+  _aliasBox.style.display = 'block';
+  _activeIdx = -1;
+}
+
+function _aliasMatches() {
+  const q = (_aliasInput.value || '').trim().toLowerCase();
+  if (!q) return _allAliases;
+  return _allAliases.filter(a =>
+    a.alias.toLowerCase().includes(q) ||
+    (a.name && a.name.toLowerCase().includes(q))
+  );
+}
+
+function pickAliasSuggestion(val) {
+  _aliasInput.value = val;
+  _aliasBox.style.display = 'none';
+  _activeIdx = -1;
+  searchAlias();
+}
+
+_aliasInput.addEventListener('focus', () => _renderAliasSuggestions(_aliasMatches()));
+_aliasInput.addEventListener('input', () => _renderAliasSuggestions(_aliasMatches()));
+_aliasInput.addEventListener('keydown', e => {
+  const items = _aliasBox.querySelectorAll('.alias-sug-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (!items.length) return;
+    _activeIdx = Math.min(_activeIdx + 1, items.length - 1);
+    items.forEach((el, i) => el.style.background = i === _activeIdx ? 'var(--surface2)' : '');
+    items[_activeIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!items.length) return;
+    _activeIdx = Math.max(_activeIdx - 1, 0);
+    items.forEach((el, i) => el.style.background = i === _activeIdx ? 'var(--surface2)' : '');
+    items[_activeIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (_activeIdx >= 0 && items[_activeIdx]) {
+      pickAliasSuggestion(items[_activeIdx].dataset.val);
+    } else {
+      searchAlias();
+    }
+  } else if (e.key === 'Escape') {
+    _aliasBox.style.display = 'none';
+  }
+});
+document.addEventListener('click', e => {
+  if (!_aliasInput.contains(e.target) && !_aliasBox.contains(e.target))
+    _aliasBox.style.display = 'none';
+});
+
+function searchAlias() {
+  const alias = _aliasInput.value.trim();
+  if (!alias) return;
+  const resultEl = document.getElementById('alias-search-result');
+  fetch(`{{ url_for("dashboard.api_alias_search") }}?alias=${encodeURIComponent(alias)}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.found) {
+        resultEl.style.display = 'none';
+        window.location.href = d.url;
+      } else {
+        resultEl.style.display = 'block';
+      }
+    })
+    .catch(() => {
+      resultEl.style.display = 'block';
+    });
+}
+
+{% if current_user.role == 'skip_manager' %}
+function submitAddAlias() {
+  const alias = document.getElementById('add-alias-input').value.trim();
+  const role = document.getElementById('add-alias-role').value;
+  const msgEl = document.getElementById('add-alias-msg');
+
+  if (!alias) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Please enter an alias.';
+    return;
+  }
+
+  fetch('{{ url_for("auth.add_alias") }}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alias, role })
+  })
+    .then(r => r.json())
+    .then(d => {
+      msgEl.style.display = 'block';
+      if (d.ok) {
+        msgEl.style.color = 'var(--green)';
+        msgEl.textContent = `✓ ${d.username} added as ${d.role}.`;
+        document.getElementById('add-alias-input').value = '';
+      } else if (d.info === 'already_elevated') {
+        msgEl.style.color = 'var(--amber)';
+        msgEl.textContent = `${d.username} already has role: ${d.role}.`;
+      } else if (d.error === 'alias_too_short') {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = 'Alias must be at least 3 characters.';
+      } else {
+        msgEl.style.color = 'var(--red)';
+        msgEl.textContent = d.error || 'An error occurred.';
+      }
+    })
+    .catch(() => {
+      msgEl.style.display = 'block';
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = 'Network error. Please try again.';
+    });
+}
+{% endif %}
+</script>
+{% endif %}
+
 {% endblock %}

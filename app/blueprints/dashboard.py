@@ -15,12 +15,13 @@ def _calc_pre_appeal_quality(cases: list) -> float:
     """
     Calculate Pre-Appeal Quality.
 
-    Formula (from Auditor-Week Excel sheet):
-        Pre-Appeal Quality = (Qc'd cases - pre_incorrect) / Qc'd cases * 100
+    Matches the Auditor-Week Excel formula:
+        Pre-Appeal Quality = (D - G) / D * 100
 
-    Where:
-        pre_incorrect = cases where qc2_judgement == 'AUDITOR_INCORRECT' only.
-        BOTH_INCORRECT is treated as pre_correct (auditor not solely at fault).
+    Where (from Table Data sheet):
+        D = Qc'd cases (count of all cases)
+        G = pre-appeal incorrect = cases where qc2_judgement IN
+            {'AUDITOR_INCORRECT', 'BOTH_INCORRECT'}
 
     Returns 0.0 when len(cases) == 0.
     Returns a float in [0.0, 100.0].
@@ -28,23 +29,65 @@ def _calc_pre_appeal_quality(cases: list) -> float:
     n = len(cases)
     if n == 0:
         return 0.0
-    ai_count = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
-    return round((n - ai_count) / n * 100, 1)
+    pre_incorrect = sum(
+        1 for c in cases
+        if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT')
+    )
+    return round((n - pre_incorrect) / n * 100, 1)
+
+
+# Values of auditor_reappeal_final_judgement that indicate the auditor's
+# appeal was upheld (the error was overturned). Matches the Excel
+# Auditor-Week I-column formula (case-insensitive compare).
+_CORRECT_APPEAL_BT_VALUES = {
+    'correct', 'both correct', 'gl', 'auditor correct',
+}
+
+
+def _is_correct_appeal(case) -> bool:
+    """
+    Return True when the case represents an auditor appeal that was upheld.
+
+    Mirrors the Excel Auditor-Week "Correct appeal" (column I) formula:
+      - auditor_appeal_judgement == 'YES' AND
+        auditor_reappeal_final_judgement IN {CORRECT, BOTH CORRECT, GL,
+                                             Auditor Correct}
+      - OR auditor_appeal_judgement == 'BOTH CORRECT'
+
+    Also accepts qc2_appeal_judgement == 'valid' as an explicit override
+    signal for data sources that populate that column directly.
+    """
+    aj = (getattr(case, 'auditor_appeal_judgement', '') or '').strip().lower()
+    bt = (getattr(case, 'auditor_reappeal_final_judgement', '') or '').strip().lower()
+    qc2_aj = (getattr(case, 'qc2_appeal_judgement', '') or '').strip().lower()
+
+    if aj == 'yes' and bt in _CORRECT_APPEAL_BT_VALUES:
+        return True
+    if aj == 'both correct':
+        return True
+    if qc2_aj == 'valid':
+        return True
+    return False
 
 
 def _calc_post_appeal_quality(cases: list) -> float:
     """
     Calculate Post-Appeal Quality.
 
-    Formula (from Auditor-Week Excel sheet):
-        Post-Appeal Quality = (Qc'd cases - pre_incorrect + correct_appeals) / Qc'd cases * 100
+    Matches the Auditor-Week Excel formula:
+        Post-Appeal Quality = (D - G + I) / D * 100
 
-    Where:
-        pre_incorrect    = cases where qc2_judgement == 'AUDITOR_INCORRECT'
-        correct_appeals  = cases where qc2_appeal_judgement == 'valid'
-                           (appeal was upheld / error overturned)
+    Where (from Table Data sheet):
+        D = Qc'd cases (count of all cases)
+        G = pre-appeal incorrect (qc2_judgement IN AUDITOR_INCORRECT/BOTH_INCORRECT)
+        I = correct appeals — the auditor's appeal was upheld. See
+            ``_is_correct_appeal`` for the full predicate.
 
-    Post-Appeal Quality >= Pre-Appeal Quality always holds because correct_appeals >= 0.
+    We additionally require a correct-appeal case to have been pre-incorrect
+    so the numerator never exceeds the error count and the quality stays
+    within [0, 100].
+
+    Post-Appeal Quality >= Pre-Appeal Quality always holds.
 
     Returns 0.0 when len(cases) == 0.
     Returns a float in [0.0, 100.0].
@@ -52,12 +95,16 @@ def _calc_post_appeal_quality(cases: list) -> float:
     n = len(cases)
     if n == 0:
         return 0.0
-    ai_count = sum(1 for c in cases if c.qc2_judgement == 'AUDITOR_INCORRECT')
+    pre_incorrect = sum(
+        1 for c in cases
+        if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT')
+    )
     correct_appeals = sum(
         1 for c in cases
-        if (c.qc2_appeal_judgement or '').lower() == 'valid'
+        if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT')
+        and _is_correct_appeal(c)
     )
-    return round((n - ai_count + correct_appeals) / n * 100, 1)
+    return round((n - pre_incorrect + correct_appeals) / n * 100, 1)
 
 
 def _calc_qc_override_rate(cases: list) -> float:
@@ -107,6 +154,234 @@ def _calc_qc_override_rate(cases: list) -> float:
     )
 
     return round(numerator / denominator * 100, 1)
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# Manager View — hierarchical span roll-up
+# ─────────────────────────────────────────────────────────────────────────
+
+_PRE_CORRECT_JUDGEMENTS = {'QC_INCORRECT', 'BOTH_CORRECT', 'AUDITOR_CORRECT'}
+_PRE_INCORRECT_JUDGEMENTS = {'AUDITOR_INCORRECT', 'BOTH_INCORRECT'}
+
+
+def _compute_span_metrics(cases):
+    """
+    Return the metrics dict for an arbitrary list of RevertCase rows.
+
+    Mirrors the Auditor-Week Breakdown (D–K) and adds SLA lifecycle
+    counters so the Manager View roll-up row can display everything the
+    user asked for in one pass.
+    """
+    n = len(cases)
+
+    def _j_upper(c):
+        return (c.qc2_judgement or '').strip().upper()
+
+    qcd_cases = n  # D
+    disagreement_volume = sum(1 for c in cases if (c.qc2_judgement or '').strip())  # E
+    pre_appeal_correct = sum(1 for c in cases if _j_upper(c) in _PRE_CORRECT_JUDGEMENTS)  # F
+    pre_appeal_incorrect = sum(1 for c in cases if _j_upper(c) in _PRE_INCORRECT_JUDGEMENTS)  # G
+    appeal_volume = sum(  # H
+        1 for c in cases
+        if _j_upper(c) in _PRE_INCORRECT_JUDGEMENTS
+        and (c.auditor_appeal_judgement or '').strip().lower() == 'yes'
+    )
+    correct_appeals = sum(  # I
+        1 for c in cases
+        if _j_upper(c) in _PRE_INCORRECT_JUDGEMENTS
+        and _is_correct_appeal(c)
+    )
+    pre_q = round((qcd_cases - pre_appeal_incorrect) / qcd_cases * 100, 1) if qcd_cases else 0.0
+    post_q = round((qcd_cases - pre_appeal_incorrect + correct_appeals) / qcd_cases * 100, 1) if qcd_cases else 0.0
+
+    # SLA lifecycle counters (mirrors existing dashboard stats)
+    sla_pending        = sum(1 for c in cases if (c.sla_status or 'pending') == 'pending')
+    appealed_mgr_review = sum(1 for c in cases if c.manager_sla_status == 'pending')
+    appealed           = sum(1 for c in cases if c.sla_status == 'appealed')
+    no_action          = sum(
+        1 for c in cases
+        if c.sla_status == 'no_action' and (c.auditor_action_type or '') != 'sla_breached'
+    )
+    mgr_rejected       = sum(
+        1 for c in cases
+        if c.manager_sla_status == 'rejected' and (c.manager_action_type or '') != 'sla_breached'
+    )
+    mgr_modified       = sum(1 for c in cases if c.manager_sla_status == 'approved_edited')
+    sla_breached       = sum(
+        1 for c in cases
+        if c.cycle_stage in ('sla_breached_auditor', 'sla_breached_manager')
+    )
+
+    return {
+        'qcd_cases': qcd_cases,
+        'disagreement_volume': disagreement_volume,
+        'pre_appeal_correct': pre_appeal_correct,
+        'pre_appeal_incorrect': pre_appeal_incorrect,
+        'appeal_volume': appeal_volume,
+        'correct_appeals': correct_appeals,
+        'pre_quality': pre_q,
+        'post_quality': post_q,
+        'sla_pending': sla_pending,
+        'appealed_mgr_review': appealed_mgr_review,
+        'appealed': appealed,
+        'no_action': no_action,
+        'mgr_rejected': mgr_rejected,
+        'mgr_modified': mgr_modified,
+        'sla_breached': sla_breached,
+    }
+
+
+def _build_span_rollup(cases, root_user):
+    """
+    Build a nested span roll-up rooted at ``root_user``.
+
+    Data policy (matches manager-profile drill):
+      1. Children = User rows whose ``org_manager`` == node's username
+         (CSV-seeded org tree is authoritative).
+      2. Fallback = auditors seen only in revert cases whose ``manager``
+         column points to the node but who have no ``org_manager`` entry
+         in the User table. These are attached as leaf children.
+
+    Each node carries:
+      - user: the User row (display_name, username, job_level, role)
+      - metrics: dict from _compute_span_metrics over the subtree's cases
+      - children: list of child node dicts (same shape, empty for leaves)
+      - is_leaf: True when no further reports exist below this node
+      - case_count_direct: cases directly owned (auditor_login == node)
+    """
+    from app.models import User as _User
+
+    # Index all non-admin users by alias and by manager for quick lookups
+    directory = _User.query.filter(
+        _User.role.in_(['auditor', 'manager', 'skip_manager'])
+    ).all()
+    users_by_alias = {u.username: u for u in directory}
+    children_map = {}
+    users_with_org_mgr = set()
+    for u in directory:
+        if u.org_manager:
+            children_map.setdefault(u.org_manager, []).append(u)
+        if u.org_manager:
+            users_with_org_mgr.add(u.username)
+
+    # Group cases by auditor_login for O(1) subtree roll-ups
+    cases_by_auditor = {}
+    # Also build a revert-file-sourced manager → auditors map for the fallback
+    revert_mgr_auditors = {}
+    for c in cases:
+        al = (c.auditor_login or '').strip()
+        if not al:
+            continue
+        cases_by_auditor.setdefault(al, []).append(c)
+        mgr = (c.manager or '').strip()
+        if mgr and al not in users_with_org_mgr:
+            revert_mgr_auditors.setdefault(mgr, set()).add(al)
+
+    def build_node(user, parent_id):
+        # Children from the CSV org tree
+        csv_children = sorted(
+            children_map.get(user.username, []),
+            key=lambda u: (u.job_level or 99, u.username),
+        )
+
+        # Fallback children for auditors present only in revert data
+        fallback_children = []
+        for al in sorted(revert_mgr_auditors.get(user.username, set())):
+            if any(ch.username == al for ch in csv_children):
+                continue
+            # Synthesize a lightweight "stub" user for display
+            stub = users_by_alias.get(al)
+            if stub is None:
+                stub = _User(
+                    username=al,
+                    display_name=al,
+                    role='auditor',
+                    job_level=3,
+                )
+            fallback_children.append(stub)
+
+        child_users = csv_children + fallback_children
+
+        # Stable, unique DOM id for this row
+        row_id = f"span-row-{user.username}-{parent_id}" if parent_id else f"span-row-{user.username}"
+
+        child_nodes = []
+        subtree_cases = list(cases_by_auditor.get(user.username, []))
+        for ch in child_users:
+            cn = build_node(ch, row_id)
+            child_nodes.append(cn)
+            subtree_cases.extend(cn['_cases'])  # collect for parent rollup
+
+        metrics = _compute_span_metrics(subtree_cases)
+        # ACL share across this subtree (same buckets as top-level pie)
+        acl_counter = Counter(
+            ((c.ops_acl or '').replace('RDR_GEOSPATIAL_', '') or 'Unknown')
+            for c in subtree_cases
+        )
+        acl_share = [
+            {'name': name, 'count': count}
+            for name, count in acl_counter.most_common()
+        ]
+        # QC2 reason distribution — scoped to POST-APPEAL cases only.
+        # That is: every case with a non-empty qc2_judgement
+        # (Disagreement Volume, column E) EXCEPT those whose appeal was
+        # upheld (Correct Appeals, column I). So the chart total always
+        # equals E - I for the current selection.
+        reason_counter = Counter()
+        for c in subtree_cases:
+            if not (c.qc2_judgement or '').strip():
+                continue
+            if _is_correct_appeal(c):
+                continue
+            r = (c.qc2_reason or '').strip() or '(blank)'
+            reason_counter[r] += 1
+        reason_share = [
+            {'name': name, 'count': count}
+            for name, count in reason_counter.most_common()
+        ]
+        is_leaf = len(child_nodes) == 0
+        return {
+            'user': user,
+            'metrics': metrics,
+            'children': child_nodes,
+            'is_leaf': is_leaf,
+            'case_count_direct': len(cases_by_auditor.get(user.username, [])),
+            'row_id': row_id,
+            'parent_id': parent_id,
+            'acl_share': acl_share,
+            'reason_share': reason_share,
+            # Internal: used by the parent's rollup; stripped before rendering
+            '_cases': subtree_cases,
+        }
+
+    # Root: viewer's direct reports only. The root itself (the viewer) is
+    # not included as a row — the page already shows their aggregate view
+    # elsewhere.
+    top_children = sorted(
+        children_map.get(root_user.username, []),
+        key=lambda u: (u.job_level or 99, u.username),
+    )
+    # Add fallback reports directly under root too
+    for al in sorted(revert_mgr_auditors.get(root_user.username, set())):
+        if any(u.username == al for u in top_children):
+            continue
+        stub = users_by_alias.get(al) or _User(
+            username=al, display_name=al, role='auditor', job_level=3,
+        )
+        top_children.append(stub)
+
+    roots = [build_node(u, '') for u in top_children]
+
+    # Strip the internal _cases field; template never needs it
+    def _clean(n):
+        n.pop('_cases', None)
+        for c in n['children']:
+            _clean(c)
+    for r in roots:
+        _clean(r)
+
+    return roots
+
 
 # Task 7.1: ordered column lists for manager and auditor views
 MANAGER_TABLE_COLS = [
@@ -200,7 +475,6 @@ def _get_active_cases(auditor_login=None):
 
 def _apply_filters(cases, args):
     auditor   = args.get('f_auditor', '').lower().strip()
-    period    = args.get('f_period', '').strip()
     from_d    = args.get('f_from', '').strip()
     to_d      = args.get('f_to', '').strip()
     judgement = args.get('f_judgement', '').upper().strip()
@@ -275,21 +549,6 @@ def _apply_filters(cases, args):
     if month:
         cases = [c for c in cases if (c.audit_date or '')[:7] == month]
 
-    if period and not (from_d or to_d):
-        from datetime import date, timedelta
-        today = date.today()
-        if period == '7d':
-            cutoff = (today - timedelta(days=7)).isoformat()
-            cases = [c for c in cases if (c.audit_date or '') >= cutoff]
-        elif period == '30d':
-            cutoff = (today - timedelta(days=30)).isoformat()
-            cases = [c for c in cases if (c.audit_date or '') >= cutoff]
-        elif period == 'thisweek':
-            # Sunday of current week (week starts Sunday)
-            days_since_sunday = (today.weekday() + 1) % 7  # Monday=0..Sunday=6 → Sun=0
-            cutoff = (today - timedelta(days=days_since_sunday)).isoformat()
-            cases = [c for c in cases if (c.audit_date or '') >= cutoff]
-
     # SLA tab filter
     sla_tab = args.get('f_sla_tab', '').strip()
     if sla_tab == 'pending':
@@ -342,37 +601,50 @@ def _build_stats(cases):
     # Top 10 auditors for chart
     top_auditors = auditor_counts.most_common(10)
 
-    # Manager groups
-    mgr_groups = {}
-    for c in cases:
-        mgr = (c.manager or '').strip() or (c.ops_acl or 'Unknown')
-        if mgr not in mgr_groups:
-            mgr_groups[mgr] = {'reverts': 0, 'ai': 0, 'appeals': 0, 'auditors': set()}
-        mgr_groups[mgr]['reverts'] += 1
-        if c.qc2_judgement == 'AUDITOR_INCORRECT':
-            mgr_groups[mgr]['ai'] += 1
-        if (c.auditor_appeal_judgement or '').lower() == 'yes':
-            mgr_groups[mgr]['appeals'] += 1
-        mgr_groups[mgr]['auditors'].add(c.auditor_login)
-
-    mgr_summary = [
-        {
-            'name':     k.replace('RDR_GEOSPATIAL_', ''),
-            'full_name':k,
-            'reverts':  v['reverts'],
-            'ai':       v['ai'],
-            'appeals':  v['appeals'],
-            'auditors': len(v['auditors']),
-        }
-        for k, v in sorted(mgr_groups.items(), key=lambda x: -x[1]['reverts'])
-    ]
-
     total_errors = ai + bi
     pre_appeal_quality = _calc_pre_appeal_quality(cases)
     post_appeal_quality = _calc_post_appeal_quality(cases)
     qc_override_rate = _calc_qc_override_rate(cases)
 
-    appealed_count = sum(1 for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and (c.auditor_appeal_judgement or '').lower() == 'yes')
+    # ── Excel "Auditor-Week" parity metrics ────────────────────────────────
+    # Column names below match the Excel headers in row 4 of the
+    # Auditor-Week sheet (RDR_auditor_level+quality file) exactly.
+    #   D = Qc'd cases
+    #   E = Disagreement volume
+    #   F = Pre-appeal correct
+    #   G = Pre-appeal incorrect
+    #   H = Appeal volume
+    #   I = Correct appeal
+    #   J = Auditor pre quality
+    #   K = Auditor post re-appeal quality
+    # Judgement buckets are case-insensitive and strip whitespace.
+    _PRE_CORRECT_JUDGEMENTS = {'QC_INCORRECT', 'BOTH_CORRECT', 'AUDITOR_CORRECT'}
+    _PRE_INCORRECT_JUDGEMENTS = {'AUDITOR_INCORRECT', 'BOTH_INCORRECT'}
+
+    qcd_cases = n  # D
+    disagreement_volume = sum(  # E
+        1 for c in cases if (c.qc2_judgement or '').strip()
+    )
+    pre_appeal_correct = sum(  # F
+        1 for c in cases
+        if (c.qc2_judgement or '').strip().upper() in _PRE_CORRECT_JUDGEMENTS
+    )
+    pre_appeal_incorrect = sum(  # G
+        1 for c in cases
+        if (c.qc2_judgement or '').strip().upper() in _PRE_INCORRECT_JUDGEMENTS
+    )
+    appeal_volume = sum(  # H: pre-incorrect AND appeal filed (YES)
+        1 for c in cases
+        if (c.qc2_judgement or '').strip().upper() in _PRE_INCORRECT_JUDGEMENTS
+        and (c.auditor_appeal_judgement or '').strip().lower() == 'yes'
+    )
+    correct_appeals = sum(  # I
+        1 for c in cases
+        if (c.qc2_judgement or '').strip().upper() in _PRE_INCORRECT_JUDGEMENTS
+        and _is_correct_appeal(c)
+    )
+
+    appealed_count = appeal_volume
     did_not_appeal_count = sum(1 for c in cases if c.qc2_judgement in ('AUDITOR_INCORRECT', 'BOTH_INCORRECT') and (c.auditor_appeal_judgement or '').lower() == 'no')
     unactioned_incorrect_count = total_errors - appealed_count - did_not_appeal_count
 
@@ -396,6 +668,13 @@ def _build_stats(cases):
         'pre_appeal_quality': pre_appeal_quality,
         'post_appeal_quality': post_appeal_quality,
         'qc_override_rate': qc_override_rate,
+        # Excel Auditor-Week parity (columns D–K)
+        'qcd_cases': qcd_cases,                     # D
+        'disagreement_volume': disagreement_volume, # E
+        'pre_appeal_correct': pre_appeal_correct,   # F
+        'pre_appeal_incorrect': pre_appeal_incorrect, # G
+        'appeal_volume': appeal_volume,             # H
+        'correct_appeals': correct_appeals,         # I
         'auditor_incorrect': ai,
         'both_incorrect': bi,
         'appeals': ap,
@@ -415,7 +694,6 @@ def _build_stats(cases):
         'top_aud_labels':[a[0] for a in top_auditors],
         'top_aud_data':  [a[1] for a in top_auditors],
         'leaderboard':   leaderboard,
-        'mgr_summary':   mgr_summary,
         # SLA cycle stats
         'sla_pending':         sla_pending,
         'sla_appealed':        sla_appealed,
@@ -455,39 +733,7 @@ def _build_filter_options(all_cases):
         'criticalities':sorted(set(c.criticality or '' for c in all_cases if c.criticality)),
         'weeks':       weeks_sorted,
         'months':      months_sorted,
-        'managers':    sorted(set(c.manager for c in all_cases if c.manager)),
         'locations':   locations,
-    }
-
-
-def _mgr_drill(cases, mgr_full_name):
-    """Build drill-down data for a specific manager."""
-    rows = [c for c in cases if ((c.manager or '').strip() or c.ops_acl or 'Unknown') == mgr_full_name]
-    reason_counts = Counter(c.qc2_reason or '(blank)' for c in rows)
-    top_reasons   = reason_counts.most_common(7)
-    ap_y = sum(1 for c in rows if (c.auditor_appeal_judgement or '').lower() == 'yes')
-    ap_n = sum(1 for c in rows if (c.auditor_appeal_judgement or '').lower() == 'no')
-
-    aud_cnt = Counter(c.auditor_login for c in rows)
-    aud_ap  = Counter(c.auditor_login for c in rows if (c.auditor_appeal_judgement or '').lower() == 'yes')
-    total   = len(rows)
-
-    lb = []
-    for aud, cnt in aud_cnt.most_common(20):
-        lb.append({
-            'name':     aud,
-            'reverts':  cnt,
-            'appeals':  aud_ap.get(aud, 0),
-            'rate':     round(cnt / total * 100, 1) if total else 0,
-        })
-
-    return {
-        'reason_labels': [r[0] for r in top_reasons],
-        'reason_data':   [r[1] for r in top_reasons],
-        'appeal_data':   [ap_y, ap_n],
-        'leaderboard':   lb,
-        'total':         total,
-        'auditor_count': len(aud_cnt),
     }
 
 
@@ -586,22 +832,62 @@ def index():
     stats = _build_stats(filtered)
     cases_dicts = [c.to_dict() for c in filtered]
 
+    # Hierarchical Manager View roll-up, rooted at the viewer's span
+    span_rollup = _build_span_rollup(filtered, current_user)
+
+    # Manager View — overall rollup (sum across entire filtered span) and
+    # ACL share data for the pie chart. Both automatically reflect active
+    # filters because they read from ``filtered``.
+    overall_metrics = _compute_span_metrics(filtered)
+    acl_counter = Counter(
+        ((c.ops_acl or '').replace('RDR_GEOSPATIAL_', '') or 'Unknown')
+        for c in filtered
+    )
+    acl_share = [
+        {'name': name, 'count': count}
+        for name, count in acl_counter.most_common()
+    ]
+
+    # QC2 reason share — scoped to POST-APPEAL cases (E − I).
+    # See _build_span_rollup for the rationale; this keeps the chart total
+    # tied to disagreements minus correct-appeals for the current selection.
+    reason_counter = Counter()
+    for c in filtered:
+        if not (c.qc2_judgement or '').strip():
+            continue
+        if _is_correct_appeal(c):
+            continue
+        r = (c.qc2_reason or '').strip() or '(blank)'
+        reason_counter[r] += 1
+    reason_share = [
+        {'name': name, 'count': count}
+        for name, count in reason_counter.most_common()
+    ]
+
+    # Flat map: row_id → {name, acl_share[], reason_share[]} for client-side updates
+    acl_share_by_row = {}
+
+    def _collect_acl(nodes):
+        for n in nodes:
+            acl_share_by_row[n['row_id']] = {
+                'name': n['user'].display_name or n['user'].username,
+                'username': n['user'].username,
+                'acl_share': n['acl_share'],
+                'reason_share': n['reason_share'],
+            }
+            _collect_acl(n['children'])
+    _collect_acl(span_rollup)
+
     return render_template('dashboard/manager.html',
                            stats=stats, cases=filtered, cases_json=cases_dicts,
                            active_upload=active_upload, opts=opts,
                            args=request.args, role=role, visible_cols=visible_cols,
-                           current_level=level, lifecycle_map=lifecycle_map)
-
-
-@bp.route('/api/mgr-drill')
-@login_required
-def api_mgr_drill():
-    if current_user.role not in ('admin', 'manager', 'skip_manager'):
-        return jsonify({'error': 'forbidden'}), 403
-    mgr = request.args.get('mgr', '')
-    all_cases, _ = _get_active_cases()
-    filtered = _apply_filters(all_cases, request.args)
-    return jsonify(_mgr_drill(filtered, mgr))
+                           current_level=level, lifecycle_map=lifecycle_map,
+                           span_rollup=span_rollup,
+                           overall_metrics=overall_metrics,
+                           acl_share=acl_share,
+                           reason_share=reason_share,
+                           acl_share_by_row=acl_share_by_row)
 
 
 @bp.route('/api/stats')
@@ -688,11 +974,11 @@ def export_csv():
     )
 
 
-# ── Task 7.5: alias search API (skip_manager only) ───────────────────────────
+# ── Alias search API (managers and skip managers) ───────────────────────────
 @bp.route('/api/alias-search')
 @login_required
 def api_alias_search():
-    if current_user.role != 'skip_manager':
+    if current_user.role not in ('manager', 'skip_manager'):
         return jsonify({'error': 'forbidden'}), 403
     alias = request.args.get('alias', '').strip().lower()
     if not alias:
@@ -710,57 +996,124 @@ def api_alias_search():
 @bp.route('/profile/manager/<username>')
 @login_required
 def profile_manager(username):
+    """
+    Manager-drill profile page.
+
+    Source-of-truth order (as per org-data policy):
+      1. Org tree — User.org_manager, seeded from shobhb_org_structure CSV
+      2. Revert history — AuditorManagerHistory, only when the org tree has
+         nothing to say about an auditor
+
+    Current Auditors = every user whose User.org_manager == this manager
+    (i.e. the CSV says they report to this manager today). For auditors
+    who were never in the CSV but did appear in an uploaded revert file
+    under this manager, we fall back to history.
+
+    Past Auditors = anyone with a history row pointing at this manager
+    whose *current* org_manager is NOT this manager (they moved or the
+    CSV was updated).
+    """
+    from sqlalchemy import func
+
     user = User.query.filter_by(username=username).first_or_404()
 
-    # All history entries for auditors who ever had this manager
-    all_entries = AuditorManagerHistory.query.filter_by(
+    # ── (1) Current auditors from the org tree (CSV-sourced) ────────────────
+    org_tree_reports = User.query.filter(
+        User.org_manager == username,
+        User.role.in_(['auditor', 'manager', 'skip_manager']),
+    ).order_by(User.username).all()
+
+    # For display consistency with the old template shape, expose each
+    # current auditor as {auditor_login, effective_date}. The effective_date
+    # comes from the earliest history row for that auditor+manager pair
+    # when we have one; otherwise '—'.
+    history_for_mgr = AuditorManagerHistory.query.filter_by(
         manager_login=username
     ).order_by(AuditorManagerHistory.effective_date.asc()).all()
+    earliest_assigned = {}
+    for e in history_for_mgr:
+        earliest_assigned.setdefault(e.auditor_login, e.effective_date)
 
-    # Most recent entry per auditor (across all managers)
-    from sqlalchemy import func
-    subq = db.session.query(
-        AuditorManagerHistory.auditor_login,
-        func.max(AuditorManagerHistory.effective_date).label('max_date')
-    ).group_by(AuditorManagerHistory.auditor_login).subquery()
+    current_auditor_logins = {u.username for u in org_tree_reports}
+    current_auditors = [
+        type('Row', (), {
+            'auditor_login': u.username,
+            'effective_date': earliest_assigned.get(u.username, '—'),
+        })()
+        for u in org_tree_reports
+    ]
 
-    latest_entries = db.session.query(AuditorManagerHistory).join(
-        subq,
-        (AuditorManagerHistory.auditor_login == subq.c.auditor_login) &
-        (AuditorManagerHistory.effective_date == subq.c.max_date)
-    ).all()
+    # ── (2) Fallback: auditors seen only in revert files, not in the CSV ────
+    # Use history as the fallback source. Include only auditors whose
+    # latest history row points to *this* manager AND who have no
+    # org_manager entry at all in the User table (so we aren't fighting
+    # the CSV).
+    if history_for_mgr:
+        subq = db.session.query(
+            AuditorManagerHistory.auditor_login,
+            func.max(AuditorManagerHistory.effective_date).label('max_date'),
+        ).group_by(AuditorManagerHistory.auditor_login).subquery()
 
-    # Current auditors: most recent entry points to this manager
-    current_auditors = [e for e in latest_entries if e.manager_login == username]
+        latest_entries = db.session.query(AuditorManagerHistory).join(
+            subq,
+            (AuditorManagerHistory.auditor_login == subq.c.auditor_login) &
+            (AuditorManagerHistory.effective_date == subq.c.max_date),
+        ).all()
 
-    # Past auditors: had this manager at some point but most recent entry is different
-    current_auditor_logins = {e.auditor_login for e in current_auditors}
-    auditors_who_had_this_mgr = {e.auditor_login for e in all_entries}
+        latest_by_login = {e.auditor_login: e for e in latest_entries}
+
+        # Auditors who exist in User table AND already have an org_manager
+        # — we trust the CSV for those and skip the history fallback.
+        users_with_org_mgr = {
+            u.username for u in User.query.filter(
+                User.org_manager.isnot(None),
+                User.org_manager != '',
+            ).all()
+        }
+
+        for aud_login, entry in latest_by_login.items():
+            if entry.manager_login != username:
+                continue
+            if aud_login in current_auditor_logins:
+                continue
+            if aud_login in users_with_org_mgr:
+                # CSV has an org_manager for them that isn't this manager
+                # (otherwise they'd already be in current_auditor_logins).
+                # Respect the CSV; do not override with history.
+                continue
+            current_auditors.append(type('Row', (), {
+                'auditor_login': aud_login,
+                'effective_date': entry.effective_date,
+            })())
+            current_auditor_logins.add(aud_login)
+
+    current_auditors.sort(key=lambda r: r.auditor_login)
+
+    # ── (3) Past auditors: had this manager at some point but don't now ─────
+    auditors_who_had_this_mgr = {e.auditor_login for e in history_for_mgr}
     past_auditor_logins = auditors_who_had_this_mgr - current_auditor_logins
 
-    # Build past auditors with assignment/departure info
     past_auditors = []
     for aud_login in sorted(past_auditor_logins):
-        # Find when they were assigned to this manager
-        aud_entries_with_mgr = [e for e in all_entries if e.auditor_login == aud_login]
-        if aud_entries_with_mgr:
-            assigned_date = min(e.effective_date for e in aud_entries_with_mgr)
-            # Find when they left (next entry after last entry with this manager)
-            all_aud_entries = AuditorManagerHistory.query.filter_by(
-                auditor_login=aud_login
-            ).order_by(AuditorManagerHistory.effective_date.asc()).all()
-            last_with_mgr = max(e.effective_date for e in aud_entries_with_mgr)
-            # Departure = first entry after last_with_mgr
-            departure_date = None
-            for e in all_aud_entries:
-                if e.effective_date > last_with_mgr:
-                    departure_date = e.effective_date
-                    break
-            past_auditors.append({
-                'auditor_login': aud_login,
-                'assigned_date': assigned_date,
-                'departure_date': departure_date or '—',
-            })
+        aud_entries_with_mgr = [e for e in history_for_mgr if e.auditor_login == aud_login]
+        if not aud_entries_with_mgr:
+            continue
+        assigned_date = min(e.effective_date for e in aud_entries_with_mgr)
+        last_with_mgr = max(e.effective_date for e in aud_entries_with_mgr)
+        # Departure = first entry after last_with_mgr across all their history
+        all_aud_entries = AuditorManagerHistory.query.filter_by(
+            auditor_login=aud_login
+        ).order_by(AuditorManagerHistory.effective_date.asc()).all()
+        departure_date = None
+        for e in all_aud_entries:
+            if e.effective_date > last_with_mgr:
+                departure_date = e.effective_date
+                break
+        past_auditors.append({
+            'auditor_login': aud_login,
+            'assigned_date': assigned_date,
+            'departure_date': departure_date or '—',
+        })
 
     return render_template('dashboard/profile_manager.html',
                            manager_user=user,

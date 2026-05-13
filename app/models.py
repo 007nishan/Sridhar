@@ -94,6 +94,10 @@ class RevertCase(db.Model):
     # Appeals
     auditor_appeal_judgement        = db.Column(db.String(20), nullable=True)
     qc2_appeal_judgement            = db.Column(db.String(20), nullable=True)
+    # Re-appeal final verdict from Table Data column BT. Used only as a
+    # read-only metric input for Post-Appeal Quality (mirrors the
+    # Auditor-Week Excel formula). Not surfaced in the SLA cycle UI.
+    auditor_reappeal_final_judgement = db.Column(db.String(64), nullable=True)
 
     # Geofence
     aud_current_geofence    = db.Column(db.String(20), nullable=True)

@@ -6,20 +6,10 @@
   <div class="dash-tab" onclick="switchTab('manager',this)" id="tab-mgr">👔 Manager View</div>
 </div>
 
-<!-- ── MAIN TAB ── -->
-<div class="dash-panel active" id="dp-main">
-<div class="content">
-
-  <div class="sec-banner manager">
-    📊 <strong>{{ role|upper }} VIEW</strong> — Full team visibility · {{ stats.leaderboard|length }} auditors
-    {% if active_upload %} · <strong>{{ active_upload.filename }}</strong> ({{ active_upload.date_range or '—' }}){% endif %}
-  </div>
-
-  {% set show_auditor_filter = true %}
-
-  {# ── SLA Status Tabs — always visible at top ── #}
+{# ── Shared SLA Status Tabs + Filter bar (apply to both tabs) ── #}
+<div class="content" style="padding-bottom:0">
   {% if active_upload and stats.total > 0 %}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
     <a href="?" class="sla-tab {% if not request.args.get('f_sla_tab') %}active{% endif %}">All Cases <span class="sla-tab-count">{{ stats.total }}</span></a>
     <a href="?f_sla_tab=pending" class="sla-tab {% if request.args.get('f_sla_tab')=='pending' %}active{% endif %}">⏳ Pending <span class="sla-tab-count">{{ stats.sla_pending }}</span></a>
     <a href="?f_sla_tab=mgr_review" class="sla-tab sla-tab-amber {% if request.args.get('f_sla_tab')=='mgr_review' %}active{% endif %}">🔔 Needs Review <span class="sla-tab-count">{{ stats.mgr_pending_review }}</span></a>
@@ -31,10 +21,30 @@
   </div>
   {% endif %}
 
-  {# ── Filter bar at top — affects KPIs, charts, and table below ── #}
+  {% set show_auditor_filter = true %}
   {% set show_filter_only = true %}
-  {% include 'dashboard/_filters_and_table.html' %}
+  <div class="filter-bar-wrapper" style="margin-bottom:0">
+    {% include 'dashboard/_filters_and_table.html' %}
+  </div>
   {% set show_filter_only = false %}
+</div>
+
+<style>
+  /* Share the filter form across tabs with no trailing gap */
+  .filter-bar-wrapper > form .filter-bar { margin-bottom: 0; }
+  .dash-panel .content { padding-top: 10px; }
+  /* Reportee breakdown row selection + hover */
+  tr.span-row:hover, tr.span-row-total:hover { background: var(--surface2); }
+  tr.span-row-selected, tr.span-row-total.span-row-selected {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--accent-bg) !important;
+  }
+</style>
+
+<!-- ── MAIN TAB ── -->
+<div class="dash-panel active" id="dp-main">
+<div class="content">
 
   {% if not active_upload %}
   <div class="no-data">
@@ -49,20 +59,33 @@
   </div>
   {% else %}
 
-  <!-- KPIs -->
-  <div class="kpi-grid">
-    <div class="kpi-card blue"><div class="kpi-lbl">Pre-Appeal Quality</div><div class="kpi-val">{{ stats.pre_appeal_quality }}%</div><div class="kpi-sub">initial quality</div></div>
-    <div class="kpi-card red"><div class="kpi-lbl">Auditor Incorrect</div><div class="kpi-val">{{ stats.auditor_incorrect }}</div><div class="kpi-sub">{{ stats.ai_pct }}%</div></div>
-    <div class="kpi-card amber"><div class="kpi-lbl">Both Incorrect</div><div class="kpi-val">{{ stats.both_incorrect }}</div><div class="kpi-sub">{{ stats.bi_pct }}%</div></div>
-    <div class="kpi-card blue"><div class="kpi-lbl">Total Reverts</div><div class="kpi-val">{{ stats.total }}</div><div class="kpi-sub">{{ stats.total }} cases</div></div>
-    <div class="kpi-card green"><div class="kpi-lbl">Appeals Filed</div><div class="kpi-val">{{ stats.appeals }}</div><div class="kpi-sub">{{ stats.appeal_pct }}% rate</div></div>
-    <div class="kpi-card green"><div class="kpi-lbl">Post-Appeal Quality</div><div class="kpi-val">{{ stats.post_appeal_quality }}%</div><div class="kpi-sub">final quality</div></div>
+  <!-- Excel Auditor-Week parity strip: D E F G H I J K -->
+  <div class="lb-wrap" style="margin:14px 0;">
+    <div style="display:grid; grid-template-columns:repeat(8, 1fr); padding:10px 18px; text-align:center; border-bottom:1px solid var(--border); background:var(--surface3); font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em;">
+      <div>Qc'd Cases</div>
+      <div>Disagreement Vol</div>
+      <div>Pre-Appeal Correct</div>
+      <div>Pre-Appeal Incorrect</div>
+      <div>Appeal Volume</div>
+      <div>Correct Appeal</div>
+      <div>Pre Quality</div>
+      <div>Post Quality</div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(8, 1fr); padding:14px 18px; text-align:center; align-items:center;">
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.qcd_cases }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.disagreement_volume }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.pre_appeal_correct }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--red);">{{ stats.pre_appeal_incorrect }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--text);">{{ stats.appeal_volume }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.correct_appeals }}</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--blue);">{{ stats.pre_appeal_quality }}%</div>
+      <div style="font-size:18px; font-weight:800; font-family:var(--mono); color:var(--green);">{{ stats.post_appeal_quality }}%</div>
+    </div>
   </div>
 
   <!-- Charts row 1 -->
   <div class="chart-row">
-    <div class="chart-card" style="grid-column:span 2"><div class="ch-head">📈 Daily Revert Trend</div><div class="ch-body tall"><canvas id="ch-trend"></canvas></div></div>
-    <div class="chart-card"><div class="ch-head">📋 QC2 Reasons</div><div class="ch-body tall"><canvas id="ch-reason"></canvas></div></div>
+    <div class="chart-card" style="grid-column:span 3"><div class="ch-head">📈 Daily Revert Trend</div><div class="ch-body tall"><canvas id="ch-trend"></canvas></div></div>
   </div>
 
   {% endif %}
@@ -78,38 +101,133 @@
 <!-- ── MANAGER VIEW TAB ── -->
 <div class="dash-panel" id="dp-manager">
 <div class="content">
-  <div class="sec-banner manager">📊 Manager View — Grouped by manager/ACL. Click a card to drill in.</div>
 
-  {% if stats.mgr_summary %}
-  <div class="mgr-grid" id="mgr-cards">
-    {% for m in stats.mgr_summary %}
-    <div class="mgr-card" onclick="openMgrDrill('{{ m.full_name }}', this)">
-      <div class="mgr-card-name">{{ m.name }}</div>
-      <div class="mgr-card-stats">
-        <div class="mgr-stat">Reverts: <span>{{ m.reverts }}</span></div>
-        <div class="mgr-stat">Aud. Inc: <span>{{ m.ai }}</span></div>
-        <div class="mgr-stat">Appeals: <span>{{ m.appeals }}</span></div>
-        <div class="mgr-stat">Auditors: <span>{{ m.auditors }}</span></div>
+  {# ── Reportee Breakdown (with All total row at bottom) + ACL pie ────── #}
+  {% if span_rollup %}
+  {% set metric_cols = [
+    ('qcd_cases', 'Qc\'d Cases'),
+    ('disagreement_volume', 'Disagreement Vol'),
+    ('pre_appeal_correct', 'Pre-Appeal Correct'),
+    ('pre_appeal_incorrect', 'Pre-Appeal Incorrect'),
+    ('appeal_volume', 'Appeal Volume'),
+    ('correct_appeals', 'Correct Appeal'),
+    ('pre_quality', 'Pre Quality'),
+    ('post_quality', 'Post Quality'),
+    ('sla_pending', 'Pending for Review'),
+    ('appealed_mgr_review', 'Appealed (Mgr Review)'),
+    ('appealed', 'Appealed'),
+    ('no_action', 'No Appeal'),
+    ('mgr_rejected', 'Rejected by Mgr'),
+    ('mgr_modified', 'Mgr Modified'),
+    ('sla_breached', 'SLA Breached'),
+  ] %}
+
+  {% macro render_span_row(node, depth) -%}
+  <tr class="span-row"
+      id="{{ node.row_id }}"
+      data-depth="{{ depth }}"
+      data-user="{{ node.user.username }}"
+      data-parent="{{ node.parent_id }}"
+      onclick="selectSpanRow('{{ node.row_id }}')"
+      style="cursor:pointer;{% if depth > 0 %}display:none{% endif %}">
+    <td style="padding:8px 10px;white-space:nowrap;font-family:var(--mono);font-size:11px;vertical-align:middle;min-width:240px">
+      <span style="display:inline-block;width:{{ depth * 16 }}px"></span>
+      {% if not node.is_leaf %}
+        <span class="span-toggle"
+              onclick="event.stopPropagation();toggleSpanRow('{{ node.row_id }}', this)"
+              style="cursor:pointer;user-select:none;display:inline-block;width:14px;color:var(--accent);font-weight:700">▸</span>
+      {% else %}
+        <span style="display:inline-block;width:14px"></span>
+      {% endif %}
+      <span style="font-weight:600;color:var(--text)">{{ node.user.display_name or node.user.username }}</span>
+      <span style="color:var(--text-muted);font-size:10px">({{ node.user.username }})</span>
+      {% if node.user.job_level %}<span style="margin-left:6px;background:var(--accent-bg);color:var(--accent);border:1px solid rgba(30,111,206,.2);border-radius:3px;padding:1px 5px;font-size:9px;font-weight:700">L{{ node.user.job_level }}</span>{% endif %}
+    </td>
+    {% for key, _label in metric_cols %}
+    <td style="padding:8px 10px;text-align:center;font-family:var(--mono);font-size:11px;font-weight:600;{% if key in ('pre_quality', 'post_quality') %}color:var(--blue){% elif key == 'sla_breached' and node.metrics[key] > 0 %}color:var(--red){% elif key == 'correct_appeals' %}color:var(--green){% endif %}">
+      {% if key in ('pre_quality', 'post_quality') %}{{ node.metrics[key] }}%{% else %}{{ node.metrics[key] }}{% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% for child in node.children %}
+    {{ render_span_row(child, depth + 1) }}
+  {% endfor %}
+  {%- endmacro %}
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:auto;box-shadow:var(--shadow-sm);margin-bottom:22px">
+    <div style="padding:12px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center">
+      <span>👥 Reportee Breakdown</span>
+      <span style="display:flex;gap:8px">
+        <button type="button" class="btn btn-ghost" style="font-size:10px;padding:4px 10px" onclick="expandAllSpanRows()">⊞ Expand all</button>
+        <button type="button" class="btn btn-ghost" style="font-size:10px;padding:4px 10px" onclick="collapseAllSpanRows()">⊟ Collapse all</button>
+      </span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead>
+        <tr style="background:var(--surface3)">
+          <th style="padding:9px 10px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border);position:sticky;left:0;background:var(--surface3);z-index:2">Reportee</th>
+          {% for _key, label in metric_cols %}
+          <th style="padding:9px 10px;text-align:center;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted);border-bottom:1.5px solid var(--border);white-space:nowrap">{{ label }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody id="span-rollup-body">
+        {% for top in span_rollup %}
+          {{ render_span_row(top, 0) }}
+        {% endfor %}
+        {# ── All-total footer row ── #}
+        <tr class="span-row-total"
+            id="span-row-ALL"
+            onclick="selectSpanRow('span-row-ALL')"
+            style="cursor:pointer;background:var(--surface2);border-top:2px solid var(--border);font-weight:700">
+          <td style="padding:10px 10px;white-space:nowrap;font-family:var(--mono);font-size:12px;vertical-align:middle;min-width:240px;color:var(--text)">
+            <span style="display:inline-block;width:14px"></span>
+            <span style="font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.4px">All</span>
+            <span style="color:var(--text-muted);font-size:10px;margin-left:6px">overall — whole span</span>
+          </td>
+          {% for key, _label in metric_cols %}
+          <td style="padding:10px 10px;text-align:center;font-family:var(--mono);font-size:12px;font-weight:800;{% if key in ('pre_quality', 'post_quality') %}color:var(--blue){% elif key == 'sla_breached' and overall_metrics[key] > 0 %}color:var(--red){% elif key == 'correct_appeals' %}color:var(--green){% else %}color:var(--text){% endif %}">
+            {% if key in ('pre_quality', 'post_quality') %}{{ overall_metrics[key] }}%{% else %}{{ overall_metrics[key] }}{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ── ACL share pie + QC2 reasons bar — reactive to selected row ── #}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 22px">
+    <div class="chart-card" style="display:flex;flex-direction:column">
+      <div class="ch-head">
+        🥧 ACL Share — <span id="ch-acl-scope">Overall</span>
+        <span id="ch-acl-total" style="color:var(--text-muted);font-weight:500;margin-left:6px"></span>
+      </div>
+      <div class="ch-body" style="height:320px;position:relative">
+        <canvas id="ch-acl-share"></canvas>
       </div>
     </div>
-    {% endfor %}
+    <div class="chart-card" style="display:flex;flex-direction:column">
+      <div class="ch-head">
+        📋 Post-Appeal QC2 Reasons — <span id="ch-reason-scope">Overall</span>
+        <span id="ch-reason-total" style="color:var(--text-muted);font-weight:500;margin-left:6px"></span>
+      </div>
+      <div class="ch-body" style="height:320px;position:relative">
+        <canvas id="ch-reason-share"></canvas>
+      </div>
+    </div>
   </div>
 
-  <div id="mgr-detail" style="display:none">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <div style="font-size:13px;font-weight:700;color:var(--text)" id="mgr-detail-title"></div>
-      <button class="btn btn-ghost" onclick="closeMgrDetail()" style="font-size:11px">✕ Close</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-      <div class="chart-card"><div class="ch-head">Revert Reasons</div><div class="ch-body"><canvas id="mgr-ch-reason"></canvas></div></div>
-      <div class="chart-card"><div class="ch-head">Appeal Outcomes</div><div class="ch-body"><canvas id="mgr-ch-appeals"></canvas></div></div>
-    </div>
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
-      <div class="mgr-lb-row hdr"><div>#</div><div>Auditor</div><div>Reverts</div><div>Appeals</div><div>Rate</div></div>
-      <div id="mgr-lb-body"></div>
-    </div>
-  </div>
-  {% else %}
+  {# Hidden config consumed by the chart JS to flip per selection.
+     Single-quoted attributes so the JSON's double-quotes are safe as-is. #}
+  <div id="acl-share-config"
+       data-overall='{{ acl_share | tojson }}'
+       data-per-row='{{ acl_share_by_row | tojson }}'
+       data-reason-overall='{{ reason_share | tojson }}'
+       style="display:none"></div>
+  {% endif %}
+  {# ── End breakdown ────────────────────────────────────────────────── #}
+
+  {% if not span_rollup %}
   <div class="no-data"><h3>No data available</h3><p>Upload data first.</p></div>
   {% endif %}
 </div>
@@ -143,15 +261,16 @@ function switchTab(tab, el){
   el.classList.add('active');
   document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('dp-'+tab).classList.add('active');
+  // Re-render the ACL pie when Manager View becomes visible; Chart.js
+  // can't size a canvas that was 0x0 during its initial render.
+  if (tab === 'manager' && typeof window.renderAclPie === 'function') {
+    setTimeout(() => window.renderAclPie(), 30);
+  }
 }
 
 // Main charts
 const dateLabels = {{ stats.date_labels | tojson }};
 const dateData   = {{ stats.date_data | tojson }};
-const reasonLabels = {{ stats.reason_labels | tojson }};
-const reasonData   = {{ stats.reason_data | tojson }};
-const resolLabels  = {{ stats.resol_labels | tojson }};
-const resolData    = {{ stats.resol_data | tojson }};
 const topAudLabels = {{ stats.top_aud_labels | tojson }};
 const topAudData   = {{ stats.top_aud_data | tojson }};
 const ai = {{ stats.auditor_incorrect }};
@@ -160,49 +279,176 @@ const ap = {{ stats.appeals }};
 const total = {{ stats.total }};
 
 mkC('ch-trend','line',{labels:dateLabels,datasets:[{label:'Reverts',data:dateData,borderColor:'#1e6fce',backgroundColor:'rgba(30,111,206,.08)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#1e6fce',pointBorderColor:'#fff',pointBorderWidth:2}]},{plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{color:GC},ticks:TICK}}});
-mkC('ch-reason','bar',{labels:reasonLabels,datasets:[{data:reasonData,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}});
+
+// ACL share pie + QC2 reasons bar — Manager View (reactive to selected reportee)
+(function () {
+  const cfg = document.getElementById('acl-share-config');
+  if (!cfg) return;
+  const aclScopeEl    = document.getElementById('ch-acl-scope');
+  const aclTotalEl    = document.getElementById('ch-acl-total');
+  const reasonScopeEl = document.getElementById('ch-reason-scope');
+  const reasonTotalEl = document.getElementById('ch-reason-total');
+
+  let overall = [];
+  let perRow = {};
+  let overallReason = [];
+  try { overall = JSON.parse(cfg.dataset.overall || '[]'); } catch { overall = []; }
+  try { perRow = JSON.parse(cfg.dataset.perRow || '{}'); } catch { perRow = {}; }
+  try { overallReason = JSON.parse(cfg.dataset.reasonOverall || '[]'); } catch { overallReason = []; }
+
+  const palette = ['#1e6fce','#dc2626','#16a34a','#d97706','#7c3aed','#ea580c','#0891b2','#be185d','#475569','#65a30d','#9333ea'];
+
+  // Remember the currently selected scope so re-renders (e.g. on tab
+  // switch) don't jump back to Overall.
+  let currentScope = {
+    acl: overall,
+    reason: overallReason,
+    label: 'Overall',
+  };
+
+  function getBodyFor(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (canvas) return canvas.parentElement;
+    const bodies = document.querySelectorAll('.chart-card .ch-body');
+    for (const b of bodies) {
+      if (b.dataset.hostFor === canvasId) return b;
+    }
+    return null;
+  }
+
+  function renderPie(share, label) {
+    const total = (share || []).reduce((s, a) => s + (a.count || 0), 0);
+    if (aclScopeEl) aclScopeEl.textContent = label || 'Overall';
+    if (aclTotalEl) aclTotalEl.textContent = total ? `· ${total} reverts` : '';
+
+    const body = getBodyFor('ch-acl-share');
+    if (!body) return;
+    body.dataset.hostFor = 'ch-acl-share';
+
+    if (!share || !share.length || total === 0) {
+      body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--text-muted);font-family:var(--mono)">No cases for this selection.</div>';
+      return;
+    }
+    if (!document.getElementById('ch-acl-share')) {
+      body.innerHTML = '<canvas id="ch-acl-share"></canvas>';
+    }
+    mkC('ch-acl-share', 'doughnut', {
+      labels: share.map(a => a.name),
+      datasets: [{
+        data: share.map(a => a.count),
+        backgroundColor: share.map((_, i) => palette[i % palette.length]),
+        borderColor: '#fff',
+        borderWidth: 2,
+      }],
+    }, {
+      cutout: '52%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { font: {family:'JetBrains Mono', size: 10}, color: '#5a7898', boxWidth: 12, padding: 8 },
+        },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              const t = c.dataset.data.reduce((a,b)=>a+b,0);
+              const pct = t ? ((c.raw / t) * 100).toFixed(1) : 0;
+              return `${c.label}: ${c.raw} (${pct}%)`;
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function renderReasonBar(reasons, label) {
+    const total = (reasons || []).reduce((s, a) => s + (a.count || 0), 0);
+    if (reasonScopeEl) reasonScopeEl.textContent = label || 'Overall';
+    if (reasonTotalEl) reasonTotalEl.textContent = total ? `· ${total} reasons` : '';
+
+    const body = getBodyFor('ch-reason-share');
+    if (!body) return;
+    body.dataset.hostFor = 'ch-reason-share';
+
+    if (!reasons || !reasons.length || total === 0) {
+      body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--text-muted);font-family:var(--mono)">No QC2 reasons for this selection.</div>';
+      return;
+    }
+    if (!document.getElementById('ch-reason-share')) {
+      body.innerHTML = '<canvas id="ch-reason-share"></canvas>';
+    }
+    // Keep the chart readable — cap the list at the top 12 reasons.
+    const top = reasons.slice(0, 12);
+    mkC('ch-reason-share', 'bar', {
+      labels: top.map(r => r.name),
+      datasets: [{
+        data: top.map(r => r.count),
+        backgroundColor: 'rgba(30,111,206,.55)',
+        borderColor: '#1e6fce',
+        borderWidth: 1,
+        borderRadius: 3,
+      }],
+    }, {
+      indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              const t = c.dataset.data.reduce((a,b)=>a+b,0);
+              const pct = t ? ((c.raw / t) * 100).toFixed(1) : 0;
+              return `${c.raw} (${pct}%)`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { color: GC }, ticks: TICK },
+        y: { grid: { display: false }, ticks: { color: '#5a7898', font: { family: 'JetBrains Mono', size: 9 } } },
+      },
+    });
+  }
+
+  // Public: let callers trigger a redraw of the currently selected scope.
+  window.renderAclPie = function () {
+    renderPie(currentScope.acl, currentScope.label);
+    renderReasonBar(currentScope.reason, currentScope.label);
+  };
+
+  window.selectSpanRow = function (rowId) {
+    document.querySelectorAll('.span-row, .span-row-total').forEach(r => {
+      r.classList.toggle('span-row-selected', r.id === rowId);
+    });
+    if (!rowId || rowId === 'span-row-ALL') {
+      currentScope = { acl: overall, reason: overallReason, label: 'Overall' };
+    } else {
+      const entry = perRow[rowId];
+      if (entry) {
+        currentScope = {
+          acl: entry.acl_share || [],
+          reason: entry.reason_share || [],
+          label: entry.name || 'Selection',
+        };
+      } else {
+        currentScope = { acl: overall, reason: overallReason, label: 'Overall' };
+      }
+    }
+    window.renderAclPie();
+  };
+
+  // Mark the "All" row visually as selected up front
+  const allRow = document.getElementById('span-row-ALL');
+  if (allRow) allRow.classList.add('span-row-selected');
+
+  // First render runs even though the Manager View panel is hidden. The
+  // canvas may end up 0x0; switchTab('manager', ...) will redraw on show.
+  window.renderAclPie();
+})();
 
 // Leaderboard click → filter
 function filterToAuditor(aud){
   const url=new URL(window.location.href);
   url.searchParams.set('f_auditor',aud);
   window.location.href=url.toString();
-}
-
-// Manager drill-down
-function openMgrDrill(mgrFull, cardEl){
-  document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
-  cardEl.classList.add('active');
-  fetch(`{{ url_for("dashboard.api_mgr_drill") }}?mgr=${encodeURIComponent(mgrFull)}`)
-    .then(r=>r.json())
-    .then(d=>{
-      document.getElementById('mgr-detail').style.display='block';
-      document.getElementById('mgr-detail-title').textContent=
-        `${mgrFull.replace('RDR_GEOSPATIAL_','')} — ${d.total} reverts across ${d.auditor_count} auditors`;
-
-      if(mgrCharts['mgr-ch-reason'])mgrCharts['mgr-ch-reason'].destroy();
-      if(mgrCharts['mgr-ch-appeals'])mgrCharts['mgr-ch-appeals'].destroy();
-
-      mgrCharts['mgr-ch-reason']=new Chart(document.getElementById('mgr-ch-reason'),{type:'bar',data:{labels:d.reason_labels,datasets:[{data:d.reason_data,backgroundColor:'rgba(30,111,206,.55)',borderColor:'#1e6fce',borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:{color:'#5a7898',font:{family:'JetBrains Mono',size:9}}}}}});
-      mgrCharts['mgr-ch-appeals']=new Chart(document.getElementById('mgr-ch-appeals'),{type:'bar',data:{labels:['Appealed','Not Appealed'],datasets:[{data:d.appeal_data,backgroundColor:['#16a34a','#8ba8c4'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:{color:GC},ticks:TICK},y:{grid:{display:false},ticks:TICK}}}});
-
-      const lb=document.getElementById('mgr-lb-body');
-      lb.innerHTML=d.leaderboard.map((r,i)=>{
-        const pc=r.rate>=40?'high':r.rate>=20?'med':'low';
-        return `<div class="mgr-lb-row">
-          <div style="font-family:var(--mono);color:var(--text-muted);font-size:10px">${i+1}</div>
-          <div style="font-family:var(--mono);font-weight:600;font-size:11px">${r.name}</div>
-          <div style="font-family:var(--mono);font-size:11px">${r.reverts}</div>
-          <div style="font-family:var(--mono);font-size:11px">${r.appeals}</div>
-          <div><span class="pill ${pc}">${r.rate}%</span></div>
-        </div>`;
-      }).join('');
-      document.getElementById('mgr-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
-    });
-}
-function closeMgrDetail(){
-  document.getElementById('mgr-detail').style.display='none';
-  document.querySelectorAll('.mgr-card').forEach(c=>c.classList.remove('active'));
 }
 
 // Case detail modal
@@ -241,7 +487,10 @@ document.body.appendChild(_cellViewer);
 document.addEventListener('click', function(e) {
   const td = e.target.closest('td');
   if (!td) { _cellViewer.style.display = 'none'; return; }
+  // skip action-cells
   if (td.classList.contains('sla-timer-cell') || td.classList.contains('take-action-cell') || td.classList.contains('manager-action-cell')) return;
+  // skip reportee breakdown rows — they have their own click handler (selectSpanRow)
+  if (td.closest('.span-row') || td.closest('.span-row-total')) { _cellViewer.style.display = 'none'; return; }
   const text = (td.title || td.textContent || '').trim();
   if (!text || text === '—') { _cellViewer.style.display = 'none'; return; }
   _cellViewer.textContent = text;
@@ -411,72 +660,167 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// ── Alias search and add ──────────────────────────────────────────────────────
-function searchAlias() {
-  const alias = document.getElementById('alias-search').value.trim();
-  if (!alias) return;
-  const resultEl = document.getElementById('alias-search-result');
-  fetch(`{{ url_for("dashboard.api_alias_search") }}?alias=${encodeURIComponent(alias)}`)
+// ── Manager View span-rollup tree (expand / collapse) ───────────────────────
+function _spanChildRows(parentId) {
+  if (!parentId) return [];
+  return Array.from(document.querySelectorAll(
+    `tr.span-row[data-parent="${parentId}"]`
+  ));
+}
+
+function _spanHideSubtree(rowId) {
+  _spanChildRows(rowId).forEach(row => {
+    row.style.display = 'none';
+    const toggle = row.querySelector('.span-toggle');
+    if (toggle && toggle.dataset.expanded === 'true') {
+      toggle.textContent = '▸';
+      toggle.dataset.expanded = 'false';
+      _spanHideSubtree(row.id);
+    }
+  });
+}
+
+window.toggleSpanRow = function (rowId, toggleEl) {
+  const expanded = toggleEl.dataset.expanded === 'true';
+  if (expanded) {
+    toggleEl.textContent = '▸';
+    toggleEl.dataset.expanded = 'false';
+    _spanHideSubtree(rowId);
+  } else {
+    toggleEl.textContent = '▾';
+    toggleEl.dataset.expanded = 'true';
+    _spanChildRows(rowId).forEach(row => { row.style.display = ''; });
+  }
+};
+
+window.expandAllSpanRows = function () {
+  document.querySelectorAll('tr.span-row').forEach(row => {
+    row.style.display = '';
+    const toggle = row.querySelector('.span-toggle');
+    if (toggle) {
+      toggle.textContent = '▾';
+      toggle.dataset.expanded = 'true';
+    }
+  });
+};
+
+window.collapseAllSpanRows = function () {
+  document.querySelectorAll('tr.span-row').forEach(row => {
+    // Show top-level (depth 0), hide everything else
+    const depth = parseInt(row.dataset.depth || '0', 10);
+    row.style.display = depth === 0 ? '' : 'none';
+    const toggle = row.querySelector('.span-toggle');
+    if (toggle) {
+      toggle.textContent = '▸';
+      toggle.dataset.expanded = 'false';
+    }
+  });
+};
+
+// ── Auditor combobox (type-ahead + dropdown) ─────────────────────────────────
+(function () {
+  const input = document.getElementById('auditor-search-input');
+  const hidden = document.getElementById('auditor-search-hidden');
+  const box = document.getElementById('auditor-suggest-box');
+  if (!input || !hidden || !box) return;
+
+  // Source: full user directory (User table) — populated even before any upload.
+  // Keep only auditors/managers/skip_managers, exclude admins.
+  let auditors = [];
+  fetch('{{ url_for("auth.api_aliases") }}')
     .then(r => r.json())
-    .then(d => {
-      if (d.found) {
-        resultEl.style.display = 'none';
-        window.location.href = d.url;
-      } else {
-        resultEl.style.display = 'block';
-      }
+    .then(data => {
+      auditors = (data || []).slice().sort((a, b) => a.alias.localeCompare(b.alias));
     })
-    .catch(() => {
-      resultEl.style.display = 'block';
-    });
-}
+    .catch(() => {});
 
-const _aliasInput = document.getElementById('alias-search');
-if (_aliasInput) {
-  _aliasInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchAlias(); } });
-}
+  let activeIdx = -1;
 
-function submitAddAlias() {
-  const alias = document.getElementById('add-alias-input').value.trim();
-  const role = document.getElementById('add-alias-role').value;
-  const msgEl = document.getElementById('add-alias-msg');
-
-  if (!alias) {
-    msgEl.style.display = 'block';
-    msgEl.style.color = 'var(--red)';
-    msgEl.textContent = 'Please enter an alias.';
-    return;
+  function render(list) {
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:9px 13px;font-family:var(--mono);font-size:11px;color:var(--text-muted)">No matches.</div>';
+      box.style.display = 'block';
+      activeIdx = -1;
+      return;
+    }
+    box.innerHTML = list.map(m => {
+      const label = (m.name && m.name !== m.alias)
+        ? `<span style="font-weight:600">${m.name}</span> <span style="color:#8ba8c4;font-size:11px">(${m.alias})</span>`
+        : `<span style="font-weight:600">${m.alias}</span>`;
+      return `<div class="aud-sug-item" data-val="${m.alias}"
+                  style="padding:8px 13px;font-family:var(--mono);font-size:12px;color:var(--text);cursor:pointer;transition:.1s"
+                  onmouseover="this.style.background='var(--surface2)'"
+                  onmouseout="this.style.background=''"
+                  onclick="pickAuditor('${m.alias}')">${label}</div>`;
+    }).join('');
+    box.style.display = 'block';
+    activeIdx = -1;
   }
 
-  fetch('/add-alias', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ alias, role })
-  })
-    .then(r => r.json())
-    .then(d => {
-      msgEl.style.display = 'block';
-      if (d.ok) {
-        msgEl.style.color = 'var(--green)';
-        msgEl.textContent = `✓ ${d.username} added as ${d.role}.`;
-        document.getElementById('add-alias-input').value = '';
-      } else if (d.info === 'already_elevated') {
-        msgEl.style.color = 'var(--amber)';
-        msgEl.textContent = `${d.username} already has role: ${d.role}.`;
-      } else if (d.error === 'alias_too_short') {
-        msgEl.style.color = 'var(--red)';
-        msgEl.textContent = 'Alias must be at least 3 characters.';
+  function currentMatches() {
+    const q = (input.value || '').trim().toLowerCase();
+    if (!q) return auditors; // empty input → list ALL auditors alphabetically
+    return auditors.filter(a =>
+      a.alias.toLowerCase().includes(q) ||
+      (a.name && a.name.toLowerCase().includes(q))
+    );
+  }
+
+  window.toggleAuditorSuggestBox = function () {
+    if (box.style.display === 'block') {
+      box.style.display = 'none';
+    } else {
+      render(currentMatches());
+    }
+  };
+
+  window.pickAuditor = function (val) {
+    input.value = val;
+    hidden.value = val;
+    box.style.display = 'none';
+    document.getElementById('filter-form').submit();
+  };
+
+  input.addEventListener('focus', () => render(currentMatches()));
+  input.addEventListener('input', () => render(currentMatches()));
+
+  input.addEventListener('keydown', (e) => {
+    const items = box.querySelectorAll('.aud-sug-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!items.length) return;
+      activeIdx = Math.min(activeIdx + 1, items.length - 1);
+      items.forEach((el, i) => el.style.background = i === activeIdx ? 'var(--surface2)' : '');
+      items[activeIdx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!items.length) return;
+      activeIdx = Math.max(activeIdx - 1, 0);
+      items.forEach((el, i) => el.style.background = i === activeIdx ? 'var(--surface2)' : '');
+      items[activeIdx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const items2 = box.querySelectorAll('.aud-sug-item');
+      if (activeIdx >= 0 && items2[activeIdx]) {
+        pickAuditor(items2[activeIdx].dataset.val);
       } else {
-        msgEl.style.color = 'var(--red)';
-        msgEl.textContent = d.error || 'An error occurred.';
+        // Submit whatever the user typed
+        hidden.value = (input.value || '').trim().toLowerCase();
+        document.getElementById('filter-form').submit();
       }
-    })
-    .catch(() => {
-      msgEl.style.display = 'block';
-      msgEl.style.color = 'var(--red)';
-      msgEl.textContent = 'Network error. Please try again.';
-    });
-}
+    } else if (e.key === 'Escape') {
+      box.style.display = 'none';
+    }
+  });
+
+  // Close the suggestion box when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!input.contains(e.target) && !box.contains(e.target) &&
+        e.target.id !== 'auditor-search-caret') {
+      box.style.display = 'none';
+    }
+  });
+})();
 
 // ── Take Action Modal ─────────────────────────────────────────────────────────
 let _takeActionCaseId = null;

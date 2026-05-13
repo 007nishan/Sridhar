@@ -276,23 +276,42 @@ def slack_callback():
 # ── API: autocomplete auditor aliases ────────────────────────────────────────
 @bp.route('/api/aliases')
 def api_aliases():
-    """Returns all known aliases (L2-L6) with display names for login autocomplete."""
-    all_users = User.query.filter(
-        User.role.in_(['auditor', 'manager', 'skip_manager'])
-    ).order_by(User.username).all()
+    """
+    Returns all known aliases (auditor/manager/skip_manager) with display names.
 
-    # Build alias → name map from DB
+    Explicitly excludes admin users. This endpoint powers the login page
+    autocomplete and the dashboard's Auditor / Search-Alias combo boxes.
+    """
+    ALLOWED_ROLES = ('auditor', 'manager', 'skip_manager')
+
+    all_users = User.query.filter(User.role.in_(ALLOWED_ROLES)) \
+        .order_by(User.username).all()
+
+    # Build alias → name map from the User table (no admins by construction).
     alias_map = {u.username: u.display_name or u.username for u in all_users}
 
-    # Also include aliases from active upload data not yet in DB
+    # Also include aliases from active upload data that aren't in the User
+    # table yet. A known admin alias must NEVER appear in suggestions even if
+    # their username shows up in a revert case, so we re-check every candidate.
     from app.models import Upload
     active = Upload.query.filter_by(is_active=True).first()
     if active:
         rows = db.session.query(RevertCase.auditor_login).filter_by(
             upload_id=active.id).distinct().all()
-        for (login,) in rows:
-            if login not in alias_map:
-                alias_map[login] = login
+        unknown = [login for (login,) in rows if login and login not in alias_map]
+        if unknown:
+            # Bulk look up these aliases; anyone with role='admin' is dropped.
+            existing = {
+                u.username: u for u in User.query.filter(
+                    User.username.in_(unknown)
+                ).all()
+            }
+            for login in unknown:
+                user = existing.get(login)
+                if user and user.role == 'admin':
+                    continue  # defense: never suggest admin aliases
+                name = (user.display_name if user else None) or login
+                alias_map[login] = name
 
     # Return sorted list of {alias, name} objects
     result = sorted(

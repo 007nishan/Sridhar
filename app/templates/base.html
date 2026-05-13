@@ -125,19 +125,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .dash-panel{display:none}
 .dash-panel.active{display:block}
 
-/* MGR CARDS */
-.mgr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.mgr-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:16px;cursor:pointer;transition:.15s}
-.mgr-card:hover{border-color:var(--accent);background:var(--accent-bg)}
-.mgr-card.active{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 2px rgba(30,111,206,.15)}
-.mgr-card-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;font-family:var(--mono)}
-.mgr-card-stats{display:flex;gap:10px;flex-wrap:wrap}
-.mgr-stat{font-size:10px;color:var(--text-muted);font-weight:600}
-.mgr-stat span{color:var(--text);font-weight:700}
-.mgr-lb-row{display:grid;grid-template-columns:28px 1fr 60px 70px 80px 70px;padding:8px 12px;align-items:center;font-size:11px;border-bottom:1px solid var(--border);gap:8px}
-.mgr-lb-row:last-child{border-bottom:none}
-.mgr-lb-row.hdr{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);background:var(--surface3)}
-
 /* TABLE */
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);min-width:0}
 .table-toolbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;background:var(--surface2)}

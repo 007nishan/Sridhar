@@ -25,6 +25,7 @@ KNOWN_COLUMNS = frozenset({
     'qc2_sub_reason', 'qc2_remarks', 'qc2_map_source', 'qc2_pod',
     'auditresolution', 'qc2_dp_lat', 'qc2_dp_long', 'qc2_re_lat', 'qc2_re_long',
     'auditor_appeal_judgement', 'qc2_appeal_judgement',
+    'auditor_reappeal_final_judgement',
     'aud_current_geofence', 'aud_updated_geofence',
     'geofence_reduction_25m', 'geofence_creation_25m',
     'suggestedgeocodepredp', 'suggestedgeocodepre', 'dhdecoded',
@@ -96,6 +97,7 @@ UPSERT_COMPARE_FIELDS = [
     'qc2_judgement', 'qc2_reason', 'qc2_sub_reason', 'qc2_remarks', 'qc2_map_source',
     'qc2_pod', 'auditresolution', 'qc2_dp_lat', 'qc2_dp_long', 'qc2_re_lat', 'qc2_re_long',
     'auditor_appeal_judgement', 'qc2_appeal_judgement',
+    'auditor_reappeal_final_judgement',
     'aud_current_geofence', 'aud_updated_geofence', 'criticality', 'week',
     'critical_score', 'disagreement_type', 'remarks', 'manager',
 ]
@@ -134,6 +136,7 @@ def _build_revert_case_kwargs(row_dict, col, upload_id, upload_obj, manager_val,
         qc2_re_long=col(row_dict, 'qc2_re_long'),
         auditor_appeal_judgement=col(row_dict, 'auditor_appeal_judgement').lower(),
         qc2_appeal_judgement=col(row_dict, 'qc2_appeal_judgement').lower(),
+        auditor_reappeal_final_judgement=col(row_dict, 'auditor_reappeal_final_judgement'),
         aud_current_geofence=col(row_dict, 'aud_current_geofence'),
         aud_updated_geofence=col(row_dict, 'aud_updated_geofence'),
         geofence_reduction_25m=col(row_dict, 'geofence_reduction_25m'),
@@ -389,34 +392,53 @@ def _stream_parse_and_insert(filepath, upload_id, upload_obj):
 
 
 def _update_auditor_manager_history(upload_id, upload_date):
-    """Task 4.9: Update AuditorManagerHistory for each distinct auditor-manager pair in the upload."""
+    """
+    Task 4.9: Upsert AuditorManagerHistory for each distinct auditor-manager
+    pair in the upload.
+
+    A new row is written only when the latest history row for the auditor
+    differs from the manager seen in this upload (or the auditor has no
+    history at all). Errors inserting one pair MUST NOT abort the rest of
+    the loop.
+    """
     try:
         pairs = db.session.query(
             RevertCase.auditor_login, RevertCase.manager
         ).filter_by(upload_id=upload_id).distinct().all()
+    except Exception as exc:
+        app_logger.exception("Failed to read auditor-manager pairs for upload %s: %s",
+                             upload_id, exc)
+        return
 
-        for auditor_login, manager_login in pairs:
-            if not auditor_login or not manager_login:
-                continue
+    for auditor_login, manager_login in pairs:
+        if not auditor_login or not manager_login:
+            continue
+
+        try:
             latest = AuditorManagerHistory.query.filter_by(
                 auditor_login=auditor_login
             ).order_by(AuditorManagerHistory.effective_date.desc()).first()
 
-            if latest is None or latest.manager_login != manager_login:
-                try:
-                    entry = AuditorManagerHistory(
-                        auditor_login=auditor_login,
-                        manager_login=manager_login,
-                        effective_date=upload_date,
-                        upload_id=upload_id
-                    )
-                    db.session.add(entry)
-                    db.session.flush()
-                except Exception:
-                    db.session.rollback()
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
+            if latest is not None and latest.manager_login == manager_login:
+                # No change; nothing to record.
+                continue
+
+            entry = AuditorManagerHistory(
+                auditor_login=auditor_login,
+                manager_login=manager_login,
+                effective_date=upload_date,
+                upload_id=upload_id,
+            )
+            db.session.add(entry)
+            db.session.commit()
+        except Exception as exc:
+            # Roll back only this failing insert, then keep going with
+            # the next pair. Log so we can debug upload-time issues.
+            db.session.rollback()
+            app_logger.exception(
+                "Failed to record history (auditor=%s, manager=%s, upload=%s): %s",
+                auditor_login, manager_login, upload_id, exc,
+            )
 
 
 @bp.route('/', methods=['GET', 'POST'])

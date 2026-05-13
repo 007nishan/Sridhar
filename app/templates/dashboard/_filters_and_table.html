@@ -11,15 +11,27 @@
   {# preserve auditor param for manager view if passed via URL not filter #}
   <div class="filter-bar" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
 
-    {% if show_auditor_filter %}
-    <div class="fg">
+    {% if show_auditor_filter and role in ('manager', 'skip_manager') %}
+    <div class="fg" style="position:relative">
       <label>Auditor</label>
-      <select class="f-sel" name="f_auditor" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All Auditors</option>
-        {% for a in opts.auditors %}
-        <option value="{{ a }}" {% if args.get('f_auditor','') == a %}selected{% endif %}>{{ a }}</option>
-        {% endfor %}
-      </select>
+      <div style="position:relative;display:flex;align-items:center">
+        <input type="text"
+               class="f-sel"
+               id="auditor-search-input"
+               autocomplete="off"
+               spellcheck="false"
+               placeholder="All Auditors — type alias or name…"
+               value="{{ args.get('f_auditor','') }}"
+               style="min-width:220px;padding-right:28px;cursor:text">
+        <span id="auditor-search-caret"
+              onclick="toggleAuditorSuggestBox()"
+              title="Show all auditors"
+              style="position:absolute;right:8px;color:var(--text-muted);font-size:10px;cursor:pointer;user-select:none">▾</span>
+      </div>
+      <div id="auditor-suggest-box"
+           style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1.5px solid var(--accent);border-radius:0 0 var(--rs, 6px) var(--rs, 6px);max-height:240px;overflow-y:auto;z-index:150;display:none;box-shadow:var(--shadow-sm);min-width:220px"></div>
+      {# Hidden field participates in filter-form submit #}
+      <input type="hidden" name="f_auditor" id="auditor-search-hidden" value="{{ args.get('f_auditor','') }}">
     </div>
     {% endif %}
 
@@ -53,19 +65,6 @@
           </div>
         </div>
       </div>
-    </div>
-    {% endif %}
-
-    {# Task 10.2: Manager filter for skip_manager only #}
-    {% if role == 'skip_manager' %}
-    <div class="fg">
-      <label>Filter by Manager</label>
-      <select class="f-sel" name="f_manager" onchange="document.getElementById('filter-form').submit()">
-        <option value="">All Managers</option>
-        {% for m in opts.managers %}
-        <option value="{{ m }}" {% if args.get('f_manager','') == m %}selected{% endif %}>{{ m }}</option>
-        {% endfor %}
-      </select>
     </div>
     {% endif %}
 
@@ -210,24 +209,7 @@
       </select>
     </div>
 
-    {# Task 10.3: Alias search for skip_manager only #}
-    {% if role == 'skip_manager' %}
-    <div class="fg">
-      <label>Search Alias</label>
-      <div style="display:flex;gap:4px">
-        <input type="text" id="alias-search" class="f-sel" placeholder="Type alias…" style="min-width:140px">
-        <button type="button" onclick="searchAlias()" class="btn btn-ghost" style="font-size:11px">Go</button>
-      </div>
-      <div id="alias-search-result" style="font-size:11px;color:var(--red);margin-top:4px;display:none">No user found.</div>
-    </div>
-    {% endif %}
-
     <div style="flex:1"></div>
-
-    {# Task 10.4: Add Manager / Skip Manager button for skip_manager only #}
-    {% if role == 'skip_manager' %}
-    <button type="button" onclick="document.getElementById('add-alias-modal').style.display='flex'" class="btn btn-ghost" style="align-self:flex-end;padding:6px 12px;font-size:11px">➕ Add Manager / Skip Manager</button>
-    {% endif %}
 
     <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);padding:6px 10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);white-space:nowrap;align-self:flex-end">
       Rows: <span style="color:var(--accent);font-weight:600">{{ cases|length }}</span>
@@ -453,34 +435,6 @@
   </div>
 </div>
 {% endif %}{# end not show_filter_only #}
-{% if role == 'skip_manager' %}
-<div id="add-alias-modal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:500;background:rgba(15,39,68,.4);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)">
-      <div style="font-size:13px;font-weight:700">➕ Add Manager / Skip Manager</div>
-      <button onclick="document.getElementById('add-alias-modal').style.display='none'" style="background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;color:var(--text-muted);cursor:pointer;font-size:11px">✕</button>
-    </div>
-    <div style="padding:20px">
-      <div class="fg" style="margin-bottom:14px">
-        <label>Alias</label>
-        <input type="text" id="add-alias-input" class="f-sel" placeholder="Enter alias…" style="width:100%">
-      </div>
-      <div class="fg" style="margin-bottom:16px">
-        <label>Role</label>
-        <select id="add-alias-role" class="f-sel" style="width:100%">
-          <option value="manager">Manager</option>
-          <option value="skip_manager">Skip Manager</option>
-        </select>
-      </div>
-      <div id="add-alias-msg" style="font-size:11px;margin-bottom:12px;display:none"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button type="button" onclick="document.getElementById('add-alias-modal').style.display='none'" class="btn btn-ghost" style="font-size:12px">Cancel</button>
-        <button type="button" onclick="submitAddAlias()" class="btn btn-primary" style="font-size:12px">Add</button>
-      </div>
-    </div>
-  </div>
-</div>
-{% endif %}
 
 {# ── Unified Take Action Modal (auditor + manager can both use) ── #}
 <div id="take-action-modal-bg" onclick="if(event.target===this)closeTakeActionModal()" style="position:fixed;inset:0;z-index:600;background:rgba(15,39,68,.5);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px">

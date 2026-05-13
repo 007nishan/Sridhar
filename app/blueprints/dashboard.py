@@ -44,6 +44,29 @@ _CORRECT_APPEAL_BT_VALUES = {
 }
 
 
+# qc2_reason values that should be clubbed under a single "no actual reason
+# was provided" bucket on the Post-Appeal QC2 Reasons chart. "Correct" and
+# "NA" are operator placeholders meaning the auditor was correct or no
+# reason applied — neither carries actionable signal for the reasons chart,
+# so we group them with truly blank entries.
+_NO_REASON_PROVIDED_LABEL = 'No Reason Provided'
+_NO_REASON_PROVIDED_VALUES = {'', 'correct', 'na', 'n/a', 'none'}
+
+
+def _normalize_qc2_reason(raw: str | None) -> str:
+    """
+    Map a raw qc2_reason value to its display bucket for the reasons chart.
+
+    Empty/missing values, the literal "Correct"/"NA"/"N/A"/"None" placeholders
+    are all collapsed into a single "No Reason Provided" bucket. Everything
+    else is returned as-entered (whitespace-trimmed).
+    """
+    cleaned = (raw or '').strip()
+    if cleaned.lower() in _NO_REASON_PROVIDED_VALUES:
+        return _NO_REASON_PROVIDED_LABEL
+    return cleaned
+
+
 def _is_correct_appeal(case) -> bool:
     """
     Return True when the case represents an auditor appeal that was upheld.
@@ -333,7 +356,7 @@ def _build_span_rollup(cases, root_user):
                 continue
             if _is_correct_appeal(c):
                 continue
-            r = (c.qc2_reason or '').strip() or '(blank)'
+            r = _normalize_qc2_reason(c.qc2_reason)
             reason_counter[r] += 1
         reason_share = [
             {'name': name, 'count': count}
@@ -857,7 +880,7 @@ def index():
             continue
         if _is_correct_appeal(c):
             continue
-        r = (c.qc2_reason or '').strip() or '(blank)'
+        r = _normalize_qc2_reason(c.qc2_reason)
         reason_counter[r] += 1
     reason_share = [
         {'name': name, 'count': count}

@@ -50,7 +50,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .flash.info{background:var(--accent-bg);border:1px solid rgba(30,111,206,.2);color:var(--accent)}
 
 /* CONTENT */
-.content{padding:20px 24px 60px;position:relative;z-index:1}
+/* NOTE: do NOT set z-index here. position:relative with an explicit z-index
+   would create a stacking context that traps modals inside .content beneath
+   the topbar/footer. Keep position:relative for child positioning anchors. */
+.content{padding:20px 24px 60px;position:relative}
 
 /* KPI */
 .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:18px}

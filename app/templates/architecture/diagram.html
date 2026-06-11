@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Architecture{% endblock %}
+{% block content %}
+<style>
+  .dgm-shell{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 110px);background:var(--surface)}
+  .dgm-palette{background:var(--surface2);border-right:1px solid var(--border);overflow-y:auto;padding:10px 12px}
+  .dgm-palette h2{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin:6px 0 8px}
+  .dgm-palette input.search{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:11.5px;font-family:var(--font);outline:none;background:#fff;margin-bottom:10px}
+  .dgm-palette input.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,111,206,.15)}
+  .dgm-cat{margin-bottom:6px;border-radius:6px;background:#fff;border:1px solid var(--border);overflow:hidden}
+  .dgm-cat>summary{padding:7px 10px;font-size:11px;font-weight:700;color:var(--text-med);cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;justify-content:space-between;letter-spacing:.3px}
+  .dgm-cat>summary::-webkit-details-marker{display:none}
+  .dgm-cat>summary::before{content:'▸';font-size:10px;color:var(--text-muted);margin-right:6px;transition:.15s}
+  .dgm-cat[open]>summary::before{transform:rotate(90deg)}
+  .dgm-cat .cnt{font-family:var(--mono);color:var(--text-muted);font-size:10px;font-weight:600}
+  .dgm-cat .grid{padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2)}
+  .dgm-icon{position:relative;background:#fff;border:1px solid var(--border);border-radius:5px;padding:6px;cursor:grab;display:flex;align-items:center;justify-content:center;height:54px;transition:.15s}
+  .dgm-icon:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,111,206,.18)}
+  .dgm-icon img{max-width:36px;max-height:36px;pointer-events:none}
+  .dgm-icon::after{content:attr(data-name);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:#0D2C54;color:#fff;font-size:10px;padding:3px 7px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:10;font-family:var(--mono);max-width:240px;overflow:hidden;text-overflow:ellipsis}
+  .dgm-icon:hover::after{opacity:1}
+  .dgm-canvas-wrap{position:relative;background:#f8fafd;overflow:auto}
+  .dgm-toolbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(15,39,68,.06)}
+  .dgm-toolbar .left{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dgm-toolbar .right{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .dgm-toolbar h2{font-size:13px;font-weight:700;color:var(--text);margin-right:6px}
+  .dgm-toolbar .pill{font-family:var(--mono);font-size:10px;background:var(--accent-bg);color:var(--accent);padding:3px 8px;border-radius:10px;border:1px solid rgba(30,111,206,.2)}
+  .dgm-toolbar button,.dgm-toolbar a{font-family:var(--font);font-size:11px;font-weight:600;border:1px solid var(--border2);background:#fff;color:var(--text-med);padding:6px 11px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+  .dgm-toolbar button:hover,.dgm-toolbar a:hover{border-color:var(--accent);color:var(--accent)}
+  .dgm-toolbar button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .dgm-toolbar button.primary:hover{background:#1658b0;color:#fff}
+  .dgm-toolbar button.danger{border-color:rgba(220,38,38,.4);color:var(--red)}
+  .dgm-toolbar button.danger:hover{background:var(--red-bg)}
+  svg.dgm-canvas{display:block;background:#fff;background-image:radial-gradient(circle, #d8e2ec 1px, transparent 1px);background-size:20px 20px;cursor:default}
+  svg.dgm-canvas .node{cursor:grab}
+  svg.dgm-canvas .node.selected rect.bbox{stroke:var(--accent);stroke-width:2;fill:rgba(30,111,206,.06)}
+  svg.dgm-canvas .conn{stroke:#0D2C54;stroke-width:2;fill:none}
+  svg.dgm-canvas .conn.selected{stroke:var(--accent);stroke-width:3}
+  svg.dgm-canvas .conn-hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+  svg.dgm-canvas .label-text{font-family:'Plus Jakarta Sans','Helvetica',sans-serif;font-size:11px;fill:#0F2744;pointer-events:none;user-select:none}
+  svg.dgm-canvas .conn-label{font-family:'Plus Jakarta Sans','Helvetica',sans-serif;font-size:10px;fill:#5a7898;pointer-events:none}
+  .dgm-status{position:fixed;bottom:34px;left:300px;background:#0D2C54;color:#fff;padding:7px 14px;border-radius:6px;font-size:11px;font-family:var(--mono);opacity:0;transition:.2s;pointer-events:none}
+  .dgm-status.ok{opacity:1;background:var(--green)}
+  .dgm-status.err{opacity:1;background:var(--red)}
+  .dgm-status.show{opacity:1}
+</style>
+
+<div class="dgm-shell">
+  <aside class="dgm-palette" id="palette">
+    <h2>AWS Icons · {{ manifest.icon_count }}</h2>
+    <input type="text" class="search" id="palette-search" placeholder="Search services…" aria-label="Search AWS icons">
+    {% for cat in manifest.categories %}
+      <details class="dgm-cat" {% if loop.first %}open{% endif %} data-cat="{{ cat.name|lower }}">
+        <summary>
+          <span>{{ cat.name }}</span>
+          <span class="cnt">{{ cat.icons|length }}</span>
+        </summary>
+        <div class="grid">
+          {% for icon in cat.icons %}
+            <div class="dgm-icon"
+                 draggable="true"
+                 tabindex="0"
+                 role="button"
+                 data-id="{{ icon.id }}"
+                 data-name="{{ icon.name }}"
+                 data-file="{{ url_for('static', filename='aws-icons/' ~ icon.file) }}">
+              <img src="{{ url_for('static', filename='aws-icons/' ~ icon.file) }}" alt="{{ icon.name }}" loading="lazy">
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+  </aside>
+
+  <div class="dgm-canvas-wrap">
+    <div class="dgm-toolbar">
+      <div class="left">
+        <h2>{{ title }}</h2>
+        <span class="pill">{{ which|upper }}</span>
+        <button id="btn-connect">↔ Connect</button>
+        <button id="btn-label">Aa Label</button>
+        <button id="btn-delete" class="danger">🗑 Delete</button>
+        <button id="btn-clear" class="danger">⌫ Clear</button>
+      </div>
+      <div class="right">
+        <button id="btn-save" class="primary">💾 Save</button>
+        <a href="{{ url_for('architecture.diagram_download', which=which, fmt='svg') }}">⤓ SVG</a>
+        <a href="{{ url_for('architecture.diagram_download', which=which, fmt='png') }}">⤓ PNG</a>
+        <a href="{{ url_for('architecture.index') }}">← Back to Doc</a>
+      </div>
+    </div>
+
+    <svg class="dgm-canvas" id="canvas" width="2000" height="1400" viewBox="0 0 2000 1400"
+         xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="aws-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0D2C54"/>
+        </marker>
+      </defs>
+      <g id="root"></g>
+    </svg>
+    <div class="dgm-status" id="status"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------- state ----------
+  const which = "{{ which }}";
+  const saveUrl = "{{ url_for('architecture.diagram', which=which) }}";
+  const existingSvg = {{ existing_svg | tojson }};
+  const canvas = document.getElementById('canvas');
+  const root = document.getElementById('root');
+  const status = document.getElementById('status');
+  let nodes = [];     // {id, x, y, w, h, name, file, label}
+  let conns = [];     // {id, from, to, label}
+  let groups = [];    // {id, kind, x, y, w, h, label, icon_uri}
+  let selected = null;        // {kind:'node'|'conn', id}
+  let connectMode = false;
+  let connectFrom = null;
+  let dragNode = null, dragOffset = null;
+  let nextId = 1;
+
+  function uid(p){ return p + '-' + (nextId++); }
+  function nodeById(id){ return nodes.find(n => n.id === id); }
+  function connById(id){ return conns.find(c => c.id === id); }
+  function showStatus(msg, kind){
+    status.textContent = msg;
+    status.className = 'dgm-status show ' + (kind || '');
+    setTimeout(() => status.classList.remove('show','ok','err'), 2400);
+  }
+
+  // ---------- restore existing diagram ----------
+  if (existingSvg && existingSvg.includes('<svg')) {
+    try {
+      const data = existingSvg.match(/data-state=("|')([\s\S]*?)\1/);
+      if (data) {
+        const obj = JSON.parse(data[2].replace(/&quot;/g, '"'));
+        nodes = obj.nodes || [];
+        conns = obj.conns || [];
+        groups = obj.groups || [];
+        nextId = obj.nextId || (nodes.length + conns.length + groups.length + 1);
+      }
+    } catch (e) { console.warn('restore failed', e); }
+  }
+
+  // ---------- search ----------
+  document.getElementById('palette-search').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.dgm-cat').forEach(cat => {
+      const items = cat.querySelectorAll('.dgm-icon');
+      let any = false;
+      items.forEach(it => {
+        const match = !q || it.dataset.name.toLowerCase().includes(q) || it.dataset.id.includes(q);
+        it.style.display = match ? '' : 'none';
+        if (match) any = true;
+      });
+      cat.style.display = any ? '' : 'none';
+      if (q && any) cat.open = true;
+    });
+  });
+
+  // ---------- drag from palette ----------
+  document.querySelectorAll('.dgm-icon').forEach(el => {
+    el.addEventListener('dragstart', (ev) => {
+      ev.dataTransfer.setData('application/x-aws-icon', JSON.stringify({
+        name: el.dataset.name, file: el.dataset.file
+      }));
+    });
+    el.addEventListener('dblclick', () => {
+      placeNode(el.dataset.name, el.dataset.file, 200, 200);
+      render();
+    });
+  });
+
+  canvas.addEventListener('dragover', (e) => e.preventDefault());
+  canvas.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const raw = e.dataTransfer.getData('application/x-aws-icon');
+    if (!raw) return;
+    const meta = JSON.parse(raw);
+    const pt = clientToSvg(e.clientX, e.clientY);
+    placeNode(meta.name, meta.file, pt.x - 32, pt.y - 32);
+    render();
+  });
+
+  function clientToSvg(cx, cy){
+    const ctm = canvas.getScreenCTM().inverse();
+    const p = canvas.createSVGPoint();
+    p.x = cx; p.y = cy;
+    const r = p.matrixTransform(ctm);
+    return {x: r.x, y: r.y};
+  }
+
+  function clipLineToBox(cx1, cy1, cx2, cy2, x, y, w, h, pad){
+    pad = pad || 6;
+    const rx1 = x - pad, ry1 = y - pad;
+    const rx2 = x + w + pad, ry2 = y + h + pad;
+    const dx = cx1 - cx2, dy = cy1 - cy2;
+    if (dx === 0 && dy === 0) return [cx2, cy2];
+    const ts = [];
+    if (dx !== 0) {
+      [rx1, rx2].forEach(bx => {
+        const t = (bx - cx2) / dx;
+        const yy = cy2 + t * dy;
+        if (t > 0 && t <= 1 && ry1 <= yy && yy <= ry2) ts.push(t);
+      });
+    }
+    if (dy !== 0) {
+      [ry1, ry2].forEach(by => {
+        const t = (by - cy2) / dy;
+        const xx = cx2 + t * dx;
+        if (t > 0 && t <= 1 && rx1 <= xx && xx <= rx2) ts.push(t);
+      });
+    }
+    if (!ts.length) return [cx2, cy2];
+    const t = Math.min.apply(null, ts);
+    return [cx2 + t * dx, cy2 + t * dy];
+  }
+
+  function connectorEndpoints(a, b){
+    const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+    const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    const [sx, sy] = clipLineToBox(bx, by, ax, ay, a.x, a.y, a.w, a.h, 6);
+    const [tx, ty] = clipLineToBox(ax, ay, bx, by, b.x, b.y, b.w, b.h, 6);
+    return [sx, sy, tx, ty];
+  }
+
+  function placeNode(name, file, x, y){
+    const n = {id: uid('n'), x, y, w: 64, h: 64, name, file, label: name};
+    nodes.push(n);
+    return n;
+  }
+
+  // ---------- toolbar ----------
+  document.getElementById('btn-connect').addEventListener('click', () => {
+    connectMode = !connectMode;
+    connectFrom = null;
+    document.getElementById('btn-connect').classList.toggle('primary', connectMode);
+    showStatus(connectMode ? 'Click first node, then second node' : 'Connect mode off');
+  });
+
+  document.getElementById('btn-label').addEventListener('click', () => {
+    if (!selected) { showStatus('Select a node or connector first', 'err'); return; }
+    const cur = selected.kind === 'node' ? nodeById(selected.id).label : connById(selected.id).label;
+    const next = prompt('Label:', cur || '');
+    if (next === null) return;
+    if (selected.kind === 'node') nodeById(selected.id).label = next;
+    else connById(selected.id).label = next;
+    render();
+  });
+
+  document.getElementById('btn-delete').addEventListener('click', () => {
+    if (!selected) return;
+    if (selected.kind === 'node') {
+      conns = conns.filter(c => c.from !== selected.id && c.to !== selected.id);
+      nodes = nodes.filter(n => n.id !== selected.id);
+    } else {
+      conns = conns.filter(c => c.id !== selected.id);
+    }
+    selected = null;
+    render();
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    if (!confirm('Clear all nodes and connectors?')) return;
+    nodes = []; conns = []; selected = null; render();
+  });
+
+  document.getElementById('btn-save').addEventListener('click', save);
+
+  // ---------- render ----------
+  // group palette must mirror the server-side GROUP_STYLES in author_diagrams.py
+  const GROUP_STYLES = {
+    'cloud':          {stroke:'#242F3D', dash:'',     labelColor:'#242F3D'},
+    'region':         {stroke:'#00A4A6', dash:'10 4', labelColor:'#00A4A6'},
+    'vpc':            {stroke:'#8C4FFF', dash:'10 4', labelColor:'#8C4FFF'},
+    'public-subnet':  {stroke:'#7AA116', dash:'4 4',  labelColor:'#7AA116'},
+    'private-subnet': {stroke:'#1E6FCE', dash:'4 4',  labelColor:'#1E6FCE'},
+  };
+
+  function arrowheadPolygon(sx, sy, tx, ty, size, color){
+    size = size || 9;
+    color = color || '#0D2C54';
+    const dx = tx - sx, dy = ty - sy;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const lx = -uy, ly = ux;
+    const bx = tx - ux * size, by = ty - uy * size;
+    const p2x = bx + lx * size * 0.5, p2y = by + ly * size * 0.5;
+    const p3x = bx - lx * size * 0.5, p3y = by - ly * size * 0.5;
+    const pts = [
+      tx.toFixed(1) + ',' + ty.toFixed(1),
+      p2x.toFixed(1) + ',' + p2y.toFixed(1),
+      p3x.toFixed(1) + ',' + p3y.toFixed(1),
+    ].join(' ');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', pts);
+    poly.setAttribute('fill', color);
+    poly.setAttribute('stroke', 'none');
+    poly.setAttribute('class', 'conn-arrow');
+    return poly;
+  }
+
+  function render(){
+    while (root.firstChild) root.removeChild(root.firstChild);
+    // groups (back layer)
+    for (const g of groups) {
+      const s = GROUP_STYLES[g.kind] || GROUP_STYLES.cloud;
+      const gg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      gg.setAttribute('class', 'group group-' + g.kind);
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', g.x); rect.setAttribute('y', g.y);
+      rect.setAttribute('width', g.w); rect.setAttribute('height', g.h);
+      rect.setAttribute('rx', 10);
+      rect.setAttribute('fill', 'none');
+      rect.setAttribute('stroke', s.stroke);
+      rect.setAttribute('stroke-width', '1.5');
+      if (s.dash) rect.setAttribute('stroke-dasharray', s.dash);
+      gg.appendChild(rect);
+      let textX = g.x + 14;
+      if (g.icon_uri) {
+        const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+        img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', g.icon_uri);
+        img.setAttribute('href', g.icon_uri);
+        img.setAttribute('x', g.x + 10); img.setAttribute('y', g.y - 14);
+        img.setAttribute('width', 28); img.setAttribute('height', 28);
+        gg.appendChild(img);
+        textX = g.x + 46;
+      }
+      const pillW = Math.max(60, Math.round(g.label.length * 6.6 + 40));
+      const pill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      pill.setAttribute('x', textX - 6); pill.setAttribute('y', g.y - 8);
+      pill.setAttribute('width', pillW); pill.setAttribute('height', 18);
+      pill.setAttribute('rx', 3);
+      pill.setAttribute('fill', '#ffffff');
+      pill.setAttribute('stroke', s.stroke);
+      pill.setAttribute('stroke-width', '0.5');
+      gg.appendChild(pill);
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', textX); t.setAttribute('y', g.y + 4);
+      t.setAttribute('font-family', "Plus Jakarta Sans, Helvetica, sans-serif");
+      t.setAttribute('font-size', '11');
+      t.setAttribute('font-weight', '700');
+      t.setAttribute('fill', s.labelColor);
+      t.textContent = g.label;
+      gg.appendChild(t);
+      root.appendChild(gg);
+    }
+    // connectors first (under nodes)
+    for (const c of conns) {
+      const a = nodeById(c.from), b = nodeById(c.to);
+      if (!a || !b) continue;
+      const [ax, ay, bx, by] = connectorEndpoints(a, b);
+      // shorten the line so the arrowhead polygon sits at its tip
+      const _dx = bx - ax, _dy = by - ay;
+      const _len = Math.hypot(_dx, _dy) || 1;
+      const _ux = _dx / _len, _uy = _dy / _len;
+      const lineTx = bx - _ux * 9, lineTy = by - _uy * 9;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'conn-group');
+      g.setAttribute('data-id', c.id);
+      // invisible click target (canvas-only; stripped before save)
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      hit.setAttribute('class', 'conn-hit');
+      hit.setAttribute('x1', ax); hit.setAttribute('y1', ay);
+      hit.setAttribute('x2', bx); hit.setAttribute('y2', by);
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('class', 'conn' + (selected && selected.kind === 'conn' && selected.id === c.id ? ' selected' : ''));
+      ln.setAttribute('x1', ax); ln.setAttribute('y1', ay);
+      ln.setAttribute('x2', lineTx); ln.setAttribute('y2', lineTy);
+      const arrow = arrowheadPolygon(ax, ay, bx, by, 9, '#0D2C54');
+      g.appendChild(hit); g.appendChild(ln); g.appendChild(arrow);
+      if (c.label) {
+        const mx = (ax + bx) / 2, my = (ay + by) / 2 - 4;
+        const lines = c.label.split('\n');
+        const maxChars = Math.max.apply(null, lines.map(s => s.length));
+        const pillW = Math.max(28, Math.round(maxChars * 5.6 + 12));
+        const pillH = 14 * lines.length + 4;
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bg.setAttribute('x', mx - pillW / 2); bg.setAttribute('y', my - 11);
+        bg.setAttribute('width', pillW); bg.setAttribute('height', pillH);
+        bg.setAttribute('rx', 3);
+        bg.setAttribute('fill', '#ffffff'); bg.setAttribute('fill-opacity', '0.92');
+        bg.setAttribute('stroke', '#d8e2ec'); bg.setAttribute('stroke-width', '0.5');
+        g.appendChild(bg);
+        lines.forEach((line, i) => {
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('class', 'conn-label');
+          t.setAttribute('x', mx);
+          t.setAttribute('y', my + i * 12);
+          t.setAttribute('text-anchor', 'middle');
+          t.textContent = line;
+          g.appendChild(t);
+        });
+      }
+      g.addEventListener('mousedown', (ev) => { ev.stopPropagation(); selected = {kind:'conn', id: c.id}; render(); });
+      root.appendChild(g);
+    }
+    // nodes
+    for (const n of nodes) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'node' + (selected && selected.kind === 'node' && selected.id === n.id ? ' selected' : ''));
+      g.setAttribute('data-id', n.id);
+      g.setAttribute('transform', `translate(${n.x}, ${n.y})`);
+      const bbox = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bbox.setAttribute('class', 'bbox');
+      bbox.setAttribute('x', -3); bbox.setAttribute('y', -3);
+      bbox.setAttribute('width', n.w + 6); bbox.setAttribute('height', n.h + 6);
+      bbox.setAttribute('fill', 'transparent'); bbox.setAttribute('stroke', 'transparent');
+      bbox.setAttribute('rx', 6);
+      g.appendChild(bbox);
+      const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', n.file);
+      img.setAttribute('href', n.file);
+      img.setAttribute('width', n.w); img.setAttribute('height', n.h);
+      img.setAttribute('x', 0); img.setAttribute('y', 0);
+      g.appendChild(img);
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lbl.setAttribute('class', 'label-text');
+      lbl.setAttribute('x', n.w / 2);
+      lbl.setAttribute('y', n.h + 14);
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.textContent = n.label;
+      g.appendChild(lbl);
+      g.addEventListener('mousedown', (ev) => onNodeMouseDown(ev, n));
+      root.appendChild(g);
+    }
+  }
+
+  function onNodeMouseDown(ev, n){
+    ev.stopPropagation();
+    if (connectMode) {
+      if (!connectFrom) { connectFrom = n.id; selected = {kind:'node', id: n.id}; render(); return; }
+      if (connectFrom !== n.id) {
+        conns.push({id: uid('c'), from: connectFrom, to: n.id, label: ''});
+      }
+      connectFrom = null;
+      connectMode = false;
+      document.getElementById('btn-connect').classList.remove('primary');
+      render();
+      return;
+    }
+    selected = {kind:'node', id: n.id};
+    const pt = clientToSvg(ev.clientX, ev.clientY);
+    dragNode = n;
+    dragOffset = {dx: pt.x - n.x, dy: pt.y - n.y};
+    render();
+  }
+
+  canvas.addEventListener('mousedown', (ev) => {
+    if (ev.target === canvas || ev.target.tagName === 'svg' || ev.target.id === 'root') {
+      selected = null; render();
+    }
+  });
+
+  window.addEventListener('mousemove', (ev) => {
+    if (!dragNode) return;
+    const pt = clientToSvg(ev.clientX, ev.clientY);
+    dragNode.x = Math.max(0, Math.round((pt.x - dragOffset.dx) / 10) * 10);
+    dragNode.y = Math.max(0, Math.round((pt.y - dragOffset.dy) / 10) * 10);
+    render();
+  });
+  window.addEventListener('mouseup', () => { dragNode = null; dragOffset = null; });
+
+  // keyboard delete
+  window.addEventListener('keydown', (ev) => {
+    if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selected) {
+      ev.preventDefault();
+      document.getElementById('btn-delete').click();
+    }
+    if (ev.key === 'Escape') { selected = null; connectMode = false; connectFrom = null;
+      document.getElementById('btn-connect').classList.remove('primary'); render(); }
+  });
+
+  // ---------- save ----------
+  async function inlineIconHrefs(svgEl){
+    // Replace every <image href="/static/aws-icons/..."> with a data: URI
+    // so the saved SVG is self-contained and can be embedded anywhere.
+    const imgs = svgEl.querySelectorAll('image');
+    const cache = {};
+    for (const img of imgs) {
+      const href = img.getAttribute('href') || img.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+      if (!href || href.startsWith('data:')) continue;
+      try {
+        if (!cache[href]) {
+          const resp = await fetch(href, {credentials: 'same-origin'});
+          if (!resp.ok) continue;
+          const blob = await resp.blob();
+          cache[href] = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(fr.result);
+            fr.onerror = rej;
+            fr.readAsDataURL(blob);
+          });
+        }
+        img.setAttribute('href', cache[href]);
+        img.setAttributeNS('http://www.w3.org/1999/xlink', 'href', cache[href]);
+      } catch (e) { /* leave the original href if fetch fails */ }
+    }
+  }
+
+  async function save(){
+    // serialise into a self-contained SVG with embedded state
+    const state = {nodes, conns, groups, nextId};
+    const svgEl = canvas.cloneNode(true);
+    svgEl.setAttribute('data-state', JSON.stringify(state));
+    // Strip the invisible click-target lines and selection-halo rects —
+    // they exist for selection only on the live canvas. Some downstream
+    // rasterisers ignore stroke="transparent" and would draw them as
+    // visible bands or squares around every icon.
+    svgEl.querySelectorAll('line.conn-hit').forEach(el => el.remove());
+    svgEl.querySelectorAll('rect.bbox').forEach(el => el.remove());
+    showStatus('Saving…');
+    await inlineIconHrefs(svgEl);
+    const svgText = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgEl.outerHTML;
+    showStatus('Saving…');
+    // rasterise to PNG via canvas
+    let pngB64 = '';
+    try { pngB64 = await rasterise(svgText); } catch (e) { console.warn('raster failed', e); }
+    try {
+      const r = await fetch(saveUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({svg: svgText, png_b64: pngB64})
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) { showStatus('Save failed: ' + (j.error || r.statusText), 'err'); return; }
+      showStatus('Saved', 'ok');
+    } catch (e) { showStatus('Save failed: ' + e.message, 'err'); }
+  }
+
+  function rasterise(svgText){
+    return new Promise((resolve, reject) => {
+      const blob = new Blob([svgText], {type: 'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const w = canvas.viewBox.baseVal.width, h = canvas.viewBox.baseVal.height;
+        const c = document.createElement('canvas');
+        c.width = w * 2; c.height = h * 2;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+      img.src = url;
+    });
+  }
+
+  render();
+})();
+</script>
+{% endblock %}

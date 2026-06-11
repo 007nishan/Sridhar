@@ -59,6 +59,9 @@ def create_app(config_class=Config):
     from app.blueprints.bot_api import bp as bot_api_bp
     app.register_blueprint(bot_api_bp, url_prefix=f'{url_prefix}/api/bot' if url_prefix else '/api/bot')
 
+    from app.blueprints.architecture import bp as arch_bp
+    app.register_blueprint(arch_bp, url_prefix=f'{url_prefix}/architecture' if url_prefix else '/architecture')
+
     @app.before_request
     def _set_trace_id():
         g.trace_id = str(uuid.uuid4())[:8]

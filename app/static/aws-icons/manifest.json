@@ -1,0 +1,4082 @@
+{
+  "source": "AWS-Architecture-Icons-Deck_For-Light-BG_04282026.pptx",
+  "category_count": 26,
+  "icon_count": 789,
+  "categories": [
+    {
+      "name": "Groups",
+      "icons": [
+        {
+          "id": "groups-aws-cloud-with-aws-logo",
+          "name": "AWS Cloud (with AWS logo)",
+          "file": "icons/0a3ba7955bfc.svg"
+        },
+        {
+          "id": "groups-aws-cloud-with-cloud",
+          "name": "AWS Cloud (with cloud)",
+          "file": "icons/b53a25c97297.svg"
+        },
+        {
+          "id": "groups-region",
+          "name": "Region",
+          "file": "icons/c03198724b65.svg"
+        },
+        {
+          "id": "groups-auto-scaling",
+          "name": "Auto Scaling",
+          "file": "icons/91691dfff8d8.svg"
+        },
+        {
+          "id": "groups-vpc",
+          "name": "VPC",
+          "file": "icons/6940f6f5d221.svg"
+        },
+        {
+          "id": "groups-private-subnet",
+          "name": "Private subnet",
+          "file": "icons/d8037f295027.svg"
+        },
+        {
+          "id": "groups-public-subnet",
+          "name": "Public subnet",
+          "file": "icons/1de5f4120475.svg"
+        },
+        {
+          "id": "groups-server-contents",
+          "name": "Server contents",
+          "file": "icons/faa55c89dec6.svg"
+        },
+        {
+          "id": "groups-corporate-data-center",
+          "name": "Corporate data center",
+          "file": "icons/d919234916a4.svg"
+        },
+        {
+          "id": "groups-ec2-instance-contents",
+          "name": "EC2 instance contents",
+          "file": "icons/ef6465123e46.svg"
+        },
+        {
+          "id": "groups-spot-fleet",
+          "name": "Spot Fleet",
+          "file": "icons/beefbe809d9c.svg"
+        },
+        {
+          "id": "groups-aws-account",
+          "name": "AWS account",
+          "file": "icons/0b1c15fe9a91.svg"
+        },
+        {
+          "id": "groups-aws-iot-greengrass-deployment",
+          "name": "AWS IoT Greengrass Deployment",
+          "file": "icons/957683b3d21e.svg"
+        },
+        {
+          "id": "groups-aws-iot-greengrass",
+          "name": "AWS IoT Greengrass",
+          "file": "icons/7c3131287d50.svg"
+        },
+        {
+          "id": "groups-elastic-beanstalk-container",
+          "name": "Elastic Beanstalk container",
+          "file": "icons/ed0d2ca6e2b3.svg"
+        },
+        {
+          "id": "groups-aws-step-functions-workflow",
+          "name": "AWS Step Functions workflow",
+          "file": "icons/1a1a728c76ac.svg"
+        }
+      ]
+    },
+    {
+      "name": "Create a Custom Group for a Service",
+      "icons": [
+        {
+          "id": "create-a-custom-group-for-a-service-graphic",
+          "name": "Graphic",
+          "file": "icons/1b6cf091ac26.svg"
+        }
+      ]
+    },
+    {
+      "name": "General Icons",
+      "icons": [
+        {
+          "id": "general-icons-general-icons-category-client",
+          "name": "General Icons category \u2014 Client",
+          "file": "icons/880ec59304b1.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-mobile-client",
+          "name": "General Icons category \u2014 Mobile client",
+          "file": "icons/3cd761130448.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-disk",
+          "name": "General Icons category \u2014 Disk",
+          "file": "icons/0f793c8e58c6.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-server",
+          "name": "General Icons category \u2014 Server",
+          "file": "icons/326959fb0514.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-servers",
+          "name": "General Icons category \u2014 Servers",
+          "file": "icons/65185f15905a.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-tape-storage",
+          "name": "General Icons category \u2014 Tape storage",
+          "file": "icons/77d89b3afa32.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-database",
+          "name": "General Icons category \u2014 Database",
+          "file": "icons/2d1dc17897cd.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-cold-storage",
+          "name": "General Icons category \u2014 Cold storage",
+          "file": "icons/8ce44f8093d3.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-data-stream",
+          "name": "General Icons category \u2014 Data stream",
+          "file": "icons/95a0ed2f254b.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-internet",
+          "name": "General Icons category \u2014 Internet",
+          "file": "icons/fa0a33e4c3b3.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-internet-alt1",
+          "name": "General Icons category \u2014 Internet alt1",
+          "file": "icons/7a93380ca4d5.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-internet-alt2",
+          "name": "General Icons category \u2014 Internet alt2",
+          "file": "icons/75659cc84d52.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-globe",
+          "name": "General Icons category \u2014 Globe",
+          "file": "icons/5e91bcf22105.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-office-building",
+          "name": "General Icons category \u2014 Office building",
+          "file": "icons/77cc4086f49e.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-firewall",
+          "name": "General Icons category \u2014 Firewall",
+          "file": "icons/6031f40c76b6.png"
+        },
+        {
+          "id": "general-icons-general-icons-category-saml-token",
+          "name": "General Icons category \u2014 SAML token",
+          "file": "icons/68e7527c7cbd.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-ssl-padlock",
+          "name": "General Icons category \u2014 SSL padlock",
+          "file": "icons/74fe583af413.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-credentials",
+          "name": "General Icons category \u2014 Credentials",
+          "file": "icons/b2ea4f177e74.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-shield",
+          "name": "General Icons category \u2014 Shield",
+          "file": "icons/3309d93b8f48.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-alert",
+          "name": "General Icons category \u2014 Alert",
+          "file": "icons/e54519f62c9e.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-toolkit",
+          "name": "General Icons category \u2014 Toolkit",
+          "file": "icons/49609250bcb3.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-sdk",
+          "name": "General Icons category \u2014 SDK",
+          "file": "icons/f4d62e28f854.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-user",
+          "name": "General Icons category \u2014 User",
+          "file": "icons/fcd342c69a8b.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-authenticated-user",
+          "name": "General Icons category \u2014 Authenticated user",
+          "file": "icons/8f239270fa4a.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-users",
+          "name": "General Icons category \u2014 Users",
+          "file": "icons/36c85f13eb77.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-forums",
+          "name": "General Icons category \u2014 Forums",
+          "file": "icons/512ba1ab266a.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-chat",
+          "name": "General Icons category \u2014 Chat",
+          "file": "icons/433cc8f310e4.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-multimedia",
+          "name": "General Icons category \u2014 Multimedia",
+          "file": "icons/d60656ba94b7.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-programming-language",
+          "name": "General Icons category \u2014 Programming language",
+          "file": "icons/ea6f9f9ff5f4.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-source-code",
+          "name": "General Icons category \u2014 Source code",
+          "file": "icons/c5d1d4088def.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-logs",
+          "name": "General Icons category \u2014 Logs",
+          "file": "icons/9c053046f207.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-json-script",
+          "name": "General Icons category \u2014 JSON script",
+          "file": "icons/4cffe1bb6227.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-document",
+          "name": "General Icons category \u2014 Document",
+          "file": "icons/1c59dc50da76.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-documents",
+          "name": "General Icons category \u2014 Documents",
+          "file": "icons/a92f11632e98.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-folder",
+          "name": "General Icons category \u2014 Folder",
+          "file": "icons/63f784dfe54d.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-folders",
+          "name": "General Icons category \u2014 Folders",
+          "file": "icons/27e86644aef6.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-data-table",
+          "name": "General Icons category \u2014 Data table",
+          "file": "icons/f81cabf4bc0e.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-magnifying-glass",
+          "name": "General Icons category \u2014 Magnifying glass",
+          "file": "icons/c65bbe506752.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-generic-application",
+          "name": "General Icons category \u2014 Generic application",
+          "file": "icons/0ed0c41daa34.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-email",
+          "name": "General Icons category \u2014 Email",
+          "file": "icons/57424a04c9cb.png"
+        },
+        {
+          "id": "general-icons-general-icons-category-metrics-data-visualization",
+          "name": "General Icons category \u2014 Metrics, Data visualization",
+          "file": "icons/c3bcab1aa749.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-git-repository",
+          "name": "General Icons category \u2014 Git repository",
+          "file": "icons/127fe26fbb11.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-aws-management-console",
+          "name": "General Icons category \u2014 AWS Management Console",
+          "file": "icons/029be58f669a.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-camera",
+          "name": "General Icons category \u2014 Camera",
+          "file": "icons/1c449c51b1e5.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-question",
+          "name": "General Icons category \u2014 Question",
+          "file": "icons/d547aa7a1f67.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-gear",
+          "name": "General Icons category \u2014 Gear",
+          "file": "icons/4899f97e76b3.svg"
+        },
+        {
+          "id": "general-icons-general-icons-category-recover",
+          "name": "General Icons category \u2014 Recover",
+          "file": "icons/e5b46f1edd83.svg"
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "icons": [
+        {
+          "id": "analytics-amazon-cloudsearch",
+          "name": "Amazon CloudSearch",
+          "file": "icons/c88812407ab8.svg"
+        },
+        {
+          "id": "analytics-amazon-cloudsearch-search-documents",
+          "name": "Amazon CloudSearch \u2014 Search documents",
+          "file": "icons/6e56a0efe1d1.svg"
+        },
+        {
+          "id": "analytics-amazon-emr",
+          "name": "Amazon EMR",
+          "file": "icons/aa131e98ca4b.svg"
+        },
+        {
+          "id": "analytics-amazon-emr-cluster",
+          "name": "Amazon EMR \u2014 Cluster",
+          "file": "icons/b0f1103460c6.svg"
+        },
+        {
+          "id": "analytics-amazon-emr-hdfs-cluster",
+          "name": "Amazon EMR \u2014 HDFS cluster",
+          "file": "icons/70707427c012.svg"
+        },
+        {
+          "id": "analytics-amazon-emr-emr-engine",
+          "name": "Amazon EMR \u2014 EMR engine",
+          "file": "icons/2834a110eb92.svg"
+        },
+        {
+          "id": "analytics-aws-lake-formation",
+          "name": "AWS Lake Formation",
+          "file": "icons/64c919bc995d.svg"
+        },
+        {
+          "id": "analytics-aws-lake-formation-data-lake",
+          "name": "AWS Lake Formation \u2014 Data lake",
+          "file": "icons/fa9a40355143.svg"
+        },
+        {
+          "id": "analytics-amazon-kinesis",
+          "name": "Amazon Kinesis",
+          "file": "icons/ccff4436ae08.svg"
+        },
+        {
+          "id": "analytics-amazon-kinesis-video-streams",
+          "name": "Amazon Kinesis Video Streams",
+          "file": "icons/57be34930ca4.svg"
+        },
+        {
+          "id": "analytics-amazon-kinesis-data-streams",
+          "name": "Amazon Kinesis Data Streams",
+          "file": "icons/58daa1b5eaeb.svg"
+        },
+        {
+          "id": "analytics-amazon-data-firehose",
+          "name": "Amazon Data Firehose",
+          "file": "icons/1f01a8efd940.svg"
+        },
+        {
+          "id": "analytics-amazon-managed-service-for-apache-flink",
+          "name": "Amazon Managed Service for Apache Flink",
+          "file": "icons/04f6bf1da68c.svg"
+        },
+        {
+          "id": "analytics-aws-glue",
+          "name": "AWS Glue",
+          "file": "icons/c412e32046c9.svg"
+        },
+        {
+          "id": "analytics-aws-glue-crawler",
+          "name": "AWS Glue \u2014 Crawler",
+          "file": "icons/ed96915828e1.svg"
+        },
+        {
+          "id": "analytics-aws-glue-aws-glue-data-catalog",
+          "name": "AWS Glue \u2014 AWS Glue Data Catalog",
+          "file": "icons/e7902a3ca520.svg"
+        },
+        {
+          "id": "analytics-aws-glue-aws-glue-for-ray",
+          "name": "AWS Glue \u2014 AWS Glue for Ray",
+          "file": "icons/a99b9d60e598.svg"
+        },
+        {
+          "id": "analytics-aws-glue-aws-glue-data-quality",
+          "name": "AWS Glue \u2014 AWS Glue Data Quality",
+          "file": "icons/c3425ebdee54.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service",
+          "name": "Amazon OpenSearch Service",
+          "file": "icons/9f0a164b7937.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-index",
+          "name": "Amazon OpenSearch Service \u2014 Index",
+          "file": "icons/f20afe97b1bb.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-data-node",
+          "name": "Amazon OpenSearch Service \u2014 Data node",
+          "file": "icons/d9a63e0a1a40.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-ultrawarm-node",
+          "name": "Amazon OpenSearch Service \u2014 UltraWarm node",
+          "file": "icons/73c47f999e69.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-cluster-administrator-node",
+          "name": "Amazon OpenSearch Service \u2014 Cluster Administrator node",
+          "file": "icons/81e39a26a613.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-opensearch-dashboards",
+          "name": "Amazon OpenSearch Service \u2014 OpenSearch Dashboards",
+          "file": "icons/13bc62be3f4c.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-traces",
+          "name": "Amazon OpenSearch Service \u2014 Traces",
+          "file": "icons/23975f6f5a17.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-observability",
+          "name": "Amazon OpenSearch Service \u2014 Observability",
+          "file": "icons/bde9f6d38f49.svg"
+        },
+        {
+          "id": "analytics-amazon-opensearch-service-opensearch-ingestion",
+          "name": "Amazon OpenSearch Service \u2014 OpenSearch Ingestion",
+          "file": "icons/d2b737cbb65b.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift",
+          "name": "Amazon Redshift",
+          "file": "icons/a0ec73ef725c.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-dense-compute-node",
+          "name": "Amazon Redshift \u2014 Dense compute node",
+          "file": "icons/dd151e6d11ed.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-dense-storage-node",
+          "name": "Amazon Redshift \u2014 Dense storage node",
+          "file": "icons/a9763f7ce530.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-ra3",
+          "name": "Amazon Redshift \u2014 RA3",
+          "file": "icons/997c9f232359.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-query-editor-v2-0",
+          "name": "Amazon Redshift \u2014 Query Editor v2.0",
+          "file": "icons/779e3170cb21.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-redshift-ml",
+          "name": "Amazon Redshift \u2014 Redshift ML",
+          "file": "icons/cb8101ec5244.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-data-sharing-governance",
+          "name": "Amazon Redshift \u2014 Data sharing governance",
+          "file": "icons/673023880b44.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-auto-copy",
+          "name": "Amazon Redshift \u2014 Auto-copy",
+          "file": "icons/d8da548a3818.svg"
+        },
+        {
+          "id": "analytics-amazon-redshift-streaming-ingestion",
+          "name": "Amazon Redshift \u2014 Streaming Ingestion",
+          "file": "icons/2bfb9bdafb1d.svg"
+        },
+        {
+          "id": "analytics-amazon-finspace",
+          "name": "Amazon FinSpace",
+          "file": "icons/ca177a3c0aaf.svg"
+        },
+        {
+          "id": "analytics-amazon-managed-streaming-for-apache-kafka-amazon-msk",
+          "name": "Amazon Managed Streaming for Apache Kafka (Amazon MSK)",
+          "file": "icons/cf1325a3adb2.svg"
+        },
+        {
+          "id": "analytics-amazon-managed-streaming-for-apache-kafka-amazon-msk-connect",
+          "name": "Amazon Managed Streaming for Apache Kafka \u2014 Amazon MSK Connect",
+          "file": "icons/047370479a8e.svg"
+        },
+        {
+          "id": "analytics-aws-data-exchange",
+          "name": "AWS Data Exchange",
+          "file": "icons/26265556375f.svg"
+        },
+        {
+          "id": "analytics-aws-data-exchange-aws-data-exchange-for-apis",
+          "name": "AWS Data Exchange \u2014 AWS Data Exchange for APIs",
+          "file": "icons/b67a55377e58.svg"
+        },
+        {
+          "id": "analytics-aws-glue-databrew",
+          "name": "AWS Glue DataBrew",
+          "file": "icons/e44e0f4d1dfe.svg"
+        },
+        {
+          "id": "analytics-aws-entity-resolution",
+          "name": "AWS Entity Resolution",
+          "file": "icons/e75e4f415dcf.svg"
+        },
+        {
+          "id": "analytics-amazon-datazone",
+          "name": "Amazon DataZone",
+          "file": "icons/53a552c18006.svg"
+        },
+        {
+          "id": "analytics-amazon-datazone-business-data-catalog",
+          "name": "Amazon DataZone \u2014 Business data catalog",
+          "file": "icons/bfcf5f7b9bbf.svg"
+        },
+        {
+          "id": "analytics-amazon-datazone-data-portal",
+          "name": "Amazon DataZone \u2014 Data portal",
+          "file": "icons/765137a4f386.svg"
+        },
+        {
+          "id": "analytics-amazon-datazone-data-projects",
+          "name": "Amazon DataZone \u2014 Data projects",
+          "file": "icons/31e14225ae52.svg"
+        },
+        {
+          "id": "analytics-aws-clean-rooms",
+          "name": "AWS Clean Rooms",
+          "file": "icons/bc7a74dd72a6.svg"
+        },
+        {
+          "id": "analytics-amazon-athena",
+          "name": "Amazon Athena",
+          "file": "icons/82f4901f603b.svg"
+        },
+        {
+          "id": "analytics-amazon-athena-data-source-connectors",
+          "name": "Amazon Athena \u2014 Data source connectors",
+          "file": "icons/d1cf21f50817.svg"
+        },
+        {
+          "id": "analytics-amazon-sagemaker",
+          "name": "Amazon SageMaker",
+          "file": "icons/cd231a105021.svg"
+        }
+      ]
+    },
+    {
+      "name": "Application Integration",
+      "icons": [
+        {
+          "id": "application-integration-amazon-simple-notification-service-amazon-sns",
+          "name": "Amazon Simple Notification Service (Amazon SNS)",
+          "file": "icons/2b8639e61fe8.svg"
+        },
+        {
+          "id": "application-integration-amazon-sns-email-notification",
+          "name": "Amazon SNS \u2014 Email notification",
+          "file": "icons/a2ec3db0bebb.svg"
+        },
+        {
+          "id": "application-integration-amazon-sns-http-notification",
+          "name": "Amazon SNS \u2014 HTTP notification",
+          "file": "icons/c9b865fa8993.svg"
+        },
+        {
+          "id": "application-integration-amazon-sns-topic",
+          "name": "Amazon SNS \u2014 Topic",
+          "file": "icons/d1ea5f2d5093.svg"
+        },
+        {
+          "id": "application-integration-amazon-simple-queue-service-amazon-sqs",
+          "name": "Amazon Simple Queue Service (Amazon SQS)",
+          "file": "icons/510b2c142032.svg"
+        },
+        {
+          "id": "application-integration-amazon-sqs-message",
+          "name": "Amazon SQS \u2014 Message",
+          "file": "icons/8aff3f2b9162.svg"
+        },
+        {
+          "id": "application-integration-amazon-sqs-queue",
+          "name": "Amazon SQS \u2014 Queue",
+          "file": "icons/ad1ec7f22252.svg"
+        },
+        {
+          "id": "application-integration-amazon-mq",
+          "name": "Amazon MQ",
+          "file": "icons/45aca0199725.svg"
+        },
+        {
+          "id": "application-integration-amazon-mq-broker",
+          "name": "Amazon MQ \u2014 Broker",
+          "file": "icons/2fcbdeb7d9c2.svg"
+        },
+        {
+          "id": "application-integration-aws-appsync",
+          "name": "AWS AppSync",
+          "file": "icons/40b2f52701f2.svg"
+        },
+        {
+          "id": "application-integration-aws-step-functions",
+          "name": "AWS Step Functions",
+          "file": "icons/516e56564bf9.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge",
+          "name": "Amazon EventBridge",
+          "file": "icons/733c55b348b8.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-event",
+          "name": "Amazon EventBridge \u2014 Event",
+          "file": "icons/38b8afaf5614.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-rule",
+          "name": "Amazon EventBridge \u2014 Rule",
+          "file": "icons/c63beb8f1f35.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-saas-event-bus",
+          "name": "Amazon EventBridge \u2014 SaaS event bus",
+          "file": "icons/e57908f4364a.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-default-event-bus",
+          "name": "Amazon EventBridge \u2014 Default event bus",
+          "file": "icons/b83a21ccc56b.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-custom-event-bus",
+          "name": "Amazon EventBridge \u2014 Custom event bus",
+          "file": "icons/ff486b90de1f.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-schema",
+          "name": "Amazon EventBridge \u2014 Schema",
+          "file": "icons/03de5c2f067c.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-schema-registry",
+          "name": "Amazon EventBridge \u2014 Schema registry",
+          "file": "icons/7b02465dcff6.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-scheduler",
+          "name": "Amazon EventBridge \u2014 Scheduler",
+          "file": "icons/e3ecb540c205.svg"
+        },
+        {
+          "id": "application-integration-amazon-eventbridge-pipes",
+          "name": "Amazon EventBridge \u2014 Pipes",
+          "file": "icons/b24377c33670.svg"
+        },
+        {
+          "id": "application-integration-amazon-appflow",
+          "name": "Amazon AppFlow",
+          "file": "icons/b73167c789e6.svg"
+        },
+        {
+          "id": "application-integration-amazon-managed-workflows-for-apache-airflow-amazon-mwaa",
+          "name": "Amazon Managed Workflows for Apache Airflow (Amazon MWAA)",
+          "file": "icons/126d0d8d6d83.svg"
+        },
+        {
+          "id": "application-integration-aws-b2b-data-interchange",
+          "name": "AWS B2B Data Interchange",
+          "file": "icons/e53289c3ae07.svg"
+        },
+        {
+          "id": "application-integration-aws-express-workflows",
+          "name": "AWS Express Workflows",
+          "file": "icons/6547c90da320.svg"
+        }
+      ]
+    },
+    {
+      "name": "Artificial Intelligence",
+      "icons": [
+        {
+          "id": "artificial-intelligence-amazon-comprehend",
+          "name": "Amazon Comprehend",
+          "file": "icons/4906721ce481.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-elastic-inference",
+          "name": "Amazon Elastic Inference",
+          "file": "icons/0997abf23a89.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-forecast",
+          "name": "Amazon Forecast",
+          "file": "icons/e838b73c89d2.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-lex",
+          "name": "Amazon Lex",
+          "file": "icons/ef36a2b05d83.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-personalize",
+          "name": "Amazon Personalize",
+          "file": "icons/9a5b3176dbca.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-polly",
+          "name": "Amazon Polly",
+          "file": "icons/6226932382cb.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-rekognition",
+          "name": "Amazon Rekognition",
+          "file": "icons/e54f0e08f2ef.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-rekognition-amazon-rekognition-image",
+          "name": "Amazon Rekognition \u2014 Amazon Rekognition image",
+          "file": "icons/9b19285f3b6c.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-rekognition-amazon-rekognition-video",
+          "name": "Amazon Rekognition \u2014 Amazon Rekognition video",
+          "file": "icons/13710d4d908a.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai",
+          "name": "Amazon SageMaker AI",
+          "file": "icons/70d4fe419e84.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-notebook",
+          "name": "Amazon SageMaker AI \u2014 Notebook",
+          "file": "icons/aac185b87372.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-canvas",
+          "name": "Amazon SageMaker AI \u2014 Canvas",
+          "file": "icons/d59ea87bd10a.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-model",
+          "name": "Amazon SageMaker AI \u2014 Model",
+          "file": "icons/74fc71c2ba83.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-train",
+          "name": "Amazon SageMaker AI \u2014 Train",
+          "file": "icons/62ed5de5ff74.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-shadow-testing",
+          "name": "Amazon SageMaker AI \u2014 Shadow testing",
+          "file": "icons/053f9d31cf26.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ai-geospatial-ml",
+          "name": "Amazon SageMaker AI \u2014 Geospatial ML",
+          "file": "icons/346474452301.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-ground-truth",
+          "name": "Amazon SageMaker Ground Truth",
+          "file": "icons/403a906d4140.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-textract",
+          "name": "Amazon Textract",
+          "file": "icons/222a3ea6bd8f.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-textract-analyze-lending",
+          "name": "Amazon Textract \u2014 Analyze Lending",
+          "file": "icons/c9b312cd1f5d.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-transcribe",
+          "name": "Amazon Transcribe",
+          "file": "icons/ef09b2cec845.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-translate",
+          "name": "Amazon Translate",
+          "file": "icons/8728644944ac.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-deep-learning-amis",
+          "name": "AWS Deep Learning AMIs",
+          "file": "icons/ea519bd8da1e.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-deep-learning-containers",
+          "name": "AWS Deep Learning Containers",
+          "file": "icons/ca6031744f1d.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-deepracer",
+          "name": "AWS DeepRacer",
+          "file": "icons/d2304ddb425d.svg"
+        },
+        {
+          "id": "artificial-intelligence-apache-mxnet-on-aws",
+          "name": "Apache MXNet on AWS",
+          "file": "icons/c03f7c559a58.svg"
+        },
+        {
+          "id": "artificial-intelligence-tensorflow-on-aws",
+          "name": "TensorFlow on AWS",
+          "file": "icons/9870ea497e90.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-augmented-ai-amazon-a2i",
+          "name": "Amazon Augmented AI (Amazon A2I)",
+          "file": "icons/452decc4c322.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-elemental-inference",
+          "name": "AWS Elemental Inference",
+          "file": "icons/513f5dda0bb0.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-fraud-detector",
+          "name": "Amazon Fraud Detector",
+          "file": "icons/5bba3d3f575a.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-kendra",
+          "name": "Amazon Kendra",
+          "file": "icons/11b4158c3378.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-codeguru",
+          "name": "Amazon CodeGuru",
+          "file": "icons/433800c97d11.svg"
+        },
+        {
+          "id": "artificial-intelligence-pytorch-on-aws",
+          "name": "PyTorch on AWS",
+          "file": "icons/14ded526cc30.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-lookout-for-vision",
+          "name": "Amazon Lookout for Vision",
+          "file": "icons/b0b4966c63ee.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-monitron",
+          "name": "Amazon Monitron",
+          "file": "icons/8dd60db5bd01.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-neuron",
+          "name": "AWS Neuron",
+          "file": "icons/3ba748990969.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-q",
+          "name": "Amazon Q",
+          "file": "icons/fd13d6d28e78.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-devops-guru",
+          "name": "Amazon DevOps Guru",
+          "file": "icons/60bd62107606.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-devops-guru-insights",
+          "name": "Amazon DevOps Guru \u2014 Insights",
+          "file": "icons/3953397eed6b.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-healthlake",
+          "name": "AWS HealthLake",
+          "file": "icons/6438b3164c97.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-panorama",
+          "name": "AWS Panorama",
+          "file": "icons/2efe8dbe34ea.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-sagemaker-studio-lab",
+          "name": "Amazon SageMaker Studio Lab",
+          "file": "icons/b5581a1cf501.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-comprehend-medical",
+          "name": "Amazon Comprehend Medical",
+          "file": "icons/0264ecb34fa2.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-healthomics",
+          "name": "AWS HealthOmics",
+          "file": "icons/b1e6bacd4e4c.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-healthimaging",
+          "name": "AWS HealthImaging",
+          "file": "icons/7d651f78742a.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-healthscribe",
+          "name": "AWS HealthScribe",
+          "file": "icons/fe726d55fad4.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-bedrock",
+          "name": "Amazon Bedrock",
+          "file": "icons/49945df3fb69.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-bedrock-agentcore",
+          "name": "Amazon Bedrock AgentCore",
+          "file": "icons/508746f1011b.svg"
+        },
+        {
+          "id": "artificial-intelligence-aws-app-studio",
+          "name": "AWS App Studio",
+          "file": "icons/0f572ce4a104.svg"
+        },
+        {
+          "id": "artificial-intelligence-amazon-nova",
+          "name": "Amazon Nova",
+          "file": "icons/fe0698712cbd.svg"
+        }
+      ]
+    },
+    {
+      "name": "Blockchain",
+      "icons": [
+        {
+          "id": "blockchain-amazon-managed-blockchain",
+          "name": "Amazon Managed Blockchain",
+          "file": "icons/3a80a148f6f2.svg"
+        },
+        {
+          "id": "blockchain-amazon-managed-blockchain-blockchain",
+          "name": "Amazon Managed Blockchain \u2014 Blockchain",
+          "file": "icons/56e416b1f960.svg"
+        }
+      ]
+    },
+    {
+      "name": "Business Applications",
+      "icons": [
+        {
+          "id": "business-applications-amazon-chime",
+          "name": "Amazon Chime",
+          "file": "icons/4c08aa55bd46.svg"
+        },
+        {
+          "id": "business-applications-amazon-workmail",
+          "name": "Amazon WorkMail",
+          "file": "icons/d10594f7ab8b.svg"
+        },
+        {
+          "id": "business-applications-amazon-simple-email-service-amazon-ses",
+          "name": "Amazon Simple Email Service (Amazon SES)",
+          "file": "icons/dd17baef78ff.svg"
+        },
+        {
+          "id": "business-applications-amazon-ses-email",
+          "name": "Amazon SES \u2014 Email",
+          "file": "icons/0e435c63164a.svg"
+        },
+        {
+          "id": "business-applications-amazon-connect",
+          "name": "Amazon Connect",
+          "file": "icons/ff63bb1d0965.svg"
+        },
+        {
+          "id": "business-applications-amazon-pinpoint",
+          "name": "Amazon Pinpoint",
+          "file": "icons/77c86472e678.svg"
+        },
+        {
+          "id": "business-applications-amazon-pinpoint-journey",
+          "name": "Amazon Pinpoint \u2014 Journey",
+          "file": "icons/a7f895229694.svg"
+        },
+        {
+          "id": "business-applications-amazon-workdocs",
+          "name": "Amazon WorkDocs",
+          "file": "icons/8a8ed156b6b8.svg"
+        },
+        {
+          "id": "business-applications-amazon-chime-sdk",
+          "name": "Amazon Chime SDK",
+          "file": "icons/eeaa0ff4e049.svg"
+        },
+        {
+          "id": "business-applications-amazon-pinpoint-apis",
+          "name": "Amazon Pinpoint APIs",
+          "file": "icons/77c86472e678.svg"
+        },
+        {
+          "id": "business-applications-amazon-workdocs-sdk",
+          "name": "Amazon WorkDocs SDK",
+          "file": "icons/efa8ae5f6520.svg"
+        },
+        {
+          "id": "business-applications-aws-wickr",
+          "name": "AWS Wickr",
+          "file": "icons/302c69d0c85f.svg"
+        },
+        {
+          "id": "business-applications-aws-supply-chain",
+          "name": "AWS Supply Chain",
+          "file": "icons/ec3c59df06d4.svg"
+        },
+        {
+          "id": "business-applications-aws-appfabric",
+          "name": "AWS AppFabric",
+          "file": "icons/61d388b3628c.svg"
+        },
+        {
+          "id": "business-applications-aws-end-user-messaging",
+          "name": "AWS End User Messaging",
+          "file": "icons/fddfff9f2d57.svg"
+        },
+        {
+          "id": "business-applications-amazon-quick",
+          "name": "Amazon Quick",
+          "file": "icons/ec2428ecc86b.svg"
+        }
+      ]
+    },
+    {
+      "name": "Cloud Financial Management",
+      "icons": [
+        {
+          "id": "cloud-financial-management-aws-budgets",
+          "name": "AWS Budgets",
+          "file": "icons/28e603c67e49.svg"
+        },
+        {
+          "id": "cloud-financial-management-aws-cost-usage-report",
+          "name": "AWS Cost & Usage Report",
+          "file": "icons/f6b8e37e9075.svg"
+        },
+        {
+          "id": "cloud-financial-management-aws-cost-explorer",
+          "name": "AWS Cost Explorer",
+          "file": "icons/f4d413aebd1b.svg"
+        },
+        {
+          "id": "cloud-financial-management-reserved-instance-ri-reporting",
+          "name": "Reserved Instance (RI) Reporting",
+          "file": "icons/e807107aedf2.svg"
+        },
+        {
+          "id": "cloud-financial-management-savings-plans",
+          "name": "Savings Plans",
+          "file": "icons/b9281c546e4e.svg"
+        },
+        {
+          "id": "cloud-financial-management-aws-billing-conductor",
+          "name": "AWS Billing Conductor",
+          "file": "icons/efa5883abb19.svg"
+        }
+      ]
+    },
+    {
+      "name": "Compute",
+      "icons": [
+        {
+          "id": "compute-amazon-elastic-compute-cloud-amazon-ec2",
+          "name": "Amazon Elastic Compute Cloud (Amazon EC2)",
+          "file": "icons/7cc4c18b25d4.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-ami",
+          "name": "Amazon EC2 \u2014 AMI",
+          "file": "icons/31671a8d006e.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-auto-scaling",
+          "name": "Amazon EC2 \u2014 Auto scaling",
+          "file": "icons/c0a881cad1d5.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-elastic-ip-address",
+          "name": "Amazon EC2 \u2014 Elastic IP address",
+          "file": "icons/9d2f9277fa30.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-rescue",
+          "name": "Amazon EC2 \u2014 Rescue",
+          "file": "icons/09bb6e78b6fd.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-aws-microservice-extractor-for-net",
+          "name": "Amazon EC2 \u2014 AWS Microservice Extractor for .NET",
+          "file": "icons/18e9f6ba23bc.svg"
+        },
+        {
+          "id": "compute-instance-instance-icon-for-the-amazon-ec2-service",
+          "name": "Instance instance icon for the Amazon EC2 service",
+          "file": "icons/d6045f4a188e.svg"
+        },
+        {
+          "id": "compute-db-instance-instance-icon-for-the-amazon-ec2-service",
+          "name": "DB instance instance icon for the Amazon EC2 service",
+          "file": "icons/5daee5548fd5.svg"
+        },
+        {
+          "id": "compute-instances-instance-icon-for-the-amazon-ec2-service",
+          "name": "Instances instance icon for the Amazon EC2 service",
+          "file": "icons/39c25ab216a1.svg"
+        },
+        {
+          "id": "compute-spot-instance-instance-icon-for-the-amazon-ec2-service",
+          "name": "Spot instance instance icon for the Amazon EC2 service",
+          "file": "icons/a69cdb6df63a.svg"
+        },
+        {
+          "id": "compute-instance-with-cloudwatch-instance-icon-for-the-amazon-ec2-service",
+          "name": "Instance with CloudWatch instance icon for the Amazon EC2 service",
+          "file": "icons/e1bd69d337e3.svg"
+        },
+        {
+          "id": "compute-aws-elastic-beanstalk",
+          "name": "AWS Elastic Beanstalk",
+          "file": "icons/0946eaf8804c.svg"
+        },
+        {
+          "id": "compute-aws-elastic-beanstalk-deployment",
+          "name": "AWS Elastic Beanstalk \u2014 Deployment",
+          "file": "icons/34cbd704b759.svg"
+        },
+        {
+          "id": "compute-aws-elastic-beanstalk-application",
+          "name": "AWS Elastic Beanstalk \u2014 Application",
+          "file": "icons/96071173cd5b.svg"
+        },
+        {
+          "id": "compute-aws-lambda",
+          "name": "AWS Lambda",
+          "file": "icons/bf28082f8030.svg"
+        },
+        {
+          "id": "compute-aws-lambda-service-icon-lambda-function",
+          "name": "AWS Lambda service icon \u2014 Lambda function",
+          "file": "icons/57847f9dda6b.svg"
+        },
+        {
+          "id": "compute-amazon-lightsail",
+          "name": "Amazon Lightsail",
+          "file": "icons/70f07668cff4.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-auto-scaling",
+          "name": "Amazon EC2 Auto Scaling",
+          "file": "icons/1a15df461d05.svg"
+        },
+        {
+          "id": "compute-aws-outposts-family",
+          "name": "AWS Outposts Family",
+          "file": "icons/121f7a6540f5.svg"
+        },
+        {
+          "id": "compute-aws-outposts-rack",
+          "name": "AWS Outposts Rack",
+          "file": "icons/22d60b926119.svg"
+        },
+        {
+          "id": "compute-aws-outposts-servers",
+          "name": "AWS Outposts Servers",
+          "file": "icons/5a2a29d1abd6.svg"
+        },
+        {
+          "id": "compute-aws-serverless-application-repository",
+          "name": "AWS Serverless Application Repository",
+          "file": "icons/f349a79acc69.svg"
+        },
+        {
+          "id": "compute-aws-wavelength",
+          "name": "AWS Wavelength",
+          "file": "icons/a1bf1ac27ee8.svg"
+        },
+        {
+          "id": "compute-aws-local-zones",
+          "name": "AWS Local Zones",
+          "file": "icons/be9eabfd3232.svg"
+        },
+        {
+          "id": "compute-amazon-ec2-image-builder",
+          "name": "Amazon EC2 Image Builder",
+          "file": "icons/e6994746940f.svg"
+        },
+        {
+          "id": "compute-bottlerocket",
+          "name": "Bottlerocket",
+          "file": "icons/7191aace0663.svg"
+        },
+        {
+          "id": "compute-aws-parallelcluster",
+          "name": "AWS ParallelCluster",
+          "file": "icons/389f259b7873.svg"
+        },
+        {
+          "id": "compute-amazon-dcv",
+          "name": "Amazon DCV",
+          "file": "icons/e032c7dd507d.svg"
+        },
+        {
+          "id": "compute-elastic-fabric-adapter",
+          "name": "Elastic Fabric Adapter",
+          "file": "icons/09a9a51f1b28.svg"
+        },
+        {
+          "id": "compute-aws-nitro-enclaves",
+          "name": "AWS Nitro Enclaves",
+          "file": "icons/07b6f4fbde62.svg"
+        },
+        {
+          "id": "compute-aws-app-runner",
+          "name": "AWS App Runner",
+          "file": "icons/b1e3cf1aa112.svg"
+        },
+        {
+          "id": "compute-amazon-lightsail-for-research",
+          "name": "Amazon Lightsail for Research",
+          "file": "icons/0b338a4f8c6f.svg"
+        },
+        {
+          "id": "compute-aws-batch",
+          "name": "AWS Batch",
+          "file": "icons/4a35538b240b.svg"
+        },
+        {
+          "id": "compute-aws-simspace-weaver",
+          "name": "AWS SimSpace Weaver",
+          "file": "icons/90958362d3a2.svg"
+        },
+        {
+          "id": "compute-aws-parallel-computing-service",
+          "name": "AWS Parallel Computing Service",
+          "file": "icons/7234df4c82d7.svg"
+        },
+        {
+          "id": "compute-amazon-elastic-vmware-service",
+          "name": "Amazon Elastic VMware Service",
+          "file": "icons/fcd012506d89.svg"
+        }
+      ]
+    },
+    {
+      "name": "Containers",
+      "icons": [
+        {
+          "id": "containers-amazon-elastic-kubernetes-service-amazon-eks",
+          "name": "Amazon Elastic Kubernetes Service (Amazon EKS)",
+          "file": "icons/9b6d8f1c19e5.svg"
+        },
+        {
+          "id": "containers-amazon-eks-esk-on-outposts",
+          "name": "Amazon EKS \u2014 ESK on Outposts",
+          "file": "icons/5348b14bc1fe.svg"
+        },
+        {
+          "id": "containers-amazon-elastic-container-registry-amazon-ecr",
+          "name": "Amazon Elastic Container Registry (Amazon ECR)",
+          "file": "icons/532da0de86b8.svg"
+        },
+        {
+          "id": "containers-amazon-ecr-registry",
+          "name": "Amazon ECR \u2014 Registry",
+          "file": "icons/d5bd359ae484.svg"
+        },
+        {
+          "id": "containers-amazon-ecr-image",
+          "name": "Amazon ECR \u2014 Image",
+          "file": "icons/a609e68d1d57.svg"
+        },
+        {
+          "id": "containers-amazon-elastic-container-service-amazon-ecs",
+          "name": "Amazon Elastic Container Service (Amazon ECS)",
+          "file": "icons/ac2ff54042cd.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-container-1",
+          "name": "Amazon ECS \u2014 Container 1",
+          "file": "icons/63a275c8d3b2.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-container-2",
+          "name": "Amazon ECS \u2014 Container 2",
+          "file": "icons/e94002230cef.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-container-3",
+          "name": "Amazon ECS \u2014 Container 3",
+          "file": "icons/610b35bfb4fd.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-task",
+          "name": "Amazon ECS \u2014 Task",
+          "file": "icons/795606b6f12e.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-service",
+          "name": "Amazon ECS \u2014 Service",
+          "file": "icons/c78a311fb820.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-ecs-service-connect",
+          "name": "Amazon ECS \u2014 ECS Service Connect",
+          "file": "icons/11f67a7aa1f3.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-copilot-cli",
+          "name": "Amazon ECS \u2014 Copilot CLI",
+          "file": "icons/7ecfe08044b6.svg"
+        },
+        {
+          "id": "containers-amazon-ecs-anywhere",
+          "name": "Amazon ECS Anywhere",
+          "file": "icons/45130c81fa15.svg"
+        },
+        {
+          "id": "containers-amazon-eks-anywhere",
+          "name": "Amazon EKS Anywhere",
+          "file": "icons/1cd78022977e.svg"
+        },
+        {
+          "id": "containers-red-hat-openshift-service-on-aws-rosa",
+          "name": "Red Hat OpenShift Service on AWS (ROSA)",
+          "file": "icons/7419d3826fdb.svg"
+        },
+        {
+          "id": "containers-amazon-eks-distro",
+          "name": "Amazon EKS Distro",
+          "file": "icons/f0ef6c9053a8.svg"
+        },
+        {
+          "id": "containers-aws-fargate",
+          "name": "AWS Fargate",
+          "file": "icons/f7844b98f3be.svg"
+        }
+      ]
+    },
+    {
+      "name": "Customer Enablement",
+      "icons": [
+        {
+          "id": "customer-enablement-aws-iq",
+          "name": "AWS IQ",
+          "file": "icons/11bc9a89ad27.svg"
+        },
+        {
+          "id": "customer-enablement-aws-managed-services",
+          "name": "AWS Managed Services",
+          "file": "icons/7f907243c4f3.svg"
+        },
+        {
+          "id": "customer-enablement-aws-professional-services",
+          "name": "AWS Professional Services",
+          "file": "icons/911d997e27df.svg"
+        },
+        {
+          "id": "customer-enablement-aws-support",
+          "name": "AWS Support",
+          "file": "icons/33d1e3b64787.svg"
+        },
+        {
+          "id": "customer-enablement-aws-training-and-certification",
+          "name": "AWS Training and Certification",
+          "file": "icons/338d241cb236.svg"
+        },
+        {
+          "id": "customer-enablement-aws-activate",
+          "name": "AWS Activate",
+          "file": "icons/8db099c7e96f.svg"
+        },
+        {
+          "id": "customer-enablement-aws-re-post",
+          "name": "AWS re:Post",
+          "file": "icons/2de2e3ea9daa.svg"
+        },
+        {
+          "id": "customer-enablement-aws-re-post-private",
+          "name": "AWS re:Post Private",
+          "file": "icons/8e488d252351.svg"
+        }
+      ]
+    },
+    {
+      "name": "Databases",
+      "icons": [
+        {
+          "id": "databases-amazon-aurora",
+          "name": "Amazon Aurora",
+          "file": "icons/73dc6f20b469.svg"
+        },
+        {
+          "id": "databases-amazon-aurora-trusted-language-extensions-for-postgresql",
+          "name": "Amazon Aurora \u2014 Trusted Language Extensions for PostgreSQL",
+          "file": "icons/7fb94ce8063a.svg"
+        },
+        {
+          "id": "databases-amazon-documentdb-with-mongodb-compatibility",
+          "name": "Amazon DocumentDB (with MongoDB compatibility)",
+          "file": "icons/549de7cad823.svg"
+        },
+        {
+          "id": "databases-amazon-documentdb-with-mongodb-compatibility-amazon-documentdb-elastic-clusters",
+          "name": "Amazon DocumentDB (with MongoDB compatibility) \u2014 Amazon DocumentDB Elastic Clusters",
+          "file": "icons/c98ba2814d98.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb",
+          "name": "Amazon DynamoDB",
+          "file": "icons/05809bd292f6.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-attribute",
+          "name": "Amazon DynamoDB \u2014 Attribute",
+          "file": "icons/565ee2c1e201.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-items",
+          "name": "Amazon DynamoDB \u2014 Items",
+          "file": "icons/3b1fad17f8ab.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-amazon-dynamodb-accelerator-dax",
+          "name": "Amazon DynamoDB \u2014 Amazon DynamoDB Accelerator (DAX)",
+          "file": "icons/54709568ad55.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-stream",
+          "name": "Amazon DynamoDB \u2014 Stream",
+          "file": "icons/964132bb9134.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-item",
+          "name": "Amazon DynamoDB \u2014 Item",
+          "file": "icons/df71b44c9362.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-table",
+          "name": "Amazon DynamoDB \u2014 Table",
+          "file": "icons/2c5709dd6504.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-standard-access-table-class",
+          "name": "Amazon DynamoDB \u2014 Standard Access table class",
+          "file": "icons/b48cacb79810.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-attributes",
+          "name": "Amazon DynamoDB \u2014 Attributes",
+          "file": "icons/73f14fcb3d0b.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-global-secondary-index",
+          "name": "Amazon DynamoDB \u2014 Global secondary index",
+          "file": "icons/211df2fc21f3.svg"
+        },
+        {
+          "id": "databases-amazon-dynamodb-standard-infrequent-access-table-class",
+          "name": "Amazon DynamoDB \u2014 Standard\u2013Infrequent Access table class",
+          "file": "icons/88d6a4d390fb.svg"
+        },
+        {
+          "id": "databases-amazon-keyspaces-for-apache-cassandra",
+          "name": "Amazon Keyspaces (for Apache Cassandra)",
+          "file": "icons/532ec1235fb9.svg"
+        },
+        {
+          "id": "databases-aws-database-migration-service-aws-dms",
+          "name": "AWS Database Migration Service (AWS DMS)",
+          "file": "icons/803d32c6d298.svg"
+        },
+        {
+          "id": "databases-aws-dms-database-migration-workflow-or-job",
+          "name": "AWS DMS \u2014 Database migration workflow or job",
+          "file": "icons/4641e1eb6e64.svg"
+        },
+        {
+          "id": "databases-amazon-neptune",
+          "name": "Amazon Neptune",
+          "file": "icons/1310f6253cc1.svg"
+        },
+        {
+          "id": "databases-amazon-timestream",
+          "name": "Amazon Timestream",
+          "file": "icons/1570f94cacb5.svg"
+        },
+        {
+          "id": "databases-amazon-relational-database-service-amazon-rds",
+          "name": "Amazon Relational Database Service (Amazon RDS)",
+          "file": "icons/167fea5184a1.svg"
+        },
+        {
+          "id": "databases-amazon-rds-multi-az",
+          "name": "Amazon RDS \u2014 Multi-AZ",
+          "file": "icons/f8f5a80c4a43.svg"
+        },
+        {
+          "id": "databases-amazon-rds-multi-az-db-cluster",
+          "name": "Amazon RDS \u2014 Multi-AZ DB cluster",
+          "file": "icons/130584722ee4.svg"
+        },
+        {
+          "id": "databases-amazon-rds-blue-green-deployments",
+          "name": "Amazon RDS \u2014 Blue/Green Deployments",
+          "file": "icons/547f27676e2f.svg"
+        },
+        {
+          "id": "databases-amazon-rds-optimized-writes",
+          "name": "Amazon RDS \u2014 Optimized Writes",
+          "file": "icons/c81c99b9d3de.svg"
+        },
+        {
+          "id": "databases-amazon-rds-trusted-language-extensions-for-postgresql",
+          "name": "Amazon RDS \u2014 Trusted Language Extensions for PostgreSQL",
+          "file": "icons/7fb94ce8063a.svg"
+        },
+        {
+          "id": "databases-amazon-memorydb",
+          "name": "Amazon MemoryDB",
+          "file": "icons/bddfe4195f91.svg"
+        },
+        {
+          "id": "databases-amazon-elasticache",
+          "name": "Amazon ElastiCache",
+          "file": "icons/c107eead934e.svg"
+        },
+        {
+          "id": "databases-amazon-elasticache-elasticache-for-redis",
+          "name": "Amazon ElastiCache \u2014 ElastiCache for Redis",
+          "file": "icons/15a6e2ab550c.svg"
+        },
+        {
+          "id": "databases-amazon-elasticache-elasticache-for-memcached",
+          "name": "Amazon ElastiCache \u2014 ElastiCache for Memcached",
+          "file": "icons/d6ba52022d8b.svg"
+        },
+        {
+          "id": "databases-amazon-elasticache-elasticache-for-valkey",
+          "name": "Amazon ElastiCache \u2014 ElastiCache for Valkey",
+          "file": "icons/1c1ae4aaa07b.svg"
+        },
+        {
+          "id": "databases-amazon-elasticache-cache-node",
+          "name": "Amazon ElastiCache \u2014 Cache node",
+          "file": "icons/fab3dc997345.svg"
+        },
+        {
+          "id": "databases-oracle-database-at-aws",
+          "name": "Oracle Database at AWS",
+          "file": "icons/86424468debb.svg"
+        },
+        {
+          "id": "databases-amazon-aurora-instance-instance-icon-for-the-database-category",
+          "name": "Amazon Aurora instance instance icon for the Database category",
+          "file": "icons/4f8866198498.svg"
+        },
+        {
+          "id": "databases-amazon-aurora-instance-alternate-instance-icon-for-the-database-category",
+          "name": "Amazon Aurora instance alternate instance icon for the Database category",
+          "file": "icons/b3b05eb0f314.svg"
+        },
+        {
+          "id": "databases-amazon-rds-instance-instance-icon-for-the-database-category",
+          "name": "Amazon RDS instance instance icon for the Database category",
+          "file": "icons/307053845fbc.svg"
+        },
+        {
+          "id": "databases-amazon-rds-instance-alternate-instance-icon-for-the-database-category",
+          "name": "Amazon RDS instance alternate instance icon for the Database category",
+          "file": "icons/17a8bc703a9c.svg"
+        },
+        {
+          "id": "databases-mysql-instance-instance-icon-for-the-database-category",
+          "name": "MySQL instance instance icon for the Database category",
+          "file": "icons/aebe32662aea.svg"
+        },
+        {
+          "id": "databases-mysql-instance-alternate-instance-icon-for-the-database-category",
+          "name": "MySQL instance alternate instance icon for the Database category",
+          "file": "icons/43799c999260.svg"
+        },
+        {
+          "id": "databases-oracle-instance-instance-icon-for-the-database-category",
+          "name": "Oracle instance instance icon for the Database category",
+          "file": "icons/306033e15f2b.svg"
+        },
+        {
+          "id": "databases-oracle-instance-alternate-instance-icon-for-the-database-category",
+          "name": "Oracle instance alternate instance icon for the Database category",
+          "file": "icons/238c71ece31c.svg"
+        },
+        {
+          "id": "databases-postgresql-instance-instance-icon-for-the-database-category",
+          "name": "PostgreSQL instance instance icon for the Database category",
+          "file": "icons/09d7a4ee9c28.svg"
+        },
+        {
+          "id": "databases-postgresql-instance-alternate-instance-icon-for-the-database-category",
+          "name": "PostgreSQL instance alternate instance icon for the Database category",
+          "file": "icons/4e1f1210b324.svg"
+        },
+        {
+          "id": "databases-piops-instance-instance-icon-for-the-database-category",
+          "name": "PIOPS instance instance icon for the Database category",
+          "file": "icons/6f2101e918c3.svg"
+        },
+        {
+          "id": "databases-amazon-rds-proxy-instance-alternate-instance-icon-for-the-database-category",
+          "name": "Amazon RDS proxy instance alternate instance icon for the Database category",
+          "file": "icons/461285519616.svg"
+        },
+        {
+          "id": "databases-mariadb-instance-instance-icon-for-the-database-category",
+          "name": "MariaDB instance instance icon for the Database category",
+          "file": "icons/f9fb895ccc30.svg"
+        },
+        {
+          "id": "databases-mariadb-instance-alternate-instance-icon-for-the-database-category",
+          "name": "MariaDB instance alternate instance icon for the Database category",
+          "file": "icons/f6d87becc49c.svg"
+        },
+        {
+          "id": "databases-sql-server-instance-instance-icon-for-the-database-category",
+          "name": "SQL Server instance instance icon for the Database category",
+          "file": "icons/ca4f84491da7.svg"
+        },
+        {
+          "id": "databases-sql-server-instance-alternate-instance-icon-for-the-database-category",
+          "name": "SQL Server instance alternate instance icon for the Database category",
+          "file": "icons/94814a40c692.svg"
+        },
+        {
+          "id": "databases-amazon-rds-proxy-instance-instance-icon-for-the-database-category",
+          "name": "Amazon RDS proxy instance instance icon for the Database category",
+          "file": "icons/bc0cfade4466.svg"
+        }
+      ]
+    },
+    {
+      "name": "Developer Tools",
+      "icons": [
+        {
+          "id": "developer-tools-aws-cloud9",
+          "name": "AWS Cloud9",
+          "file": "icons/b8649b248899.svg"
+        },
+        {
+          "id": "developer-tools-aws-cloud9-cloud9",
+          "name": "AWS Cloud9 \u2014 Cloud9",
+          "file": "icons/8d4d972858a8.svg"
+        },
+        {
+          "id": "developer-tools-aws-codebuild",
+          "name": "AWS CodeBuild",
+          "file": "icons/7f7dbbab4762.svg"
+        },
+        {
+          "id": "developer-tools-aws-codecommit",
+          "name": "AWS CodeCommit",
+          "file": "icons/7890e3ca6f82.svg"
+        },
+        {
+          "id": "developer-tools-aws-codedeploy",
+          "name": "AWS CodeDeploy",
+          "file": "icons/5f26844bebe9.svg"
+        },
+        {
+          "id": "developer-tools-aws-codepipeline",
+          "name": "AWS CodePipeline",
+          "file": "icons/bb410bd70b5e.svg"
+        },
+        {
+          "id": "developer-tools-aws-command-line-interface-aws-cli",
+          "name": "AWS Command Line Interface (AWS CLI)",
+          "file": "icons/5fcc107c2726.svg"
+        },
+        {
+          "id": "developer-tools-aws-tools-and-sdks",
+          "name": "AWS Tools and SDKs",
+          "file": "icons/0c7a07359c5f.svg"
+        },
+        {
+          "id": "developer-tools-aws-x-ray",
+          "name": "AWS X-Ray",
+          "file": "icons/eb5fada960a2.svg"
+        },
+        {
+          "id": "developer-tools-aws-cloud-development-kit-aws-cdk",
+          "name": "AWS Cloud Development Kit (AWS CDK)",
+          "file": "icons/b75acdcf1cf6.svg"
+        },
+        {
+          "id": "developer-tools-aws-codeartifact",
+          "name": "AWS CodeArtifact",
+          "file": "icons/770e9ca467c2.svg"
+        },
+        {
+          "id": "developer-tools-aws-cloudshell",
+          "name": "AWS CloudShell",
+          "file": "icons/ff7024b4a238.svg"
+        },
+        {
+          "id": "developer-tools-amazon-corretto",
+          "name": "Amazon Corretto",
+          "file": "icons/e8740958ca31.svg"
+        },
+        {
+          "id": "developer-tools-aws-cloud-control-api",
+          "name": "AWS Cloud Control API",
+          "file": "icons/efb5f0d4c21a.svg"
+        },
+        {
+          "id": "developer-tools-amazon-codecatalyst",
+          "name": "Amazon CodeCatalyst",
+          "file": "icons/5dd78809dddd.svg"
+        },
+        {
+          "id": "developer-tools-aws-infrastructure-composer",
+          "name": "AWS Infrastructure Composer",
+          "file": "icons/121e2a8fb54b.svg"
+        },
+        {
+          "id": "developer-tools-aws-fault-injection-service",
+          "name": "AWS Fault Injection Service",
+          "file": "icons/09e07173a4b9.svg"
+        }
+      ]
+    },
+    {
+      "name": "End User Computing",
+      "icons": [
+        {
+          "id": "end-user-computing-amazon-workspaces",
+          "name": "Amazon WorkSpaces",
+          "file": "icons/c88a3445fda6.svg"
+        }
+      ]
+    },
+    {
+      "name": "Front-End Web & Mobile",
+      "icons": [
+        {
+          "id": "front-end-web-mobile-aws-amplify",
+          "name": "AWS Amplify",
+          "file": "icons/698f96f64757.svg"
+        },
+        {
+          "id": "front-end-web-mobile-aws-amplify-aws-amplify-studio",
+          "name": "AWS Amplify \u2014 AWS Amplify Studio",
+          "file": "icons/1e82c9e69346.svg"
+        },
+        {
+          "id": "front-end-web-mobile-aws-device-farm",
+          "name": "AWS Device Farm",
+          "file": "icons/27801724b487.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service",
+          "name": "Amazon Location Service",
+          "file": "icons/1ea688204b5c.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service-track",
+          "name": "Amazon Location Service \u2014 Track",
+          "file": "icons/1d5e2dc49718.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service-place",
+          "name": "Amazon Location Service \u2014 Place",
+          "file": "icons/c158d7d4f72f.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service-map",
+          "name": "Amazon Location Service \u2014 Map",
+          "file": "icons/20d06912db6e.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service-geofence",
+          "name": "Amazon Location Service \u2014 Geofence",
+          "file": "icons/ef191054e10d.svg"
+        },
+        {
+          "id": "front-end-web-mobile-amazon-location-service-routes",
+          "name": "Amazon Location Service \u2014 Routes",
+          "file": "icons/3e9e911420b9.svg"
+        }
+      ]
+    },
+    {
+      "name": "Games",
+      "icons": [
+        {
+          "id": "games-amazon-gamelift-servers",
+          "name": "Amazon GameLift Servers",
+          "file": "icons/601ba53ead7e.svg"
+        },
+        {
+          "id": "games-amazon-gamelift-streams",
+          "name": "Amazon GameLift Streams",
+          "file": "icons/4bcddea09413.svg"
+        },
+        {
+          "id": "games-open-3d-engine",
+          "name": "Open 3D Engine",
+          "file": "icons/da6db3619a11.svg"
+        }
+      ]
+    },
+    {
+      "name": "Internet of Things",
+      "icons": [
+        {
+          "id": "internet-of-things-freertos",
+          "name": "FreeRTOS",
+          "file": "icons/c4f63e1579f1.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-device-tester-for-the-freertos-service",
+          "name": "AWS IoT Device Tester for the FreeRTOS service",
+          "file": "icons/bf6344d57f29.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-expresslink",
+          "name": "AWS IoT ExpressLink",
+          "file": "icons/fb0097357aa6.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-expresslink-aws-iot-device-tester",
+          "name": "AWS IoT ExpressLink \u2014 AWS IoT Device Tester",
+          "file": "icons/bf6344d57f29.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-twinmaker",
+          "name": "AWS IoT TwinMaker",
+          "file": "icons/50149100c8e6.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-fleetwise",
+          "name": "AWS IoT FleetWise",
+          "file": "icons/cc5ff5e65a2f.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-core",
+          "name": "AWS IoT Core",
+          "file": "icons/a8b59e6e23b7.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-core-device-advisor",
+          "name": "AWS IoT Core \u2014 Device Advisor",
+          "file": "icons/310718144936.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-core-device-location",
+          "name": "AWS IoT Core \u2014 Device Location",
+          "file": "icons/6b88bf6dbc36.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-device-defender",
+          "name": "AWS IoT Device Defender",
+          "file": "icons/f4d6eea2db7a.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-device-defender-iot-device-jobs",
+          "name": "AWS IoT Device Defender \u2014 IoT device jobs",
+          "file": "icons/573e54545492.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-device-management",
+          "name": "AWS IoT Device Management",
+          "file": "icons/409278750dd1.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-device-management-fleet-hub",
+          "name": "AWS IoT Device Management \u2014 Fleet Hub",
+          "file": "icons/289d5cfb37e5.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-events",
+          "name": "AWS IoT Events",
+          "file": "icons/88295debc078.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass",
+          "name": "AWS IoT Greengrass",
+          "file": "icons/0acf933ab2c0.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-connector",
+          "name": "AWS IoT Greengrass \u2014 Connector",
+          "file": "icons/c36661056370.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-stream-manager",
+          "name": "AWS IoT Greengrass \u2014 Stream manager",
+          "file": "icons/e298e94ad512.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-artifact",
+          "name": "AWS IoT Greengrass \u2014 Artifact",
+          "file": "icons/7d44dedbc6a1.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-component",
+          "name": "AWS IoT Greengrass \u2014 Component",
+          "file": "icons/8b7a6570ca6e.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-component-machine-learning",
+          "name": "AWS IoT Greengrass \u2014 Component machine learning",
+          "file": "icons/c479fb2e299e.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-component-nucleus",
+          "name": "AWS IoT Greengrass \u2014 Component nucleus",
+          "file": "icons/dfc39d57919a.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-component-private",
+          "name": "AWS IoT Greengrass \u2014 Component private",
+          "file": "icons/f0e8b75f33d9.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-component-public",
+          "name": "AWS IoT Greengrass \u2014 Component public",
+          "file": "icons/c37e41719caa.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-interprocess-communication",
+          "name": "AWS IoT Greengrass \u2014 Interprocess communication",
+          "file": "icons/3469172fce22.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-protocol",
+          "name": "AWS IoT Greengrass \u2014 Protocol",
+          "file": "icons/52fc07f0813b.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-recipe",
+          "name": "AWS IoT Greengrass \u2014 Recipe",
+          "file": "icons/34cb3f4192e0.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-greengrass-aws-iot-device-tester",
+          "name": "AWS IoT Greengrass \u2014 AWS IoT Device Tester",
+          "file": "icons/bf6344d57f29.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise",
+          "name": "AWS IoT SiteWise",
+          "file": "icons/d6c94f27f6f7.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise-asset-model",
+          "name": "AWS IoT SiteWise \u2014 Asset model",
+          "file": "icons/b7f75b2ee44a.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise-asset",
+          "name": "AWS IoT SiteWise \u2014 Asset",
+          "file": "icons/e8c539e71f99.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise-asset-hierarchy",
+          "name": "AWS IoT SiteWise \u2014 Asset hierarchy",
+          "file": "icons/6c0cfea16709.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise-properties",
+          "name": "AWS IoT SiteWise \u2014 Properties",
+          "file": "icons/35a3a8ac960a.svg"
+        },
+        {
+          "id": "internet-of-things-aws-iot-sitewise-data-streams",
+          "name": "AWS IoT SiteWise \u2014 Data streams",
+          "file": "icons/d2f47e01a80f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-action",
+          "name": "Internet of Things category \u2014 IoT action",
+          "file": "icons/a591f1919872.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-actuator",
+          "name": "Internet of Things category \u2014 IoT actuator",
+          "file": "icons/fd568e9f2a63.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-certificate",
+          "name": "Internet of Things category \u2014 IoT certificate",
+          "file": "icons/3135f6157fc5.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-desired-state",
+          "name": "Internet of Things category \u2014 IoT desired state",
+          "file": "icons/94b1a0d04c74.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-hardware-board",
+          "name": "Internet of Things category \u2014 IoT hardware board",
+          "file": "icons/6db87ac4f581.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-http-protocol",
+          "name": "Internet of Things category \u2014 IoT HTTP protocol",
+          "file": "icons/a07fe24af735.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-http-2-protocol",
+          "name": "Internet of Things category \u2014 IoT HTTP/2 protocol",
+          "file": "icons/7975ff25f419.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-mqtt-protocol",
+          "name": "Internet of Things category \u2014 IoT MQTT protocol",
+          "file": "icons/252a329f423b.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-policy",
+          "name": "Internet of Things category \u2014 IoT policy",
+          "file": "icons/774db7d4a134.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-reported-state",
+          "name": "Internet of Things category \u2014 IoT reported state",
+          "file": "icons/b669941e79b1.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-rule",
+          "name": "Internet of Things category \u2014 IoT rule",
+          "file": "icons/9465e15353ac.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-sensor",
+          "name": "Internet of Things category \u2014 IoT sensor",
+          "file": "icons/d2bd01acc85d.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-servo",
+          "name": "Internet of Things category \u2014 IoT servo",
+          "file": "icons/e513dabae3c5.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-shadow",
+          "name": "Internet of Things category \u2014 IoT shadow",
+          "file": "icons/8e6e96ae75a0.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-simulator",
+          "name": "Internet of Things category \u2014 IoT simulator",
+          "file": "icons/26e32e04c46f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-topic",
+          "name": "Internet of Things category \u2014 IoT topic",
+          "file": "icons/41fc2b074030.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-alexa-skill",
+          "name": "Internet of Things category \u2014 Alexa skill",
+          "file": "icons/e7e6c2d739fc.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-alexa-voice-service",
+          "name": "Internet of Things category \u2014 Alexa Voice Service",
+          "file": "icons/76129000a932.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-alexa-enabled-device",
+          "name": "Internet of Things category \u2014 Alexa-enabled device",
+          "file": "icons/9e280a19ee4c.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-echo",
+          "name": "Internet of Things category \u2014 Echo",
+          "file": "icons/f4203d33a9ee.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-fire-tv",
+          "name": "Internet of Things category \u2014 Fire TV",
+          "file": "icons/5e82a2706afc.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-fire-tv-stick",
+          "name": "Internet of Things category \u2014 Fire TV Stick",
+          "file": "icons/8e847f932e1b.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-lambda-function",
+          "name": "Internet of Things category \u2014 Lambda function",
+          "file": "icons/e740d2c94315.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-over-the-air-update",
+          "name": "Internet of Things category \u2014 Over-the-air update",
+          "file": "icons/76badabd8d2f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-device-gateway",
+          "name": "Internet of Things category \u2014 Device gateway",
+          "file": "icons/d93074cd7b17.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-aws-iot-core-for-lorawan-protocol",
+          "name": "Internet of Things category \u2014 AWS IoT Core for LoRaWAN protocol",
+          "file": "icons/5dac3afcdb7b.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-lorawan-protocol",
+          "name": "Internet of Things category \u2014 LoRaWAN protocol",
+          "file": "icons/58aa0500634d.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-bank",
+          "name": "Internet of Things category \u2014 IoT thing bank",
+          "file": "icons/44ca4cc4c93c.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-bicycle",
+          "name": "Internet of Things category \u2014 IoT thing bicycle",
+          "file": "icons/f1c90d846d81.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-camera",
+          "name": "Internet of Things category \u2014 IoT thing camera",
+          "file": "icons/03c9f6ad0080.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-car",
+          "name": "Internet of Things category \u2014 IoT thing car",
+          "file": "icons/22df3b7397ee.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-cart",
+          "name": "Internet of Things category \u2014 IoT thing cart",
+          "file": "icons/0d5dead961e9.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-coffee-pot",
+          "name": "Internet of Things category \u2014 IoT thing coffee pot",
+          "file": "icons/607d4fd29624.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-door-lock",
+          "name": "Internet of Things category \u2014 IoT thing door lock",
+          "file": "icons/d267773fcbe2.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-factory",
+          "name": "Internet of Things category \u2014 IoT thing factory",
+          "file": "icons/7e4028f6dc07.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-generic",
+          "name": "Internet of Things category \u2014 IoT thing generic",
+          "file": "icons/9323c81da85c.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-house",
+          "name": "Internet of Things category \u2014 IoT thing house",
+          "file": "icons/3b3423be755f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-lightbulb",
+          "name": "Internet of Things category \u2014 IoT thing lightbulb",
+          "file": "icons/5a3f0523df3a.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-travel",
+          "name": "Internet of Things category \u2014 IoT thing travel",
+          "file": "icons/c6053697646b.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-medical-emergency",
+          "name": "Internet of Things category \u2014 IoT thing medical emergency",
+          "file": "icons/0a4fae6028c4.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-police-emergency",
+          "name": "Internet of Things category \u2014 IoT thing police emergency",
+          "file": "icons/f6f05ceceac3.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-utility",
+          "name": "Internet of Things category \u2014 IoT thing utility",
+          "file": "icons/ebad50fc5d3c.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-windfarm",
+          "name": "Internet of Things category \u2014 IoT thing windfarm",
+          "file": "icons/2693b64e97c0.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-humidity-sensor",
+          "name": "Internet of Things category \u2014 IoT thing humidity sensor",
+          "file": "icons/e1e2e0d52538.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-vibration-sensor",
+          "name": "Internet of Things category \u2014 IoT thing vibration sensor",
+          "file": "icons/34b7f5c7f51f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-temperature-sensor",
+          "name": "Internet of Things category \u2014 IoT thing temperature sensor",
+          "file": "icons/bd9a1ff88da6.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-temperature-humidity-sensor",
+          "name": "Internet of Things category \u2014 IoT thing temperature & humidity sensor",
+          "file": "icons/e5739f2e9ac9.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-temperature-vibration-sensor",
+          "name": "Internet of Things category \u2014 IoT thing temperature & vibration sensor",
+          "file": "icons/3128e96a732f.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-relay",
+          "name": "Internet of Things category \u2014 IoT thing relay",
+          "file": "icons/ce4e73600080.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-stack-light",
+          "name": "Internet of Things category \u2014 IoT thing stack light",
+          "file": "icons/4cb78b637acd.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-freertos-device",
+          "name": "Internet of Things category \u2014 IoT thing FreeRTOS device",
+          "file": "icons/2f58243cfc1c.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-industrial-pc",
+          "name": "Internet of Things category \u2014 IoT thing industrial PC",
+          "file": "icons/6827600916f9.svg"
+        },
+        {
+          "id": "internet-of-things-internet-of-things-category-iot-thing-plc",
+          "name": "Internet of Things category \u2014 IoT thing PLC",
+          "file": "icons/8084c3e7e4a4.svg"
+        }
+      ]
+    },
+    {
+      "name": "Management Tools",
+      "icons": [
+        {
+          "id": "management-tools-amazon-cloudwatch",
+          "name": "Amazon CloudWatch",
+          "file": "icons/7917348e8a3c.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-alarm",
+          "name": "Amazon CloudWatch \u2014 Alarm",
+          "file": "icons/8c1ea4073bca.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-rule",
+          "name": "Amazon CloudWatch \u2014 Rule",
+          "file": "icons/1a205fe4f23a.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-rum",
+          "name": "Amazon CloudWatch \u2014 RUM",
+          "file": "icons/21f457275e22.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-cross-account-observability",
+          "name": "Amazon CloudWatch \u2014 Cross-account observability",
+          "file": "icons/b01e28d3f377.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-event-time-based",
+          "name": "Amazon CloudWatch \u2014 Event (time-based)",
+          "file": "icons/ee5747c07cbd.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-event-event-based",
+          "name": "Amazon CloudWatch \u2014 Event (event-based)",
+          "file": "icons/993efdf6eb26.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-evidently",
+          "name": "Amazon CloudWatch \u2014 Evidently",
+          "file": "icons/8bb9f0b7381a.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-data-protection",
+          "name": "Amazon CloudWatch \u2014 Data protection",
+          "file": "icons/0a71080e9557.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-logs",
+          "name": "Amazon CloudWatch \u2014 Logs",
+          "file": "icons/b22e95880b40.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-synthetics",
+          "name": "Amazon CloudWatch \u2014 Synthetics",
+          "file": "icons/c236a9e8162e.svg"
+        },
+        {
+          "id": "management-tools-amazon-cloudwatch-metrics-insights",
+          "name": "Amazon CloudWatch \u2014 Metrics Insights",
+          "file": "icons/fcda67df60c2.svg"
+        },
+        {
+          "id": "management-tools-aws-auto-scaling",
+          "name": "AWS Auto Scaling",
+          "file": "icons/d77519712856.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudformation",
+          "name": "AWS CloudFormation",
+          "file": "icons/c2fc8a183a24.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudformation-change-set",
+          "name": "AWS CloudFormation \u2014 Change set",
+          "file": "icons/b4de6ef556a0.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudformation-stack",
+          "name": "AWS CloudFormation \u2014 Stack",
+          "file": "icons/58e57179fcf8.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudformation-template",
+          "name": "AWS CloudFormation \u2014 Template",
+          "file": "icons/f4c0a483a578.svg"
+        },
+        {
+          "id": "management-tools-aws-application-auto-scaling",
+          "name": "AWS Application Auto Scaling",
+          "file": "icons/6e000714ec56.svg"
+        },
+        {
+          "id": "management-tools-aws-config",
+          "name": "AWS Config",
+          "file": "icons/4e7abad11bea.svg"
+        },
+        {
+          "id": "management-tools-aws-license-manager",
+          "name": "AWS License Manager",
+          "file": "icons/4c362085bde9.svg"
+        },
+        {
+          "id": "management-tools-aws-license-manager-license-blending",
+          "name": "AWS License Manager \u2014 License blending",
+          "file": "icons/d4cd43967a93.svg"
+        },
+        {
+          "id": "management-tools-aws-license-manager-application-discovery",
+          "name": "AWS License Manager \u2014 Application discovery",
+          "file": "icons/87c91060441c.svg"
+        },
+        {
+          "id": "management-tools-aws-health-dashboard",
+          "name": "AWS Health Dashboard",
+          "file": "icons/49a66f1e3872.svg"
+        },
+        {
+          "id": "management-tools-aws-management-console",
+          "name": "AWS Management Console",
+          "file": "icons/5ccfe12ec22b.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudtrail",
+          "name": "AWS CloudTrail",
+          "file": "icons/ba2aea1df8e8.svg"
+        },
+        {
+          "id": "management-tools-aws-cloudtrail-cloudtrail-lake",
+          "name": "AWS CloudTrail \u2014 CloudTrail Lake",
+          "file": "icons/7f801057edd4.svg"
+        },
+        {
+          "id": "management-tools-aws-user-notifications",
+          "name": "AWS User Notifications",
+          "file": "icons/ac6660f6e08f.svg"
+        },
+        {
+          "id": "management-tools-aws-partner-central",
+          "name": "AWS Partner Central",
+          "file": "icons/3c6e9b4b6b79.svg"
+        },
+        {
+          "id": "management-tools-aws-service-catalog",
+          "name": "AWS Service Catalog",
+          "file": "icons/7fd72a109050.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager",
+          "name": "AWS Systems Manager",
+          "file": "icons/e664f3815ce4.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-automation",
+          "name": "AWS Systems Manager \u2014 Automation",
+          "file": "icons/6a44f95c0285.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-documents",
+          "name": "AWS Systems Manager \u2014 Documents",
+          "file": "icons/0489ee037534.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-patch-manager",
+          "name": "AWS Systems Manager \u2014 Patch Manager",
+          "file": "icons/a09f7fd264a2.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-parameter-store",
+          "name": "AWS Systems Manager \u2014 Parameter Store",
+          "file": "icons/564c94f00ae2.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-opscenter",
+          "name": "AWS Systems Manager \u2014 OpsCenter",
+          "file": "icons/f1765af63caf.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-maintenance-windows",
+          "name": "AWS Systems Manager \u2014 Maintenance Windows",
+          "file": "icons/8f3b77fb1c3c.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-inventory",
+          "name": "AWS Systems Manager \u2014 Inventory",
+          "file": "icons/2e119145f87b.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-state-manager",
+          "name": "AWS Systems Manager \u2014 State Manager",
+          "file": "icons/18a8e8977f3d.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-run-command",
+          "name": "AWS Systems Manager \u2014 Run Command",
+          "file": "icons/161d1e8347e7.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-incident-manager",
+          "name": "AWS Systems Manager \u2014 Incident Manager",
+          "file": "icons/cbaa64d3865c.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-session-manager",
+          "name": "AWS Systems Manager \u2014 Session Manager",
+          "file": "icons/fb5934b52566.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-change-manager",
+          "name": "AWS Systems Manager \u2014 Change Manager",
+          "file": "icons/94a7d6ee0e7e.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-change-calendar",
+          "name": "AWS Systems Manager \u2014 Change Calendar",
+          "file": "icons/e833c477f9af.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-compliance",
+          "name": "AWS Systems Manager \u2014 Compliance",
+          "file": "icons/51286b8f706a.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-application-manager",
+          "name": "AWS Systems Manager \u2014 Application Manager",
+          "file": "icons/07a414127ebd.svg"
+        },
+        {
+          "id": "management-tools-aws-systems-manager-distributor",
+          "name": "AWS Systems Manager \u2014 Distributor",
+          "file": "icons/3918e51d71e9.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor",
+          "name": "AWS Trusted Advisor",
+          "file": "icons/8bd8f6baece9.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor-checklist-cost",
+          "name": "AWS Trusted Advisor \u2014 Checklist cost",
+          "file": "icons/ad6258de8908.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor-checklist-performance",
+          "name": "AWS Trusted Advisor \u2014 Checklist performance",
+          "file": "icons/1fcd4ae61e2e.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor-checklist-security",
+          "name": "AWS Trusted Advisor \u2014 Checklist security",
+          "file": "icons/08fb9454ea16.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor-checklist-fault-tolerant",
+          "name": "AWS Trusted Advisor \u2014 Checklist fault tolerant",
+          "file": "icons/28d967d8906f.svg"
+        },
+        {
+          "id": "management-tools-aws-trusted-advisor-checklist",
+          "name": "AWS Trusted Advisor \u2014 Checklist",
+          "file": "icons/158025b0f4af.svg"
+        },
+        {
+          "id": "management-tools-aws-well-architected-tool",
+          "name": "AWS Well-Architected Tool",
+          "file": "icons/0ac4b9fda86c.svg"
+        },
+        {
+          "id": "management-tools-aws-control-tower",
+          "name": "AWS Control Tower",
+          "file": "icons/2a87daa27973.svg"
+        },
+        {
+          "id": "management-tools-aws-organizations",
+          "name": "AWS Organizations",
+          "file": "icons/34c056933eca.svg"
+        },
+        {
+          "id": "management-tools-aws-organizations-account",
+          "name": "AWS Organizations \u2014 Account",
+          "file": "icons/dcce00a4633e.svg"
+        },
+        {
+          "id": "management-tools-aws-organizations-organizational-unit",
+          "name": "AWS Organizations \u2014 Organizational unit",
+          "file": "icons/c8be45f86f7b.svg"
+        },
+        {
+          "id": "management-tools-aws-organizations-management-account",
+          "name": "AWS Organizations \u2014 Management account",
+          "file": "icons/f9e0356cd8ea.svg"
+        },
+        {
+          "id": "management-tools-aws-appconfig",
+          "name": "AWS AppConfig",
+          "file": "icons/911d8afc1c70.svg"
+        },
+        {
+          "id": "management-tools-aws-chatbot",
+          "name": "AWS Chatbot",
+          "file": "icons/0c8185fa8553.svg"
+        },
+        {
+          "id": "management-tools-aws-backint-agent",
+          "name": "AWS Backint Agent",
+          "file": "icons/96dc412d2c7e.svg"
+        },
+        {
+          "id": "management-tools-amazon-managed-grafana",
+          "name": "Amazon Managed Grafana",
+          "file": "icons/f4352a253808.svg"
+        },
+        {
+          "id": "management-tools-amazon-managed-service-for-prometheus",
+          "name": "Amazon Managed Service for Prometheus",
+          "file": "icons/fc8d3e316faf.svg"
+        },
+        {
+          "id": "management-tools-aws-distro-for-opentelemetry",
+          "name": "AWS Distro for OpenTelemetry",
+          "file": "icons/8588203133ca.svg"
+        },
+        {
+          "id": "management-tools-aws-service-management-connector-smc",
+          "name": "AWS Service Management Connector (SMC)",
+          "file": "icons/170f1d408660.svg"
+        },
+        {
+          "id": "management-tools-aws-proton",
+          "name": "AWS Proton",
+          "file": "icons/263e7aef5fb0.svg"
+        },
+        {
+          "id": "management-tools-aws-launch-wizard",
+          "name": "AWS Launch Wizard",
+          "file": "icons/c88729adfa2e.svg"
+        },
+        {
+          "id": "management-tools-aws-resilience-hub",
+          "name": "AWS Resilience Hub",
+          "file": "icons/4ec7f5fd635c.svg"
+        },
+        {
+          "id": "management-tools-aws-console-mobile-application",
+          "name": "AWS Console Mobile Application",
+          "file": "icons/b58523aff79f.svg"
+        },
+        {
+          "id": "management-tools-aws-resource-explorer",
+          "name": "AWS Resource Explorer",
+          "file": "icons/2efad8272321.svg"
+        },
+        {
+          "id": "management-tools-aws-telco-network-builder",
+          "name": "AWS Telco Network Builder",
+          "file": "icons/d36741a5fe17.svg"
+        },
+        {
+          "id": "management-tools-aws-compute-optimizer",
+          "name": "AWS Compute Optimizer",
+          "file": "icons/d3261e2bf865.svg"
+        },
+        {
+          "id": "management-tools-aws-devops-agent",
+          "name": "AWS DevOps Agent",
+          "file": "icons/6a952f9f5541.svg"
+        },
+        {
+          "id": "management-tools-aws-sustainability",
+          "name": "AWS Sustainability",
+          "file": "icons/dd7a401ec0b2.svg"
+        }
+      ]
+    },
+    {
+      "name": "Media Services",
+      "icons": [
+        {
+          "id": "media-services-aws-elemental-mediaconnect",
+          "name": "AWS Elemental MediaConnect",
+          "file": "icons/1e4765aebe0b.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediaconnect-aws-cloud-digital-interface",
+          "name": "AWS Elemental MediaConnect \u2014 AWS Cloud Digital Interface",
+          "file": "icons/d8867e302dd7.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediaconnect-mediaconnect-gateway",
+          "name": "AWS Elemental MediaConnect \u2014 MediaConnect Gateway",
+          "file": "icons/3696dca7861d.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediaconvert",
+          "name": "AWS Elemental MediaConvert",
+          "file": "icons/b4aa733319d9.svg"
+        },
+        {
+          "id": "media-services-amazon-kinesis-video-streams",
+          "name": "Amazon Kinesis Video Streams",
+          "file": "icons/450d555faadf.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-medialive",
+          "name": "AWS Elemental MediaLive",
+          "file": "icons/008f4714ca20.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediapackage",
+          "name": "AWS Elemental MediaPackage",
+          "file": "icons/ea6787df195b.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediastore",
+          "name": "AWS Elemental MediaStore",
+          "file": "icons/9de77877f90c.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-mediatailor",
+          "name": "AWS Elemental MediaTailor",
+          "file": "icons/a943afa5f1a5.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-conductor",
+          "name": "AWS Elemental Conductor",
+          "file": "icons/ce69498762fb.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-delta",
+          "name": "AWS Elemental Delta",
+          "file": "icons/6a726304b4f0.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-live",
+          "name": "AWS Elemental Live",
+          "file": "icons/5275386a46c1.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-server",
+          "name": "AWS Elemental Server",
+          "file": "icons/ed2a13b0cc8f.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-appliances-software",
+          "name": "AWS Elemental Appliances & Software",
+          "file": "icons/b34a3bbf6968.svg"
+        },
+        {
+          "id": "media-services-amazon-interactive-video-service",
+          "name": "Amazon Interactive Video Service",
+          "file": "icons/4299b3b365b5.svg"
+        },
+        {
+          "id": "media-services-aws-elemental-link",
+          "name": "AWS Elemental Link",
+          "file": "icons/b0765afa6c4a.svg"
+        },
+        {
+          "id": "media-services-aws-deadline-cloud",
+          "name": "AWS Deadline Cloud",
+          "file": "icons/5cf4d89cb8f3.svg"
+        },
+        {
+          "id": "media-services-aws-thinkbox-krakatoa",
+          "name": "AWS Thinkbox Krakatoa",
+          "file": "icons/3bde01a644bd.svg"
+        },
+        {
+          "id": "media-services-aws-thinkbox-deadline",
+          "name": "AWS Thinkbox Deadline",
+          "file": "icons/5a8bd315cfd8.svg"
+        },
+        {
+          "id": "media-services-aws-thinkbox-xmesh",
+          "name": "AWS Thinkbox XMesh",
+          "file": "icons/96cc45aa67a7.svg"
+        },
+        {
+          "id": "media-services-aws-thinkbox-frost",
+          "name": "AWS Thinkbox Frost",
+          "file": "icons/812aa2dbdd9e.svg"
+        },
+        {
+          "id": "media-services-aws-thinkbox-stoke",
+          "name": "AWS Thinkbox Stoke",
+          "file": "icons/bea7434d8e96.svg"
+        }
+      ]
+    },
+    {
+      "name": "Migration & Modernization",
+      "icons": [
+        {
+          "id": "migration-modernization-aws-application-discovery-service",
+          "name": "AWS Application Discovery Service",
+          "file": "icons/aed1e9cec5e6.svg"
+        },
+        {
+          "id": "migration-modernization-aws-application-discovery-service-agentless-collector",
+          "name": "AWS Application Discovery Service \u2014 Agentless Collector",
+          "file": "icons/e624fb8ffeba.svg"
+        },
+        {
+          "id": "migration-modernization-aws-application-discovery-service-discovery-agent",
+          "name": "AWS Application Discovery Service \u2014 Discovery Agent",
+          "file": "icons/e588696a556f.svg"
+        },
+        {
+          "id": "migration-modernization-aws-application-discovery-service-migration-evaluator-collector",
+          "name": "AWS Application Discovery Service \u2014 Migration Evaluator Collector",
+          "file": "icons/5a378f15f4de.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transfer-family",
+          "name": "AWS Transfer Family",
+          "file": "icons/4c9150e14381.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transfer-family-aws-ftps",
+          "name": "AWS Transfer Family \u2014 AWS FTPS",
+          "file": "icons/f01338d7ea7b.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transfer-family-aws-sftp",
+          "name": "AWS Transfer Family \u2014 AWS SFTP",
+          "file": "icons/31ae6c5a379d.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transfer-family-aws-ftp",
+          "name": "AWS Transfer Family \u2014 AWS FTP",
+          "file": "icons/a13bf4a65fd3.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transfer-family-aws-as2",
+          "name": "AWS Transfer Family \u2014 AWS AS2",
+          "file": "icons/ef166c33807b.svg"
+        },
+        {
+          "id": "migration-modernization-aws-datasync",
+          "name": "AWS DataSync",
+          "file": "icons/7cd633d90b7b.svg"
+        },
+        {
+          "id": "migration-modernization-aws-datasync-agent",
+          "name": "AWS DataSync \u2014 Agent",
+          "file": "icons/e79e5c8194e2.svg"
+        },
+        {
+          "id": "migration-modernization-aws-datasync-discovery",
+          "name": "AWS DataSync \u2014 Discovery",
+          "file": "icons/f1dd6babeaa4.svg"
+        },
+        {
+          "id": "migration-modernization-aws-migration-hub",
+          "name": "AWS Migration Hub",
+          "file": "icons/bcc2850f2c96.svg"
+        },
+        {
+          "id": "migration-modernization-aws-migration-hub-refactor-spaces-services",
+          "name": "AWS Migration Hub \u2014 Refactor Spaces services",
+          "file": "icons/aa94b5678550.svg"
+        },
+        {
+          "id": "migration-modernization-aws-migration-hub-refactor-spaces-applications",
+          "name": "AWS Migration Hub \u2014 Refactor Spaces applications",
+          "file": "icons/1a4065bce599.svg"
+        },
+        {
+          "id": "migration-modernization-aws-migration-hub-refactor-spaces-environments",
+          "name": "AWS Migration Hub \u2014 Refactor Spaces environments",
+          "file": "icons/76798e41b614.svg"
+        },
+        {
+          "id": "migration-modernization-aws-application-migration-service",
+          "name": "AWS Application Migration Service",
+          "file": "icons/e9204d8e0850.svg"
+        },
+        {
+          "id": "migration-modernization-aws-migration-evaluator",
+          "name": "AWS Migration Evaluator",
+          "file": "icons/7150bbf76126.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization",
+          "name": "AWS Mainframe Modernization",
+          "file": "icons/d9bf253be744.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization-analyzer",
+          "name": "AWS Mainframe Modernization \u2014 Analyzer",
+          "file": "icons/fb0849002ded.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization-compiler",
+          "name": "AWS Mainframe Modernization \u2014 Compiler",
+          "file": "icons/84127438266b.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization-converter",
+          "name": "AWS Mainframe Modernization \u2014 Converter",
+          "file": "icons/f9709c780247.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization-runtime",
+          "name": "AWS Mainframe Modernization \u2014 Runtime",
+          "file": "icons/73d1d6d59468.svg"
+        },
+        {
+          "id": "migration-modernization-aws-mainframe-modernization-developer",
+          "name": "AWS Mainframe Modernization \u2014 Developer",
+          "file": "icons/daadf34427db.svg"
+        },
+        {
+          "id": "migration-modernization-aws-data-transfer-terminal",
+          "name": "AWS Data Transfer Terminal",
+          "file": "icons/3499bba7956f.svg"
+        },
+        {
+          "id": "migration-modernization-aws-transform",
+          "name": "AWS Transform",
+          "file": "icons/466ab253b122.svg"
+        }
+      ]
+    },
+    {
+      "name": "Networking & Content Delivery",
+      "icons": [
+        {
+          "id": "networking-content-delivery-aws-transit-gateway",
+          "name": "AWS Transit Gateway",
+          "file": "icons/eb843a7296b7.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-transit-gateway-attachment",
+          "name": "AWS Transit Gateway \u2014 Attachment",
+          "file": "icons/abf9cd7b9b1b.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-cloudfront",
+          "name": "Amazon CloudFront",
+          "file": "icons/84ba906f508d.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-cloudfront-download-distribution",
+          "name": "Amazon CloudFront \u2014 Download distribution",
+          "file": "icons/565e9ab1b6da.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-cloudfront-edge-location",
+          "name": "Amazon CloudFront \u2014 Edge location",
+          "file": "icons/9a8f079f89cc.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-cloudfront-streaming-distribution",
+          "name": "Amazon CloudFront \u2014 Streaming distribution",
+          "file": "icons/08f21333fd3a.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-cloudfront-functions",
+          "name": "Amazon CloudFront \u2014 Functions",
+          "file": "icons/ca6de880327a.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53",
+          "name": "Amazon Route 53",
+          "file": "icons/0057d0640c03.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-hosted-zone",
+          "name": "Amazon Route 53 \u2014 Hosted zone",
+          "file": "icons/60a67432adb7.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-route-table",
+          "name": "Amazon Route 53 \u2014 Route table",
+          "file": "icons/bf31104be473.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-readiness-checks",
+          "name": "Amazon Route 53 \u2014 Readiness checks",
+          "file": "icons/fdc2334bc3c0.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-resolver",
+          "name": "Amazon Route 53 \u2014 Resolver",
+          "file": "icons/9945bf99d867.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-resolver-dns-firewall",
+          "name": "Amazon Route 53 \u2014 Resolver DNS firewall",
+          "file": "icons/6f8e58d2bf4d.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-routing-controls",
+          "name": "Amazon Route 53 \u2014 Routing controls",
+          "file": "icons/ee3c5cc58189.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-route-53-resolver-query-logging",
+          "name": "Amazon Route 53 \u2014 Resolver query logging",
+          "file": "icons/71ea6df47b39.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-virtual-private-cloud-amazon-vpc",
+          "name": "Amazon Virtual Private Cloud (Amazon VPC)",
+          "file": "icons/5db089d1add3.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-customer-gateway",
+          "name": "Amazon VPC \u2014 Customer gateway",
+          "file": "icons/6565db9d8331.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-internet-gateway",
+          "name": "Amazon VPC \u2014 Internet gateway",
+          "file": "icons/5d4681331f63.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-vpn-gateway",
+          "name": "Amazon VPC \u2014 VPN gateway",
+          "file": "icons/864b2521e12f.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-flow-logs",
+          "name": "Amazon VPC \u2014 Flow logs",
+          "file": "icons/b053db249399.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-endpoints",
+          "name": "Amazon VPC \u2014 Endpoints",
+          "file": "icons/a85e46594980.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-router",
+          "name": "Amazon VPC \u2014 Router",
+          "file": "icons/7a2a4b7a2bd2.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-traffic-mirroring",
+          "name": "Amazon VPC \u2014 Traffic mirroring",
+          "file": "icons/4a4a3565975c.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-nat-gateway",
+          "name": "Amazon VPC \u2014 NAT gateway",
+          "file": "icons/d5506c769732.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-elastic-network-interface",
+          "name": "Amazon VPC \u2014 Elastic network interface",
+          "file": "icons/652136634a79.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-elastic-network-adapter",
+          "name": "Amazon VPC \u2014 Elastic network adapter",
+          "file": "icons/9ed128627ace.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-network-access-control-list",
+          "name": "Amazon VPC \u2014 Network access control list",
+          "file": "icons/1c00ef78f077.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-vpn-connection",
+          "name": "Amazon VPC \u2014 VPN connection",
+          "file": "icons/09d8ba16bb4d.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-peering-connection",
+          "name": "Amazon VPC \u2014 Peering connection",
+          "file": "icons/8368cfb5cc61.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-reachability-analyzer",
+          "name": "Amazon VPC \u2014 Reachability Analyzer",
+          "file": "icons/694a39aec83c.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-carrier-gateway",
+          "name": "Amazon VPC \u2014 Carrier gateway",
+          "file": "icons/516a4c4b3696.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-network-access-analyzer",
+          "name": "Amazon VPC \u2014 Network Access Analyzer",
+          "file": "icons/3ca171393513.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-virtual-private-cloud-vpc",
+          "name": "Amazon VPC \u2014 Virtual private cloud (VPC)",
+          "file": "icons/f1707dfcb9c3.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh",
+          "name": "AWS App Mesh",
+          "file": "icons/8538a8ae6c39.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh-mesh",
+          "name": "AWS App Mesh \u2014 Mesh",
+          "file": "icons/1d0730d3c676.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh-virtual-gateway",
+          "name": "AWS App Mesh \u2014 Virtual gateway",
+          "file": "icons/ccdb2afd65e0.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh-virtual-node",
+          "name": "AWS App Mesh \u2014 Virtual node",
+          "file": "icons/597b8a53efe1.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh-virtual-router",
+          "name": "AWS App Mesh \u2014 Virtual router",
+          "file": "icons/85596d2d0413.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-app-mesh-virtual-service",
+          "name": "AWS App Mesh \u2014 Virtual service",
+          "file": "icons/c7e672ef1259.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-map",
+          "name": "AWS Cloud Map",
+          "file": "icons/06508c12624f.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-map-service",
+          "name": "AWS Cloud Map \u2014 Service",
+          "file": "icons/a3797f3c13b0.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-map-namespace",
+          "name": "AWS Cloud Map \u2014 Namespace",
+          "file": "icons/09c723098545.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-map-resource",
+          "name": "AWS Cloud Map \u2014 Resource",
+          "file": "icons/98a56c9a5958.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-direct-connect",
+          "name": "AWS Direct Connect",
+          "file": "icons/746b34d2a3c4.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-direct-connect-gateway",
+          "name": "AWS Direct Connect \u2014 Gateway",
+          "file": "icons/b0d8eda51f22.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-global-accelerator",
+          "name": "AWS Global Accelerator",
+          "file": "icons/e4ce9217423d.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-client-vpn",
+          "name": "AWS Client VPN",
+          "file": "icons/e66fa8db4b27.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-site-to-site-vpn",
+          "name": "AWS Site-to-Site VPN",
+          "file": "icons/b2b3a382367f.svg"
+        },
+        {
+          "id": "networking-content-delivery-elastic-load-balancing",
+          "name": "Elastic Load Balancing",
+          "file": "icons/d3ed90e3105f.svg"
+        },
+        {
+          "id": "networking-content-delivery-elastic-load-balancing-application-load-balancer",
+          "name": "Elastic Load Balancing \u2014 Application Load Balancer",
+          "file": "icons/03601b124601.svg"
+        },
+        {
+          "id": "networking-content-delivery-elastic-load-balancing-network-load-balancer",
+          "name": "Elastic Load Balancing \u2014 Network Load Balancer",
+          "file": "icons/50ed6e0caba5.svg"
+        },
+        {
+          "id": "networking-content-delivery-elastic-load-balancing-classic-load-balancer",
+          "name": "Elastic Load Balancing \u2014 Classic Load Balancer",
+          "file": "icons/8d73d5ff070b.svg"
+        },
+        {
+          "id": "networking-content-delivery-elastic-load-balancing-gateway-load-balancer",
+          "name": "Elastic Load Balancing \u2014 Gateway Load Balancer",
+          "file": "icons/df7bcc4131a3.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-privatelink",
+          "name": "AWS PrivateLink",
+          "file": "icons/9d7e148f0c8f.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-wan",
+          "name": "AWS Cloud WAN",
+          "file": "icons/eccdedb29435.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-wan-segment-network",
+          "name": "AWS Cloud WAN \u2014 Segment network",
+          "file": "icons/cb54eeedf833.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-wan-core-network-edge",
+          "name": "AWS Cloud WAN \u2014 Core network edge",
+          "file": "icons/3bf6e782b453.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-cloud-wan-transit-gateway-route-table-attachment",
+          "name": "AWS Cloud WAN \u2014 Transit gateway route table attachment",
+          "file": "icons/f23038ef37b5.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-verified-access",
+          "name": "AWS Verified Access",
+          "file": "icons/550718ca40ce.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-vpc-lattice",
+          "name": "Amazon VPC Lattice",
+          "file": "icons/e669305d9e77.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-rtb-fabric",
+          "name": "AWS RTB Fabric",
+          "file": "icons/be039174422e.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-api-gateway",
+          "name": "Amazon API Gateway",
+          "file": "icons/d0a514fa0e75.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-api-gateway-endpoint",
+          "name": "Amazon API Gateway \u2014 Endpoint",
+          "file": "icons/ab487f266f3f.svg"
+        },
+        {
+          "id": "networking-content-delivery-amazon-application-recovery-controller",
+          "name": "Amazon Application Recovery Controller",
+          "file": "icons/5c18b393f8a0.svg"
+        },
+        {
+          "id": "networking-content-delivery-aws-interconnect",
+          "name": "AWS Interconnect",
+          "file": "icons/6d1a80d111d5.svg"
+        }
+      ]
+    },
+    {
+      "name": "Quantum Technologies",
+      "icons": [
+        {
+          "id": "quantum-technologies-amazon-braket",
+          "name": "Amazon Braket",
+          "file": "icons/7155643e35b9.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-chandelier",
+          "name": "Amazon Braket service icon \u2014 Chandelier",
+          "file": "icons/1ded6b89cd19.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-chip",
+          "name": "Amazon Braket service icon \u2014 Chip",
+          "file": "icons/1f7c35593e5f.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-cpu",
+          "name": "Amazon Braket service icon \u2014 CPU",
+          "file": "icons/a008df474e07.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-simulator",
+          "name": "Amazon Braket service icon \u2014 Simulator",
+          "file": "icons/cb36128aaa6a.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-simulator-1",
+          "name": "Amazon Braket service icon \u2014 Simulator 1",
+          "file": "icons/03075fadc7bb.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-simulator-2",
+          "name": "Amazon Braket service icon \u2014 Simulator 2",
+          "file": "icons/014bee392c2d.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-simulator-3",
+          "name": "Amazon Braket service icon \u2014 Simulator 3",
+          "file": "icons/3c6bc257e8ec.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-simulator-4",
+          "name": "Amazon Braket service icon \u2014 Simulator 4",
+          "file": "icons/e8010fc1ec71.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-state-vector",
+          "name": "Amazon Braket service icon \u2014 State vector",
+          "file": "icons/8eabd463186b.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-tensor-network",
+          "name": "Amazon Braket service icon \u2014 Tensor network",
+          "file": "icons/c82385467689.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-noise-simulator",
+          "name": "Amazon Braket service icon \u2014 Noise simulator",
+          "file": "icons/4040f12e2591.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-embedded-simulator",
+          "name": "Amazon Braket service icon \u2014 Embedded simulator",
+          "file": "icons/142a03bbbeb9.svg"
+        },
+        {
+          "id": "quantum-technologies-amazon-braket-service-icon-managed-simulator",
+          "name": "Amazon Braket service icon \u2014 Managed simulator",
+          "file": "icons/0f199ef69929.svg"
+        }
+      ]
+    },
+    {
+      "name": "Satellite",
+      "icons": [
+        {
+          "id": "satellite-aws-ground-station",
+          "name": "AWS Ground Station",
+          "file": "icons/983cc67d7cc7.svg"
+        }
+      ]
+    },
+    {
+      "name": "Security, Identity, & Compliance",
+      "icons": [
+        {
+          "id": "security-identity-compliance-amazon-cloud-directory",
+          "name": "Amazon Cloud Directory",
+          "file": "icons/117afa1ccdb3.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-cognito",
+          "name": "Amazon Cognito",
+          "file": "icons/1c82d2dc31c5.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-guardduty",
+          "name": "Amazon GuardDuty",
+          "file": "icons/d408acae9c99.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-inspector",
+          "name": "Amazon Inspector",
+          "file": "icons/3ab44cf2f1b4.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-inspector-agent",
+          "name": "Amazon Inspector \u2014 Agent",
+          "file": "icons/7e0e8172570f.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-macie",
+          "name": "Amazon Macie",
+          "file": "icons/0922a3f9048e.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-artifact",
+          "name": "AWS Artifact",
+          "file": "icons/f2d2f32de112.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-certificate-manager-acm",
+          "name": "AWS Certificate Manager (ACM)",
+          "file": "icons/1d9b7b458bd6.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-certificate-manager-acm-certificate-authority",
+          "name": "AWS Certificate Manager (ACM) \u2014 Certificate authority",
+          "file": "icons/076ec7a3f0a4.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-cloudhsm",
+          "name": "AWS CloudHSM",
+          "file": "icons/49d35a589424.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-directory-service",
+          "name": "AWS Directory Service",
+          "file": "icons/ed77ead66039.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-directory-service-simple-ad",
+          "name": "AWS Directory Service \u2014 Simple AD",
+          "file": "icons/dd3a970355a9.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-directory-service-ad-connector",
+          "name": "AWS Directory Service \u2014 AD Connector",
+          "file": "icons/d69a7ec1b290.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-directory-service-aws-managed-microsoft-ad",
+          "name": "AWS Directory Service \u2014 AWS Managed Microsoft AD",
+          "file": "icons/00dc3981ad42.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-firewall-manager",
+          "name": "AWS Firewall Manager",
+          "file": "icons/fcb993dfb8e4.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-identity-and-access-management-iam",
+          "name": "AWS Identity and Access Management (IAM)",
+          "file": "icons/a0cec7a51396.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-add-on",
+          "name": "IAM \u2014 Add-on",
+          "file": "icons/107804e6351b.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-permissions",
+          "name": "IAM \u2014 Permissions",
+          "file": "icons/5dc5e5e37473.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-mfa-token",
+          "name": "IAM \u2014 MFA token",
+          "file": "icons/610a137ed5ac.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-role",
+          "name": "IAM \u2014 Role",
+          "file": "icons/d3147ceebbff.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-aws-sts",
+          "name": "IAM \u2014 AWS STS",
+          "file": "icons/a7afe725fc18.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-aws-sts-alternate",
+          "name": "IAM \u2014 AWS STS alternate",
+          "file": "icons/7f634f8e8e13.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-long-term-security-credential",
+          "name": "IAM \u2014 Long-term security credential",
+          "file": "icons/04d77416373a.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-iam-access-analyzer",
+          "name": "IAM \u2014 IAM Access Analyzer",
+          "file": "icons/16c58c58b144.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-encrypted-data",
+          "name": "IAM \u2014 Encrypted data",
+          "file": "icons/d3036f33935a.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-data-encryption-key",
+          "name": "IAM \u2014 Data encryption key",
+          "file": "icons/61dfee22b9a6.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-temporary-security-credential",
+          "name": "IAM \u2014 Temporary security credential",
+          "file": "icons/60d54cb49340.svg"
+        },
+        {
+          "id": "security-identity-compliance-iam-iam-roles-anywhere",
+          "name": "IAM \u2014 IAM Roles Anywhere",
+          "file": "icons/665a19f527f2.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-key-management-service-aws-kms",
+          "name": "AWS Key Management Service (AWS KMS)",
+          "file": "icons/15c47df05926.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-kms-external-key-store-xks",
+          "name": "AWS KMS \u2014 External Key Store (XKS)",
+          "file": "icons/7cac5b015d80.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-secrets-manager",
+          "name": "AWS Secrets Manager",
+          "file": "icons/4a7f6c9a9817.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-security-hub",
+          "name": "AWS Security Hub",
+          "file": "icons/3a740093fdac.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-security-hub-finding",
+          "name": "AWS Security Hub \u2014 Finding",
+          "file": "icons/27e65cbae6be.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-shield",
+          "name": "AWS Shield",
+          "file": "icons/1e71e9419c17.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-shield-aws-shield-advanced",
+          "name": "AWS Shield \u2014 AWS Shield Advanced",
+          "file": "icons/84749f592018.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-iam-identity-center",
+          "name": "AWS IAM Identity Center",
+          "file": "icons/4875931ff687.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf",
+          "name": "AWS WAF",
+          "file": "icons/44028a69079a.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-rule",
+          "name": "AWS WAF \u2014 Rule",
+          "file": "icons/53399eaa0054.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-managed-rule",
+          "name": "AWS WAF \u2014 Managed rule",
+          "file": "icons/5e9d3c30cac4.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-filtering-rule",
+          "name": "AWS WAF \u2014 Filtering rule",
+          "file": "icons/385de8c9adc9.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-label",
+          "name": "AWS WAF \u2014 Label",
+          "file": "icons/307a56cf0d19.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-bot",
+          "name": "AWS WAF \u2014 Bot",
+          "file": "icons/e48fb061daef.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-bad-bot",
+          "name": "AWS WAF \u2014 Bad bot",
+          "file": "icons/bbe43aea4405.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-waf-bot-control",
+          "name": "AWS WAF \u2014 Bot control",
+          "file": "icons/74d1a2b83fd5.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-detective",
+          "name": "Amazon Detective",
+          "file": "icons/b2c199123bc3.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-resource-access-manager",
+          "name": "AWS Resource Access Manager",
+          "file": "icons/f9af8fddb280.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-audit-manager",
+          "name": "AWS Audit Manager",
+          "file": "icons/b62081b252a7.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-network-firewall",
+          "name": "AWS Network Firewall",
+          "file": "icons/1f3084dbb483.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-network-firewall-endpoints",
+          "name": "AWS Network Firewall \u2014 Endpoints",
+          "file": "icons/79a69164bd04.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-signer",
+          "name": "AWS Signer",
+          "file": "icons/782a6f230078.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-private-certificate-authority",
+          "name": "AWS Private Certificate Authority",
+          "file": "icons/9f382a815c18.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-verified-permissions",
+          "name": "Amazon Verified Permissions",
+          "file": "icons/f01cf2904b43.svg"
+        },
+        {
+          "id": "security-identity-compliance-amazon-security-lake",
+          "name": "Amazon Security Lake",
+          "file": "icons/ba7e6c5d032f.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-payment-cryptography",
+          "name": "AWS Payment Cryptography",
+          "file": "icons/c9d90b74ae5a.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-security-incident-response",
+          "name": "AWS Security Incident Response",
+          "file": "icons/b0bf6b2580cc.svg"
+        },
+        {
+          "id": "security-identity-compliance-aws-security-agent",
+          "name": "AWS Security Agent",
+          "file": "icons/4b3b8897b7a9.svg"
+        }
+      ]
+    },
+    {
+      "name": "Storage",
+      "icons": [
+        {
+          "id": "storage-amazon-elastic-block-store-amazon-ebs",
+          "name": "Amazon Elastic Block Store (Amazon EBS)",
+          "file": "icons/18ac6a6637d5.svg"
+        },
+        {
+          "id": "storage-amazon-ebs-snapshot",
+          "name": "Amazon EBS \u2014 Snapshot",
+          "file": "icons/2ad0d6721c0f.svg"
+        },
+        {
+          "id": "storage-amazon-ebs-multiple-volumes",
+          "name": "Amazon EBS \u2014 Multiple volumes",
+          "file": "icons/c0278c9aca46.svg"
+        },
+        {
+          "id": "storage-amazon-ebs-amazon-data-lifecycle-manager",
+          "name": "Amazon EBS \u2014 Amazon Data Lifecycle Manager",
+          "file": "icons/a7fd4316c561.svg"
+        },
+        {
+          "id": "storage-amazon-ebs-volume",
+          "name": "Amazon EBS \u2014 Volume",
+          "file": "icons/7f6276ddb029.svg"
+        },
+        {
+          "id": "storage-amazon-ebs-volume-gp3",
+          "name": "Amazon EBS \u2014 Volume gp3",
+          "file": "icons/5c8faa8d0eb5.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway",
+          "name": "AWS Storage Gateway",
+          "file": "icons/9bd9cb4f8222.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-noncached-volume",
+          "name": "AWS Storage Gateway \u2014 Noncached volume",
+          "file": "icons/704755639a04.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-cached-volume",
+          "name": "AWS Storage Gateway \u2014 Cached volume",
+          "file": "icons/f76850a1fbec.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-amazon-fsx-file-gateway",
+          "name": "AWS Storage Gateway \u2014 Amazon FSx File Gateway",
+          "file": "icons/9acfb305f20e.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-virtual-tape-library",
+          "name": "AWS Storage Gateway \u2014 Virtual tape library",
+          "file": "icons/12af606b27c5.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-tape-gateway",
+          "name": "AWS Storage Gateway \u2014 Tape Gateway",
+          "file": "icons/f0511fef11ba.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-amazon-s3-file-gateway",
+          "name": "AWS Storage Gateway \u2014 Amazon S3 File Gateway",
+          "file": "icons/23512f8c8e29.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-volume-gateway",
+          "name": "AWS Storage Gateway \u2014 Volume Gateway",
+          "file": "icons/5adfce03afbd.svg"
+        },
+        {
+          "id": "storage-aws-storage-gateway-file-gateway",
+          "name": "AWS Storage Gateway \u2014 File gateway",
+          "file": "icons/b8a1dd0502b9.svg"
+        },
+        {
+          "id": "storage-amazon-elastic-file-system-amazon-efs",
+          "name": "Amazon Elastic File System (Amazon EFS)",
+          "file": "icons/6e4be7fa57bd.svg"
+        },
+        {
+          "id": "storage-amazon-efs-file-system",
+          "name": "Amazon EFS \u2014 File system",
+          "file": "icons/13c9822689f6.svg"
+        },
+        {
+          "id": "storage-amazon-efs-efs-standard",
+          "name": "Amazon EFS \u2014 EFS Standard",
+          "file": "icons/f045be0cf720.svg"
+        },
+        {
+          "id": "storage-amazon-efs-efs-standard-infrequent-access",
+          "name": "Amazon EFS \u2014 EFS Standard\u2013Infrequent Access",
+          "file": "icons/6b2776cf5331.svg"
+        },
+        {
+          "id": "storage-amazon-efs-efs-intelligent-tiering",
+          "name": "Amazon EFS \u2014 EFS Intelligent-Tiering",
+          "file": "icons/df65ea9bc263.svg"
+        },
+        {
+          "id": "storage-amazon-efs-efs-one-zone",
+          "name": "Amazon EFS \u2014 EFS One Zone",
+          "file": "icons/f18f1f7b85b2.svg"
+        },
+        {
+          "id": "storage-amazon-efs-efs-one-zone-infrequent-access",
+          "name": "Amazon EFS \u2014 EFS One Zone\u2013Infrequent Access",
+          "file": "icons/c6ab0544529a.svg"
+        },
+        {
+          "id": "storage-amazon-efs-elastic-throughput",
+          "name": "Amazon EFS \u2014 Elastic Throughput",
+          "file": "icons/4e6e51750a4f.svg"
+        },
+        {
+          "id": "storage-aws-elastic-disaster-recovery-aws-drs",
+          "name": "AWS Elastic Disaster Recovery (AWS DRS)",
+          "file": "icons/91c71f92580b.svg"
+        },
+        {
+          "id": "storage-amazon-fsx",
+          "name": "Amazon FSx",
+          "file": "icons/3d08d4e8a820.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-lustre",
+          "name": "Amazon FSx for Lustre",
+          "file": "icons/f8a7fef41be9.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-lustre-file-system",
+          "name": "Amazon FSx for Lustre \u2014 File system",
+          "file": "icons/13c9822689f6.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-windows-file-server",
+          "name": "Amazon FSx for Windows File Server",
+          "file": "icons/955c2715591e.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-windows-file-server-file-system",
+          "name": "Amazon FSx for Windows File Server \u2014 File system",
+          "file": "icons/13c9822689f6.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-netapp-ontap",
+          "name": "Amazon FSx for NetApp ONTAP",
+          "file": "icons/5b36c85aa74a.svg"
+        },
+        {
+          "id": "storage-amazon-fsx-for-openzfs",
+          "name": "Amazon FSx for OpenZFS",
+          "file": "icons/9022dcd67e18.svg"
+        },
+        {
+          "id": "storage-aws-snowball-edge",
+          "name": "AWS Snowball Edge",
+          "file": "icons/d5960e4c06ee.svg"
+        },
+        {
+          "id": "storage-aws-snowball",
+          "name": "AWS Snowball",
+          "file": "icons/49dcaffdd7d2.svg"
+        },
+        {
+          "id": "storage-aws-snowball-snowball-import-export",
+          "name": "AWS Snowball \u2014 Snowball import-export",
+          "file": "icons/8f67e1a60c0e.svg"
+        },
+        {
+          "id": "storage-amazon-file-cache",
+          "name": "Amazon File Cache",
+          "file": "icons/a5f2e3db81eb.svg"
+        },
+        {
+          "id": "storage-amazon-file-cache-on-premises-nfs-linked-datasets",
+          "name": "Amazon File Cache \u2014 On-premises NFS Linked datasets",
+          "file": "icons/17110fb3c11c.svg"
+        },
+        {
+          "id": "storage-amazon-file-cache-hybrid-nfs-linked-datasets",
+          "name": "Amazon File Cache \u2014 Hybrid NFS linked datasets",
+          "file": "icons/8342003c7376.svg"
+        },
+        {
+          "id": "storage-amazon-file-cache-s3-linked-datasets",
+          "name": "Amazon File Cache \u2014 S3 linked datasets",
+          "file": "icons/7967d4ffdd88.svg"
+        },
+        {
+          "id": "storage-aws-backup",
+          "name": "AWS Backup",
+          "file": "icons/e4732af83eac.svg"
+        },
+        {
+          "id": "storage-aws-backup-backup-plan",
+          "name": "AWS Backup \u2014 Backup plan",
+          "file": "icons/775d874eebe2.svg"
+        },
+        {
+          "id": "storage-aws-backup-backup-vault",
+          "name": "AWS Backup \u2014 Backup vault",
+          "file": "icons/495cd9ce23e0.svg"
+        },
+        {
+          "id": "storage-aws-backup-virtual-machine",
+          "name": "AWS Backup \u2014 Virtual machine",
+          "file": "icons/ebd91aa164db.svg"
+        },
+        {
+          "id": "storage-aws-backup-virtual-machine-monitor",
+          "name": "AWS Backup \u2014 Virtual machine monitor",
+          "file": "icons/7f0d42f72f12.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-vault-lock",
+          "name": "AWS Backup \u2014 AWS Backup Vault Lock",
+          "file": "icons/44cfd450ffec.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-support-for-vmware-workloads",
+          "name": "AWS Backup \u2014 AWS Backup support for VMware workloads",
+          "file": "icons/6b938ae56db2.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-for-aws-cloudformation",
+          "name": "AWS Backup \u2014 AWS Backup for AWS CloudFormation",
+          "file": "icons/4a91519348bc.svg"
+        },
+        {
+          "id": "storage-aws-backup-recovery-point-objective",
+          "name": "AWS Backup \u2014 Recovery point objective",
+          "file": "icons/1d89d2351f23.svg"
+        },
+        {
+          "id": "storage-aws-backup-recovery-time-objective",
+          "name": "AWS Backup \u2014 Recovery time objective",
+          "file": "icons/b85a35c50779.svg"
+        },
+        {
+          "id": "storage-aws-backup-database",
+          "name": "AWS Backup \u2014 Database",
+          "file": "icons/ab8b020737d1.svg"
+        },
+        {
+          "id": "storage-aws-backup-storage",
+          "name": "AWS Backup \u2014 Storage",
+          "file": "icons/bcf84d58e177.svg"
+        },
+        {
+          "id": "storage-aws-backup-legal-hold",
+          "name": "AWS Backup \u2014 Legal hold",
+          "file": "icons/8631c74a2784.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-support-for-amazon-s3",
+          "name": "AWS Backup \u2014 AWS Backup support for Amazon S3",
+          "file": "icons/5a5bb3481f8c.svg"
+        },
+        {
+          "id": "storage-aws-backup-compliance-reporting",
+          "name": "AWS Backup \u2014 Compliance reporting",
+          "file": "icons/b851d08ac70f.svg"
+        },
+        {
+          "id": "storage-aws-backup-backup-restore",
+          "name": "AWS Backup \u2014 Backup restore",
+          "file": "icons/188e0b38d695.svg"
+        },
+        {
+          "id": "storage-aws-backup-gateway",
+          "name": "AWS Backup \u2014 Gateway",
+          "file": "icons/8d66bb5a0014.svg"
+        },
+        {
+          "id": "storage-aws-backup-compute",
+          "name": "AWS Backup \u2014 Compute",
+          "file": "icons/881177a0917e.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-audit-manager",
+          "name": "AWS Backup \u2014 AWS Backup Audit Manager",
+          "file": "icons/f9c3e696efd8.svg"
+        },
+        {
+          "id": "storage-aws-backup-aws-backup-support-for-amazon-fsx-for-netapp-ontap",
+          "name": "AWS Backup \u2014 AWS Backup support for Amazon FSx for NetApp ONTAP",
+          "file": "icons/d96191bb1659.svg"
+        },
+        {
+          "id": "storage-amazon-simple-storage-service-amazon-s3",
+          "name": "Amazon Simple Storage Service (Amazon S3)",
+          "file": "icons/22c635f68513.svg"
+        },
+        {
+          "id": "storage-s3-standard-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Standard storage class icon for the Amazon S3 service",
+          "file": "icons/109481a67c1c.svg"
+        },
+        {
+          "id": "storage-s3-intelligent-tiering-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Intelligent-Tiering storage class icon for the Amazon S3 service",
+          "file": "icons/d28753856286.svg"
+        },
+        {
+          "id": "storage-s3-standard-ia-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Standard-IA storage class icon for the Amazon S3 service",
+          "file": "icons/2f827f8f40c7.svg"
+        },
+        {
+          "id": "storage-s3-one-zone-ia-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 One Zone-IA storage class icon for the Amazon S3 service",
+          "file": "icons/5ec46d90b344.svg"
+        },
+        {
+          "id": "storage-s3-glacier-flexible-retrieval-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Glacier Flexible Retrieval storage class icon for the Amazon S3 service",
+          "file": "icons/5e85a206beab.svg"
+        },
+        {
+          "id": "storage-s3-glacier-deep-archive-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Glacier Deep Archive storage class icon for the Amazon S3 service",
+          "file": "icons/a36bc98edc9b.svg"
+        },
+        {
+          "id": "storage-s3-glacier-instant-retrieval-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Glacier Instant Retrieval storage class icon for the Amazon S3 service",
+          "file": "icons/65075b7828ce.svg"
+        },
+        {
+          "id": "storage-s3-on-outposts-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 on Outposts storage class icon for the Amazon S3 service",
+          "file": "icons/3ecaee49f953.svg"
+        },
+        {
+          "id": "storage-s3-express-one-zone-storage-class-icon-for-the-amazon-s3-service",
+          "name": "S3 Express One Zone storage class icon for the Amazon S3 service",
+          "file": "icons/ff1295b4b69b.svg"
+        },
+        {
+          "id": "storage-amazon-s3-general-purpose-bucket",
+          "name": "Amazon S3 \u2014 General purpose bucket",
+          "file": "icons/1d2630dee2bf.svg"
+        },
+        {
+          "id": "storage-amazon-s3-directory-bucket",
+          "name": "Amazon S3 \u2014 Directory bucket",
+          "file": "icons/6bf8b00129ca.svg"
+        },
+        {
+          "id": "storage-amazon-s3-bucket-with-objects",
+          "name": "Amazon S3 \u2014 Bucket with objects",
+          "file": "icons/c1bca8fd6561.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-replication",
+          "name": "Amazon S3 \u2014 S3 Replication",
+          "file": "icons/e76416bd02d4.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-replication-time-control",
+          "name": "Amazon S3 \u2014 S3 Replication Time Control",
+          "file": "icons/ca1ac072c748.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-storage-lens",
+          "name": "Amazon S3 \u2014 S3 Storage Lens",
+          "file": "icons/0a470e6ebb2b.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-select",
+          "name": "Amazon S3 \u2014 S3 Select",
+          "file": "icons/0f2903ea9eaf.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-object-lock",
+          "name": "Amazon S3 \u2014 S3 Object Lock",
+          "file": "icons/ef01fd5a3eb0.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-batch-operations",
+          "name": "Amazon S3 \u2014 S3 Batch Operations",
+          "file": "icons/fca4c1cfb4a2.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-tables",
+          "name": "Amazon S3 \u2014 S3 Tables",
+          "file": "icons/8c3e73bb6141.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-vectors",
+          "name": "Amazon S3 \u2014 S3 Vectors",
+          "file": "icons/4ba6b44f1cd0.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-files",
+          "name": "Amazon S3 \u2014 S3 Files",
+          "file": "icons/e78535ec19d7.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-object-lambda",
+          "name": "Amazon S3 \u2014 S3 Object Lambda",
+          "file": "icons/53a2e9da9210.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-object-lambda-access-points",
+          "name": "Amazon S3 \u2014 S3 Object Lambda Access Points",
+          "file": "icons/4d480d656d4c.svg"
+        },
+        {
+          "id": "storage-amazon-s3-s3-multi-region-access-points",
+          "name": "Amazon S3 \u2014 S3 Multi-Region Access Points",
+          "file": "icons/a05caca89aff.svg"
+        },
+        {
+          "id": "storage-amazon-s3-access-points",
+          "name": "Amazon S3 \u2014 Access points",
+          "file": "icons/37fbf6691898.svg"
+        },
+        {
+          "id": "storage-amazon-s3-vpc-access-points",
+          "name": "Amazon S3 \u2014 VPC access points",
+          "file": "icons/0e5211ea1d4b.svg"
+        },
+        {
+          "id": "storage-amazon-s3-object",
+          "name": "Amazon S3 \u2014 Object",
+          "file": "icons/39d92da5a09d.svg"
+        },
+        {
+          "id": "storage-amazon-s3-on-outposts",
+          "name": "Amazon S3 on Outposts",
+          "file": "icons/e76675ad6260.svg"
+        },
+        {
+          "id": "storage-amazon-s3-glacier",
+          "name": "Amazon S3 Glacier",
+          "file": "icons/f8451edf4f7a.svg"
+        },
+        {
+          "id": "storage-amazon-s3-glacier-vault",
+          "name": "Amazon S3 Glacier \u2014 Vault",
+          "file": "icons/61f7feed0d8a.svg"
+        },
+        {
+          "id": "storage-amazon-s3-glacier-archive",
+          "name": "Amazon S3 Glacier \u2014 Archive",
+          "file": "icons/328f28c6a878.svg"
+        }
+      ]
+    }
+  ]
+}

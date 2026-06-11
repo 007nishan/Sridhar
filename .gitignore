@@ -10,3 +10,27 @@ instance/
 venv/
 logs/
 exports/
+
+# --- secrets & environment ---
+.env.ec2
+.env.*
+
+# --- databases & backups (contain real user/case data) ---
+*.db
+*.db.backup.*
+app.db.backup.*
+
+# --- internal reference documents (do not publish) ---
+*XWiki*.pdf
+AuditBook*Depersonalisation*.pdf
+System design*.pdf
+
+# --- large vendor asset decks ---
+AWS-Architecture-Icons-Deck_*.pdf
+AWS-Architecture-Icons-Deck_*.pptx
+
+# --- spreadsheets / working data ---
+*.xlsx
+xyz.jpg
+
+# --- generated diagram rasters are kept; canonical svg kept ---

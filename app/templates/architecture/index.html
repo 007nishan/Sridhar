@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Architecture · RDR Dashboard{% endblock %}
+{% block content %}
+<style>
+  .archdoc-shell{max-width:1100px;margin:18px auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden}
+  .archdoc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 22px;background:linear-gradient(135deg,var(--accent) 0%,#0D2C54 100%);color:#fff;flex-wrap:wrap}
+  .archdoc-head h1{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .archdoc-head .archdoc-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .archdoc-btn{padding:7px 13px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.4px;cursor:pointer;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-family:var(--font);text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.18s}
+  .archdoc-btn:hover{background:#fff;color:var(--accent)}
+  .archdoc-btn.primary{background:#fff;color:var(--accent)}
+  .archdoc-btn.primary:hover{background:#fff;color:var(--accent);box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+  .archdoc-body{padding:32px 44px;color:var(--text);font-family:var(--font);line-height:1.62;font-size:14px}
+  .archdoc-body h1{font-size:26px;font-weight:800;color:var(--accent);margin:0 0 12px;border-bottom:2px solid var(--border2);padding-bottom:8px}
+  .archdoc-body h2{font-size:20px;font-weight:700;color:#0D2C54;margin:28px 0 10px}
+  .archdoc-body h3{font-size:16px;font-weight:700;color:var(--text-med);margin:20px 0 8px}
+  .archdoc-body h4{font-size:14px;font-weight:700;color:var(--text-med);margin:16px 0 6px}
+  .archdoc-body p{margin:0 0 10px}
+  .archdoc-body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:#fff}
+  .archdoc-body table th,.archdoc-body table td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+  .archdoc-body table th{background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.3px}
+  .archdoc-body code{background:var(--surface3);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+  .archdoc-body pre{background:#0D2C54;color:#e3edf6;padding:14px 16px;border-radius:8px;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.55}
+  .archdoc-body pre code{background:transparent;color:inherit;padding:0}
+  .archdoc-body blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);padding:10px 14px;margin:14px 0;border-radius:4px;color:var(--text-med)}
+  .archdoc-body ul,.archdoc-body ol{padding-left:22px;margin:0 0 12px}
+  .archdoc-body li{margin:3px 0}
+  .archdoc-body figure.archdoc-diagram{margin:18px 0;background:var(--surface2);padding:16px;border:1px dashed var(--border2);border-radius:var(--rs);text-align:center}
+  .archdoc-body figure.archdoc-diagram img{max-width:100%;height:auto}
+  .archdoc-body figure.archdoc-diagram figcaption{margin-top:8px;font-size:12px;color:var(--text-muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .archdoc-empty{padding:60px 20px;text-align:center;color:var(--text-muted)}
+  .archdoc-empty h2{color:var(--text);font-size:18px;margin-bottom:6px}
+  .archdoc-editor{display:none;padding:18px 22px;background:var(--surface2);border-top:1px solid var(--border)}
+  .archdoc-editor.active{display:block}
+  .archdoc-editor textarea{width:100%;min-height:480px;padding:14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--text);background:#fff;resize:vertical}
+  .archdoc-editor textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,111,206,.15)}
+  .archdoc-editor-bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap}
+  .archdoc-editor-status{font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+  .archdoc-editor-status.error{color:var(--red)}
+  .archdoc-editor-status.ok{color:var(--green)}
+</style>
+
+<div class="archdoc-shell">
+  <div class="archdoc-head">
+    <h1>Architecture Document</h1>
+    <div class="archdoc-actions">
+      <a href="{{ url_for('architecture.diagram', which='hld') }}" class="archdoc-btn">✦ HLD Canvas</a>
+      <a href="{{ url_for('architecture.diagram', which='lld') }}" class="archdoc-btn">✦ LLD Canvas</a>
+      <button id="btn-edit" type="button" class="archdoc-btn">✎ Edit</button>
+      <a id="btn-pdf" href="{{ url_for('architecture.export_pdf') }}" class="archdoc-btn primary">⤓ PDF</a>
+      <a id="btn-docx" href="{{ url_for('architecture.export_docx') }}" class="archdoc-btn primary">⤓ Word</a>
+    </div>
+  </div>
+
+  <div id="archdoc-view" class="archdoc-body">
+    {% if empty %}
+      <div class="archdoc-empty">
+        <h2>No content yet</h2>
+        <p>Click <strong>Edit</strong> above to start the Architecture Document.</p>
+      </div>
+    {% else %}
+      {{ doc_html | safe }}
+    {% endif %}
+  </div>
+
+  <div id="archdoc-editor" class="archdoc-editor">
+    <textarea id="archdoc-textarea" spellcheck="false">{{ doc_markdown }}</textarea>
+    <div class="archdoc-editor-bar">
+      <div id="archdoc-status" class="archdoc-editor-status"></div>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="btn-save" class="btn btn-primary">Save</button>
+        <button type="button" id="btn-cancel" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const view = document.getElementById('archdoc-view');
+  const editor = document.getElementById('archdoc-editor');
+  const textarea = document.getElementById('archdoc-textarea');
+  const status = document.getElementById('archdoc-status');
+  const btnEdit = document.getElementById('btn-edit');
+  const btnSave = document.getElementById('btn-save');
+  const btnCancel = document.getElementById('btn-cancel');
+  let originalText = textarea.value;
+
+  function show(msg, kind){
+    status.textContent = msg;
+    status.className = 'archdoc-editor-status' + (kind ? ' ' + kind : '');
+    if (kind === 'ok' || kind === 'error') {
+      setTimeout(() => { if (status.textContent === msg) { status.textContent = ''; status.className='archdoc-editor-status'; } }, 4000);
+    }
+  }
+
+  btnEdit.addEventListener('click', () => {
+    view.style.display = 'none';
+    editor.classList.add('active');
+    textarea.focus();
+  });
+
+  btnCancel.addEventListener('click', () => {
+    if (textarea.value !== originalText) {
+      if (!confirm('Discard unsaved edits?')) return;
+      textarea.value = originalText;
+    }
+    editor.classList.remove('active');
+    view.style.display = '';
+    show('');
+  });
+
+  btnSave.addEventListener('click', async () => {
+    const payload = textarea.value;
+    show('Saving…');
+    try {
+      const r = await fetch('{{ url_for("architecture.save") }}', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({markdown: payload})
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) {
+        show('Save failed: ' + (j.error || r.statusText), 'error');
+        return;
+      }
+      show('Saved (' + j.bytes + ' bytes). Reloading…', 'ok');
+      setTimeout(() => location.reload(), 600);
+    } catch (e) {
+      show('Save failed: ' + e.message, 'error');
+    }
+  });
+})();
+</script>
+{% endblock %}
